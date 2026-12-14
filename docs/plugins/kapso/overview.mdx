@@ -1,0 +1,149 @@
+---
+title: "Kapso plugin"
+sidebarTitle: "Overview"
+description: "Manage Kapso WhatsApp customers, contacts, messages, broadcasts, conversations and delivery events."
+---
+
+Use **Kapso** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a project API key under Integrations → API keys. The plugin uses [Kapso Platform v1](https://docs.kapso.ai/docs/introduction) and the WhatsApp proxy v24.0. For phone-number webhooks, choose v2 and turn buffering off. Preserve X-Webhook-Signature, X-Webhook-Event and X-Idempotency-Key. The event header is outside the signed body. Validate message status before acting and deduplicate on the idempotency key. [Webhook setup](https://docs.kapso.ai/docs/platform/webhooks/security).
+Store the API key with set_api_key and the webhook secret separately with set_webhook_signature on each account. The key option works only on the default tenant without an explicit account. Preserve the exact raw request body for verification.
+Requests use path and query fields at the top level. Pass the JSON payload under body. The SDK blocks mutations in readonly mode. Confirm held actions before continuing. Do not retry a send after a network timeout until you have checked its delivery status.
+
+**What you get:**
+
+- 92 typed API operations
+- 27 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/kapso better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/kapso better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/kapso better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/kapso better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { kapso } from '@corsair-dev/kapso';
+
+export const corsair = createCorsair({
+	plugins: [
+		kapso({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Kapso API key before the first call: `pnpm corsair setup --plugin=kapso --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+kapso({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'kapso',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List customers.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kapso.api.customers.list({ per_page: 1, page: 1 });
+```
+
+
+**`customers.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kapso.api.customers.create({
+	body: {
+		customer: { name: 'Weekly updates' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/kapso/api) page.
+
+## Webhooks
+
+This plugin registers **27** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/kapso/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/kapso/api">
+    Every `kapso.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/kapso/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
