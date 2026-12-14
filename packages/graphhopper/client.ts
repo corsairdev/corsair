@@ -37,7 +37,9 @@ export function graphhopperPoints(values: string[], min: number): LonLat[] {
 
 export function graphhopperProfile(value: string | undefined): string {
 	const profile = (value ?? 'car').trim();
-	if (!/^[a-z0-9_]{1,32}$/.test(profile)) throw new Error('profile is invalid');
+	if (!/^[A-Za-z0-9_-]{1,80}$/.test(profile)) {
+		throw new Error('profile is invalid');
+	}
 	return profile;
 }
 
@@ -93,11 +95,13 @@ export async function graphhopperRequest<T>(args: {
 				query: { ...args.query, key: args.key },
 				body: args.body,
 				mediaType: args.mediaType ?? 'application/json',
+				requireJsonResponse: true,
 			}
 		: {
 				method: args.method,
 				url: args.path,
 				query: { ...args.query, key: args.key },
+				requireJsonResponse: true,
 			};
 	try {
 		return await request<T>(config, options, {
@@ -153,13 +157,17 @@ function record(value: unknown): Record<string, unknown> | undefined {
 		: undefined;
 }
 
+function invalidResponse(): never {
+	throw new Error('GraphHopper response is invalid');
+}
+
 export function projectRoute(body: unknown): {
 	distance?: number;
 	time?: number;
 } {
-	const path = Array.isArray(record(body)?.paths)
-		? record((record(body)?.paths as unknown[])[0])
-		: undefined;
+	const paths = record(body)?.paths;
+	if (!Array.isArray(paths)) invalidResponse();
+	const path = record(paths[0]);
 	return {
 		...(typeof path?.distance === 'number' ? { distance: path.distance } : {}),
 		...(typeof path?.time === 'number' ? { time: path.time } : {}),
@@ -172,7 +180,7 @@ export function projectHits(body: unknown): {
 	lon?: number;
 }[] {
 	const hits = record(body)?.hits;
-	if (!Array.isArray(hits)) return [];
+	if (!Array.isArray(hits)) invalidResponse();
 	return hits.slice(0, 5).flatMap((item) => {
 		const row = record(item);
 		const point = record(row?.point);
@@ -189,7 +197,7 @@ export function projectHits(body: unknown): {
 
 export function projectMatrix(body: unknown): { times?: number[][] } {
 	const times = record(body)?.times;
-	if (!Array.isArray(times)) return {};
+	if (!Array.isArray(times)) invalidResponse();
 	const rows = times.flatMap((row) =>
 		Array.isArray(row) && row.every((cell) => typeof cell === 'number')
 			? [row as number[]]
@@ -200,7 +208,8 @@ export function projectMatrix(body: unknown): { times?: number[][] } {
 
 export function projectPolygons(body: unknown): { polygon_count: number } {
 	const polygons = record(body)?.polygons;
-	return { polygon_count: Array.isArray(polygons) ? polygons.length : 0 };
+	if (!Array.isArray(polygons)) invalidResponse();
+	return { polygon_count: polygons.length };
 }
 
 export function projectJob(body: unknown): {
@@ -208,10 +217,11 @@ export function projectJob(body: unknown): {
 	status?: string;
 } {
 	const row = record(body);
-	const id = row?.job_id ?? row?.jobId;
+	if (!row) invalidResponse();
+	const id = row.job_id ?? row.jobId;
 	return {
 		...(typeof id === 'string' ? { job_id: id } : {}),
-		...(typeof row?.status === 'string' ? { status: row.status } : {}),
+		...(typeof row.status === 'string' ? { status: row.status } : {}),
 	};
 }
 
@@ -220,11 +230,11 @@ export function projectProfiles(body: unknown): { name: string }[] {
 		? body
 		: Array.isArray(record(body)?.profiles)
 			? (record(body)?.profiles as unknown[])
-			: [];
+			: invalidResponse();
 	return rows.flatMap((item) => {
 		if (typeof item === 'string') return [{ name: item }];
 		const row = record(item);
-		const name = row?.name ?? row?.profile;
+		const name = row?.id ?? row?.name ?? row?.profile;
 		return typeof name === 'string' ? [{ name }] : [];
 	});
 }

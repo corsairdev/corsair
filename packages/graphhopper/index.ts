@@ -140,9 +140,13 @@ export function graphhopper<const T extends GraphhopperPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: GraphhopperKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
+			const fallback =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
+			if (fallback && options.key?.trim()) return options.key.trim();
 			throw new AuthMissingError('graphhopper', 'api_key');
 		},
 	} satisfies InternalGraphhopperPlugin;

@@ -85,6 +85,7 @@ const matrixGet: Endpoint<typeof PointsInput, typeof MatrixOutput> = async (
 		query: {
 			point: latLon(input.points),
 			profile: graphhopperProfile(input.profile),
+			out_array: 'times',
 		},
 	});
 	return MatrixOutput.parse(projectMatrix(body));
@@ -235,10 +236,13 @@ const cluster: Endpoint<typeof PointsInput, typeof JobOutput> = async (
 	const points = graphhopperPoints(input.points, 2);
 	const body = await graphhopperRequest<unknown>({
 		method: 'POST',
-		path: '/cluster',
+		path: '/cluster/calculate',
 		key: ctx.key,
 		body: {
 			configuration: {
+				...(input.profile
+					? { routing: { profile: graphhopperProfile(input.profile) } }
+					: {}),
 				clustering: { max_quantity: points.length, min_quantity: 1 },
 			},
 			customers: addresses(points),
@@ -276,9 +280,20 @@ const vrp: Endpoint<typeof PointsInput, typeof JobOutput> = async (
 			vehicles: [
 				{
 					vehicle_id: 'vehicle-1',
+					...(input.profile ? { type_id: 'vehicle-type-1' } : {}),
 					start_address: start.address,
 				},
 			],
+			...(input.profile
+				? {
+						vehicle_types: [
+							{
+								type_id: 'vehicle-type-1',
+								profile: graphhopperProfile(input.profile),
+							},
+						],
+					}
+				: {}),
 			services: (rest.length ? rest : [start]).map((stop) => ({
 				id: stop.id,
 				address: stop.address,

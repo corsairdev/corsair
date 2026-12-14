@@ -7,11 +7,52 @@ function builder(plugin: ReturnType<typeof graphhopper>) {
 }
 
 describe('graphhopper key builder', () => {
-	it('returns an explicit key', async () => {
+	it('returns an explicit key for the default account', async () => {
 		const plugin = graphhopper({ key: 'explicit-key' });
 		await expect(
-			builder(plugin)({ authType: 'api_key' } as never, 'endpoint'),
+			builder(plugin)(
+				{
+					authType: 'api_key',
+					tenantId: 'default',
+					hasExplicitAccount: false,
+				} as never,
+				'endpoint',
+			),
 		).resolves.toBe('explicit-key');
+	});
+
+	it('prefers the stored key over the configured key', async () => {
+		const plugin = graphhopper({ key: 'explicit-key' });
+		await expect(
+			builder(plugin)(
+				{
+					authType: 'api_key',
+					tenantId: 'default',
+					hasExplicitAccount: false,
+					keys: { get_api_key: async () => 'stored-key' },
+				} as never,
+				'endpoint',
+			),
+		).resolves.toBe('stored-key');
+	});
+
+	it('does not send the configured key for a selected account', async () => {
+		const plugin = graphhopper({ key: 'explicit-key' });
+		for (const ctx of [
+			{ tenantId: 'tenant-a', hasExplicitAccount: false },
+			{ tenantId: 'default', hasExplicitAccount: true },
+		]) {
+			await expect(
+				builder(plugin)(
+					{
+						authType: 'api_key',
+						...ctx,
+						keys: { get_api_key: async () => null },
+					} as never,
+					'endpoint',
+				),
+			).rejects.toBeInstanceOf(AuthMissingError);
+		}
 	});
 
 	it('returns a stored key', async () => {

@@ -115,6 +115,163 @@ describe('graphhopper endpoints', () => {
 		});
 	});
 
+	it.each([
+		[
+			'routes.post',
+			{ paths: [{ distance: 5, time: 6 }] },
+			{ points: ['52.517,13.388', '52.520,13.405'], profile: 'bike' },
+			{
+				method: 'POST',
+				url: '/route',
+				body: {
+					points: [
+						[13.388, 52.517],
+						[13.405, 52.52],
+					],
+					profile: 'bike',
+				},
+			},
+			{ distance: 5, time: 6 },
+		],
+		[
+			'matrix.get',
+			{ times: [[0, 1]] },
+			{ points: ['52.517,13.388', '52.520,13.405'] },
+			{
+				method: 'GET',
+				url: '/matrix',
+				query: { out_array: 'times', profile: 'car', key: 'test-key' },
+			},
+			{ times: [[0, 1]] },
+		],
+		[
+			'matrix.calculate',
+			{ times: [[0, 1]] },
+			{ points: ['52.517,13.388', '52.520,13.405'] },
+			{
+				method: 'POST',
+				url: '/matrix',
+				body: { out_arrays: ['times'], profile: 'car' },
+			},
+			{ times: [[0, 1]] },
+		],
+		[
+			'matrix.submit',
+			{ job_id: 'job-123456' },
+			{ points: ['52.517,13.388', '52.520,13.405'] },
+			{ method: 'POST', url: '/matrix/calculate' },
+			{ job_id: 'job-123456' },
+		],
+		[
+			'matrix.solution',
+			{ status: 'finished' },
+			{ job_id: 'job-123456' },
+			{ method: 'GET', url: '/matrix/solution/job-123456' },
+			{ status: 'finished' },
+		],
+		[
+			'isochrones.get',
+			{ polygons: [{}, {}] },
+			{ point: '52.517,13.388', time_limit: 600 },
+			{
+				method: 'GET',
+				url: '/isochrone',
+				query: { point: '52.517,13.388', time_limit: 600 },
+			},
+			{ polygon_count: 2 },
+		],
+		[
+			'match.gpx',
+			{ paths: [{ distance: 9, time: 10 }] },
+			{
+				gpx: '<gpx><trk><trkseg><trkpt lat="52.5" lon="13.4"></trkpt></trkseg></trk></gpx>',
+			},
+			{
+				method: 'POST',
+				url: '/match',
+				mediaType: 'application/gpx+xml',
+			},
+			{ distance: 9, time: 10 },
+		],
+		[
+			'profiles.list',
+			[{ id: 'cp_shc_1_6544924f-4d20-4f71-b86d-6b1f0740fcf8', profile: 'car' }],
+			{},
+			{ method: 'GET', url: '/profiles' },
+			{ profiles: [{ name: 'cp_shc_1_6544924f-4d20-4f71-b86d-6b1f0740fcf8' }] },
+		],
+		[
+			'cluster.capacity',
+			{ job_id: 'job-654321' },
+			{ points: ['52.517,13.388', '52.520,13.405'], profile: 'bike' },
+			{
+				method: 'POST',
+				url: '/cluster/calculate',
+				body: { configuration: { routing: { profile: 'bike' } } },
+			},
+			{ job_id: 'job-654321' },
+		],
+		[
+			'cluster.solution',
+			{ status: 'processing' },
+			{ job_id: 'job-654321' },
+			{ method: 'GET', url: '/cluster/solution/job-654321' },
+			{ status: 'processing' },
+		],
+	])(
+		'%s sends the documented request',
+		async (id, response, input, request, output) => {
+			mockRequest.mockResolvedValue(response);
+			const [group, name] = id.split('.') as [string, string];
+			const endpoints = calls() as unknown as Record<
+				string,
+				Record<string, (ctx: never, input: unknown) => Promise<unknown>>
+			>;
+			const call = endpoints[group]?.[name];
+			if (!call) throw new Error(`missing ${id}`);
+			await expect(call(ctx(), input)).resolves.toEqual(output);
+			expect(sent().options).toMatchObject({
+				...request,
+				requireJsonResponse: true,
+			});
+		},
+	);
+
+	it('accepts a custom profile id', async () => {
+		mockRequest.mockResolvedValue({ paths: [{ distance: 1, time: 2 }] });
+		await calls().routes.get(ctx(), {
+			points: ['52.517,13.388', '52.520,13.405'],
+			profile: 'cp_shc_1_6544924f-4d20-4f71-b86d-6b1f0740fcf8',
+		});
+		expect(sent().options?.query).toMatchObject({
+			profile: 'cp_shc_1_6544924f-4d20-4f71-b86d-6b1f0740fcf8',
+		});
+	});
+
+	it('forwards the profile to the vrp vehicle type', async () => {
+		mockRequest.mockResolvedValue({ status: 'finished' });
+		await calls().vrp.post(ctx(), {
+			points: ['52.517,13.388', '53.552,9.999'],
+			profile: 'bike',
+		});
+		expect(sent().options?.body).toMatchObject({
+			vehicles: [{ vehicle_id: 'vehicle-1', type_id: 'vehicle-type-1' }],
+			vehicle_types: [{ type_id: 'vehicle-type-1', profile: 'bike' }],
+		});
+	});
+
+	it('rejects a response without the documented fields', async () => {
+		mockRequest.mockResolvedValue({});
+		await expect(
+			calls().geocode.search(ctx(), { query: 'Berlin' }),
+		).rejects.toThrow('GraphHopper response is invalid');
+		await expect(
+			calls().routes.get(ctx(), {
+				points: ['52.517,13.388', '52.520,13.405'],
+			}),
+		).rejects.toThrow('GraphHopper response is invalid');
+	});
+
 	it('rejects a point with a slash', async () => {
 		await expect(
 			calls().routes.get(ctx(), { points: ['../x', '52.5,13.4'] }),
