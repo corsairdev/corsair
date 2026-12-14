@@ -29,7 +29,6 @@ import type {
 	DocsWebhook,
 	PluginDocsIntrospection,
 } from '../packages/corsair/core/inspect/index.ts';
-import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
 import type {
 	ApiDocSection,
@@ -943,13 +942,38 @@ function resolveRecommendedAuth(
 	return authTypes[0];
 }
 
+function findApiExample(
+	apiExamples: PluginDocsFile['apiExamples'],
+	shortPath: string,
+) {
+	if (!apiExamples) return;
+	if (Object.hasOwn(apiExamples, shortPath)) return apiExamples[shortPath];
+	const target = shortPath.toLowerCase();
+	const key = Object.keys(apiExamples).find((k) => k.toLowerCase() === target);
+	return key === undefined ? undefined : apiExamples[key];
+}
+
 function formatTenantApiCall(
 	pluginId: string,
 	shortPath: string,
 	args: Record<string, unknown> | undefined,
 	apiExamples: PluginDocsFile['apiExamples'],
 ): string {
-	const callArgs = formatApiEndpointCallArgs(apiExamples?.[shortPath], args);
+	const entry = findApiExample(apiExamples, shortPath);
+	const callArgs = formatApiEndpointCallArgs(entry, args);
+	// Raw API examples may read through corsair before updating a record.
+	// Bind that identifier locally without rewriting strings inside the expression.
+	if (
+		!args &&
+		normalizeApiExampleEntry(entry).call &&
+		/\bcorsair\b/.test(callArgs)
+	) {
+		return `const tenant = corsair.withTenant('acme');
+{
+    const corsair = tenant;
+    await corsair.${pluginId}.api.${shortPath}(${callArgs});
+}`;
+	}
 	return `const tenant = corsair.withTenant('acme');\nawait tenant.${pluginId}.api.${shortPath}(${callArgs});`;
 }
 
@@ -1023,7 +1047,7 @@ function formatWebhookHookSnippet(
 	return lines.join('\n');
 }
 
-function buildMainMdx(opts: {
+export function buildMainMdx(opts: {
 	pluginId: string;
 	title: string;
 	exportKey: string;
@@ -1620,7 +1644,9 @@ function renderApiEndpoint(
 	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
 	const [, ...pathParts] = ep.path.split('.');
 	const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
-	const callArgs = formatApiEndpointCallArgs(apiExamples?.[ep.shortPath]);
+	const callArgs = formatApiEndpointCallArgs(
+		findApiExample(apiExamples, ep.shortPath),
+	);
 	return [
 		`${headingLevel} ${method}`,
 		'',
@@ -1650,7 +1676,7 @@ type SplitDocsOutput = {
 	pages: { slug: string; mdx: string }[];
 };
 
-function buildApiMdx(
+export function buildApiMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
@@ -1933,7 +1959,7 @@ ${blocks.join('\n')}
 `;
 }
 
-function buildWebhooksMdx(
+export function buildWebhooksMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
@@ -2073,12 +2099,17 @@ export async function POST(request: Request) {
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // A refusal (bad signature) carries no status and answers 400; a handler
-    // that threw comes back with 500, so the sender retries it.
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
     const status =
-        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;${
+					pluginId === 'iterable'
+						? `
+    // Iterable retries 503 but does not retry 500.
+    const deliveryStatus = status === 500 ? 503 : status;`
+						: ''
+				}
     return Response.json(result.response ?? { success: true }, {
-        status,
+        ${pluginId === 'iterable' ? 'status: deliveryStatus,' : 'status,'}
         headers: result.responseHeaders,
     });
 }
@@ -2446,6 +2477,9 @@ async function generatePluginDocsForEntry(
 		pkgMeta.description ??
 		`${title} integration for Corsair.`;
 
+	const { introspectPluginForDocs } = await import(
+		'../packages/corsair/core/inspect/index.ts'
+	);
 	const result = introspectPluginForDocs([plugin], pluginId);
 	if (!result.ok) {
 		return { ok: false, error: result.error };
@@ -2620,7 +2654,9 @@ async function main() {
 	}
 }
 
-main().catch((e) => {
-	console.error(e);
-	process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+	main().catch((e) => {
+		console.error(e);
+		process.exit(1);
+	});
+}
