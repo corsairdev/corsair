@@ -4,6 +4,8 @@ import type { RequestArgs } from '../client';
 import { send } from '../client';
 import type { KapsoContext } from '../index';
 
+// Each route uses a different body or query shape. The input schema narrows
+// the shared transport fields and preserves each caller's exact argument type.
 function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 	id: string,
 	method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
