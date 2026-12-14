@@ -961,6 +961,7 @@ export const BaseProviders = [
 	'ocrwebservice',
 	'octen',
 	'odoo',
+	'ohdear',
 	'okta',
 	'ollama',
 	'olostep',
@@ -2479,6 +2480,7 @@ export const ProviderDisplayNames = {
 	ocrwebservice: 'OcrWebService',
 	octen: 'Octen',
 	odoo: 'Odoo',
+	ohdear: 'Oh Dear',
 	okta: 'Okta',
 	ollama: 'Ollama',
 	olostep: 'Olostep',
@@ -4004,6 +4006,7 @@ export type AllProviders =
 	| 'ocrwebservice'
 	| 'octen'
 	| 'odoo'
+	| 'ohdear'
 	| 'okta'
 	| 'ollama'
 	| 'olostep'
