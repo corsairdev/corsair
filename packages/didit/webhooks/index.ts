@@ -10,7 +10,7 @@ import type {
 import { z } from 'zod';
 import type { DiditContext, DiditPluginOptions } from '../index';
 
-// Route only on the provider's operational identifiers. Bank reports, user
+// Expose routing identifiers and operational outcomes only. Bank reports, user
 // attributes and investigator comments must never appear in event hooks.
 const bankData = z.object({
 	link_id: z.string().nullish(),
@@ -28,6 +28,28 @@ const investigation = {
 	request_id: z.string().nullish(),
 	qa_id: z.string().nullish(),
 	item: z.object({ kind: z.string(), id: z.string() }).nullish(),
+};
+const investigatorReport = {
+	queue: z.string().nullish(),
+	recommendation: z.string().nullish(),
+	confidence: z
+		.union([z.number(), z.enum(['high', 'moderate', 'low'])])
+		.nullish(),
+	provenance: z
+		.object({
+			agent_version: z.string().nullish(),
+			engine: z.string().nullish(),
+			policy_version: z.int().nullish(),
+			model_id: z.string().nullish(),
+		})
+		.nullish(),
+};
+const investigatorDecision = {
+	...investigatorReport,
+	action: z.string().nullish(),
+	outcome: z.string().nullish(),
+	final_status: z.string().nullish(),
+	agreed: z.boolean().nullish(),
 };
 function event<T extends string>(name: T) {
 	return z
@@ -188,19 +210,35 @@ export const diditWebhookSchemas = {
 		'Receive a verified Didit auth.account_locked event.',
 	),
 	'investigator.reportReady': metadata(
-		event('investigator.report.ready'),
+		event('investigator.report.ready').safeExtend({
+			...investigatorReport,
+			ready_to_accept: z.boolean().nullish(),
+			questions: z.int().nonnegative().nullish(),
+		}),
 		'Receive a verified Didit investigator.report.ready event.',
 	),
 	'investigator.decisionAutomated': metadata(
-		event('investigator.decision.automated'),
+		event('investigator.decision.automated').safeExtend({
+			...investigatorDecision,
+			decided_by: z.literal('investigator').optional(),
+		}),
 		'Receive a verified Didit investigator.decision.automated event.',
 	),
 	'investigator.decisionOverridden': metadata(
-		event('investigator.decision.overridden'),
+		event('investigator.decision.overridden').safeExtend({
+			...investigatorDecision,
+			decided_by: z.literal('human').optional(),
+			overrode: z.enum(['report', 'automated']).nullish(),
+			previous_status: z.string().nullish(),
+			override_category: z.string().nullish(),
+		}),
 		'Receive a verified Didit investigator.decision.overridden event.',
 	),
 	'investigator.decisionContested': metadata(
-		event('investigator.decision.contested'),
+		event('investigator.decision.contested').safeExtend({
+			...investigatorReport,
+			contested_at: z.string().nullish(),
+		}),
 		'Receive a verified Didit investigator.decision.contested event.',
 	),
 	'investigator.questionRaised': metadata(

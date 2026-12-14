@@ -407,7 +407,14 @@ it('never accepts a rounded integer in place of the signed one', () => {
 	).toBe(false);
 });
 it('passes bank and investigator routing data to hooks without private reports', async () => {
-	const seen: unknown[] = [];
+	type Observed =
+		| ReturnType<
+				(typeof diditWebhookSchemas)['bank.linkCompleted']['payload']['parse']
+		  >
+		| ReturnType<
+				(typeof diditWebhookSchemas)['investigator.reportReady']['payload']['parse']
+		  >;
+	const seen: (Observed | undefined)[] = [];
 	const app = createCorsair({
 		plugins: [
 			didit({
@@ -451,12 +458,15 @@ it('passes bank and investigator routing data to hooks without private reports',
 		...fixture('investigator.report.ready').expected,
 		run_id: 'r',
 		item: { id: 's', kind: 'session' },
+		ready_to_accept: false,
+		questions: 0,
 	};
 	for (const body of [
 		{ ...bank, data: { ...bank.data, report: 'private' }, run_id: 'ignore' },
 		{
 			...report,
 			item: { ...report.item, email: 'private' },
+			action: 'ignore',
 			data: { link_id: 'ignore' },
 		},
 	]) {
@@ -467,3 +477,86 @@ it('passes bank and investigator routing data to hooks without private reports',
 	}
 	expect(seen).toEqual([bank, bank, report, report]);
 });
+
+it.each([
+	['investigator.decision.automated', { decided_by: 'investigator' }],
+	[
+		'investigator.decision.overridden',
+		{
+			decided_by: 'human',
+			overrode: 'automated',
+			override_category: 'manual',
+			previous_status: 'Declined',
+		},
+	],
+] as const)(
+	'preserves %s decision fields in both hooks without private narratives',
+	async (webhook_type, details) => {
+		const before = jest.fn(),
+			after = jest.fn();
+		const app = createCorsair({
+			plugins: [
+				didit({
+					webhookHooks: {
+						investigator: {
+							decisionAutomated: {
+								before(ctx, args) {
+									before(args.payload);
+									return { ctx, args };
+								},
+								after(_ctx, res) {
+									after(res.data);
+								},
+							},
+							decisionOverridden: {
+								before(ctx, args) {
+									before(args.payload);
+									return { ctx, args };
+								},
+								after(_ctx, res) {
+									after(res.data);
+								},
+							},
+						},
+					},
+				}),
+			],
+		});
+		const expected = {
+			...fixture(webhook_type).expected,
+			run_id: 'r',
+			queue: 'kyc',
+			item: { kind: 'session', id: 's' },
+			recommendation: 'approve',
+			confidence: 0.93,
+			provenance: {
+				engine: 'v1',
+				agent_version: '1',
+				policy_version: 4,
+				model_id: 'm',
+			},
+			outcome: 'approved',
+			action: 'approve',
+			final_status: 'Approved',
+			agreed: true,
+			...details,
+		};
+		const payload = {
+			...expected,
+			provenance: { ...expected.provenance, private: 'ignore' },
+			comment: 'private',
+			ready_to_accept: true,
+			decision: { email: 'private' },
+		};
+		const result = await processWebhook(
+			app,
+			{},
+			JSON.stringify(payload),
+			undefined,
+			{ plugin: 'didit', hubVerified: true },
+		);
+		expect(result.response?.success).toBe(true);
+		expect(before).toHaveBeenCalledWith(expected);
+		expect(after).toHaveBeenCalledWith(expected);
+	},
+);
