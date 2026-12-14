@@ -1,0 +1,183 @@
+---
+title: "Kapso webhooks: Contact"
+sidebarTitle: "Contact"
+description: "Kapso webhooks for Contact: 2 events with payload and response types."
+---
+
+<Info>
+Part of the [Kapso webhooks reference](/plugins/kapso/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Identity Changed
+
+`contact.identityChanged`
+
+Receive the signed whatsapp.contact.identity_changed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `previous` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null,
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sandbox?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="previous full type">
+
+```text
+{
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  phone_number_id: string,
+  contact: {
+    business_scoped_user_id?: string | null,
+    parent_business_scoped_user_id?: string | null,
+    id: string,
+    created_at?: string | null,
+    updated_at?: string | null,
+    sandbox?: boolean | null
+  },
+  previous: {
+    business_scoped_user_id?: string | null,
+    parent_business_scoped_user_id?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kapso({
+    webhookHooks: {
+        contact: {
+            identityChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Marketing Preference Changed
+
+`contact.marketingPreferenceChanged`
+
+Receive the signed whatsapp.contact.marketing_preference_changed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `marketing_preference` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null,
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sandbox?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="marketing_preference full type">
+
+```text
+{
+  status: stopped | resumed,
+  previous_status: stopped | resumed | null,
+  occurred_at: string,
+  sequence: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  phone_number_id: string,
+  contact: {
+    business_scoped_user_id?: string | null,
+    parent_business_scoped_user_id?: string | null,
+    id: string,
+    created_at?: string | null,
+    updated_at?: string | null,
+    sandbox?: boolean | null
+  },
+  marketing_preference: {
+    status: stopped | resumed,
+    previous_status: stopped | resumed | null,
+    occurred_at: string,
+    sequence: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kapso({
+    webhookHooks: {
+        contact: {
+            marketingPreferenceChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
