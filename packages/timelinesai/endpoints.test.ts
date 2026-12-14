@@ -288,6 +288,21 @@ describe('timelinesai endpoints', () => {
 		expect(meta?.['messages.send']?.riskLevel).toBe('destructive');
 	});
 
+	it('sends into an existing chat', async () => {
+		mockRequest.mockResolvedValue({
+			status: 'ok',
+			data: { message_uid: 'msg-2' },
+		});
+		await expect(
+			calls().chats.send(ctx(), { chat_id: '1000001', text: ' Hello ' }),
+		).resolves.toEqual({ message_uid: 'msg-2' });
+		expect(sent().options).toMatchObject({
+			method: 'POST',
+			url: '/chats/1000001/messages',
+			body: { text: 'Hello' },
+		});
+	});
+
 	it('rejects a chat id with a slash', async () => {
 		await expect(
 			calls().chats.send(ctx(), { chat_id: '../x', text: 'Hi' }),

@@ -15,11 +15,11 @@ pnpm add @corsair-dev/timelinesai
 | `accounts.list` | `timelinesai.api.accounts.list` | `read` | List connected WhatsApp account status |
 | `chats.list` | `timelinesai.api.chats.list` | `read` | List chats by id and name |
 | `chats.messages` | `timelinesai.api.chats.messages` | `read` | List message ids and timestamps for a chat |
-| `chats.send` | `timelinesai.api.chats.send` | `write` | Send a text message into an existing chat |
+| `chats.send` | `timelinesai.api.chats.send` | `destructive` | Send a text message into an existing chat |
 | `files.delete` | `timelinesai.api.files.delete` | `destructive` | Delete an uploaded file |
 | `files.get` | `timelinesai.api.files.get` | `read` | Read one uploaded file |
 | `files.list` | `timelinesai.api.files.list` | `read` | List uploaded files |
-| `messages.send` | `timelinesai.api.messages.send` | `write` | Send a text message to a phone number |
+| `messages.send` | `timelinesai.api.messages.send` | `destructive` | Send a text message to a phone number |
 | `webhooks.create` | `timelinesai.api.webhooks.create` | `write` | Create a webhook subscription |
 | `webhooks.delete` | `timelinesai.api.webhooks.delete` | `destructive` | Delete a webhook subscription |
 | `webhooks.get` | `timelinesai.api.webhooks.get` | `read` | Read one webhook subscription |
