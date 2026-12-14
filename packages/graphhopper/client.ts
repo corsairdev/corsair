@@ -203,7 +203,8 @@ export function projectMatrix(body: unknown): { times?: number[][] } {
 			? [row as number[]]
 			: [],
 	);
-	return rows.length === times.length ? { times: rows } : {};
+	if (rows.length !== times.length) invalidResponse();
+	return { times: rows };
 }
 
 export function projectPolygons(body: unknown): { polygon_count: number } {

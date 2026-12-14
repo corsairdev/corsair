@@ -260,6 +260,15 @@ describe('graphhopper endpoints', () => {
 		});
 	});
 
+	it('rejects a matrix with a malformed row', async () => {
+		mockRequest.mockResolvedValue({ times: [[0], null] });
+		await expect(
+			calls().matrix.get(ctx(), {
+				points: ['52.517,13.388', '52.520,13.405'],
+			}),
+		).rejects.toThrow('GraphHopper response is invalid');
+	});
+
 	it('rejects a response without the documented fields', async () => {
 		mockRequest.mockResolvedValue({});
 		await expect(
