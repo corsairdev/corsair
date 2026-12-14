@@ -106,7 +106,31 @@ export const creemWebhookSchemas = {
 		'Creem reported credits.auto_recharged.',
 	),
 	'marketplace.grantRequested': metadata(
-		event('marketplace.grant.requested'),
+		event('marketplace.grant.requested').extend({
+			object: z.object({
+				storeId: identifier,
+				grantId: identifier,
+				operationId: identifier,
+				action: z.enum(['provision', 'top_up', 'revoke', 'revoke_credit']),
+				deadlineAt: z.iso.datetime({ offset: true }).nullish(),
+				listingId: identifier,
+				productId: identifier,
+				test: z.boolean().optional(),
+				reason: z
+					.enum(['refund', 'chargeback', 'undelivered', 'test'])
+					.nullish(),
+				order: z
+					.object({
+						id: identifier,
+						status: z.string(),
+						amountMinor: z.int().nonnegative(),
+						currency: z.string(),
+						transactionId: identifier,
+						paidAt: z.iso.datetime({ offset: true }),
+					})
+					.nullish(),
+			}),
+		}),
 		'Creem reported marketplace.grant.requested.',
 	),
 };

@@ -2166,7 +2166,7 @@ it('products.archive sends DELETE with destructive permissions', async () => {
 	).toEqual({});
 	expect(init?.body).toBeUndefined();
 });
-it('products.create sends POST with write permissions', async () => {
+it('products.create sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.products.create>[0] = {
 		'Idempotency-Key': 'example-request-42',
 		body: {
@@ -2195,17 +2195,24 @@ it('products.create sends POST with write permissions', async () => {
 		metadata: { id: 'item_1' },
 		created_at: '2026-01-02T00:00:00Z',
 		updated_at: '2026-01-02T00:00:00Z',
+		custom_fields: [{ type: 'text', label: 'Company', key: 'companyName' }],
 		write_result: {
 			result: 'result_1',
 			dry_run: false,
 			changes: [],
-			warnings: [],
+			warnings: [
+				{
+					code: 'reference_not_found',
+					path: 'usage_prices[0]',
+					key: 'requests',
+				},
+			],
 		},
 	};
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(expected));
-	expect(creemEndpointMeta['products.create'].riskLevel).toBe('write');
+	expect(creemEndpointMeta['products.create'].riskLevel).toBe('destructive');
 	await expect(readonly.products.create(args)).rejects.toThrow();
 	expect(wire).not.toHaveBeenCalled();
 	expect(await api.products.create(args)).toEqual(expected);
@@ -2341,7 +2348,7 @@ it('products.search sends GET with read permissions', async () => {
 it('products.update sends PATCH with destructive permissions', async () => {
 	const args: Parameters<typeof api.products.update>[0] = {
 		id: 'example_1',
-		body: { name: 'Example' },
+		body: { name: 'Example', image_urls: null },
 	};
 	const expected = {
 		id: 'example_1',
@@ -2360,11 +2367,18 @@ it('products.update sends PATCH with destructive permissions', async () => {
 		metadata: { id: 'item_1' },
 		created_at: '2026-01-02T00:00:00Z',
 		updated_at: '2026-01-02T00:00:00Z',
+		custom_fields: [{ type: 'text', label: 'Company', key: 'companyName' }],
 		write_result: {
 			result: 'result_1',
 			dry_run: false,
 			changes: [],
-			warnings: [],
+			warnings: [
+				{
+					code: 'reference_not_found',
+					path: 'usage_prices[0]',
+					key: 'requests',
+				},
+			],
 		},
 	};
 	const wire = jest

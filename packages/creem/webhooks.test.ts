@@ -10,7 +10,26 @@ function fixture(event: string) {
 		eventType: event,
 		id: 'evt_1',
 		created_at: 1789430400123,
-		object: { id: 'resource_1' },
+		object:
+			event === 'marketplace.grant.requested'
+				? {
+						storeId: 'sto_1',
+						grantId: 'grant_1',
+						operationId: 'op_1',
+						action: 'provision',
+						deadlineAt: '2026-11-23T14:00:00.000Z',
+						listingId: 'listing_1',
+						productId: 'prod_1',
+						order: {
+							id: 'ord_1',
+							status: 'paid',
+							amountMinor: 2000,
+							currency: 'USD',
+							transactionId: 'txn_1',
+							paidAt: '2026-11-22T14:00:00.000Z',
+						},
+					}
+				: { id: 'resource_1' },
 	};
 	return {
 		expected,
@@ -202,3 +221,28 @@ it('validates signed events before caller hooks and validates edited payloads ag
 		cleanup();
 	}
 });
+
+it.each(['top_up', 'revoke', 'revoke_credit'])(
+	'retains marketplace grant routing for %s',
+	(action) => {
+		const { expected } = fixture('marketplace.grant.requested');
+		const data = {
+			...expected,
+			object: {
+				...expected.object,
+				action,
+				deadlineAt: null,
+				reason: 'refund',
+				test: true,
+			},
+		};
+		const schema = creemWebhookSchemas['marketplace.grantRequested'].payload;
+		expect(schema.parse(data)).toEqual(data);
+		expect(
+			schema.safeParse({
+				...data,
+				object: { ...data.object, grantId: undefined },
+			}).success,
+		).toBe(false);
+	},
+);

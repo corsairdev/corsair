@@ -150,18 +150,27 @@ it('rejects empty and malformed successful responses', async () => {
 	}
 });
 it('bounds diagnostics and hides transport exceptions', async () => {
-	const wire = jest
+	const cancel = jest.fn();
+	const stream = new ReadableStream<Uint8Array>({
+		start(controller) {
+			controller.enqueue(new Uint8Array(16384));
+			controller.enqueue(new Uint8Array(1));
+			controller.enqueue(new Uint8Array(32));
+			controller.close();
+		},
+		cancel,
+	});
+	jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error(key))
-		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+		.mockResolvedValueOnce(new Response(stream, { status: 400 }));
 	await expect(
 		api.products.search({ page_number: 1, page_size: 10 }),
 	).rejects.toThrow('connection failed');
-	const start = performance.now();
 	await expect(
 		api.products.search({ page_number: 1, page_size: 10 }),
 	).rejects.toThrow('Invalid request');
-	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+	expect(cancel).toHaveBeenCalledTimes(1);
 });
 it('does not follow a redirect carrying account credentials', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -284,18 +293,24 @@ it('retries a short throttle and stops on an exhausted quota', async () => {
 	expect(wire).toHaveBeenCalledTimes(3);
 });
 
-it('routes sandbox credentials to the test origin only', async () => {
-	const wire = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(fixture));
-	const test = createCorsair({
-		plugins: [creem({ key: 'creem_test_' + key })],
-	});
-	await test.creem.api.products.search({});
-	expect(new URL(String(wire.mock.calls[0]?.[0])).origin).toBe(
-		'https://test-api.creem.io',
-	);
-});
+it.each(['', ' ', '\t'])(
+	'routes sandbox credentials to the test origin only (%#)',
+	async (padding) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(fixture));
+		const test = createCorsair({
+			plugins: [creem({ key: padding + 'creem_test_' + key + padding })],
+		});
+		await test.creem.api.products.search({});
+		expect(new Headers(wire.mock.calls[0]?.[1]?.headers).get('x-api-key')).toBe(
+			'creem_test_' + key,
+		);
+		expect(new URL(String(wire.mock.calls[0]?.[0])).origin).toBe(
+			'https://test-api.creem.io',
+		);
+	},
+);
 it('stores a signing secret only on request and never returns it', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
@@ -423,7 +438,7 @@ it.each(['expired', 'incomplete', 'error'] as const)(
 			},
 			status,
 		};
-		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			Response.json({
 				items: [subscription],
 				pagination: {
@@ -437,5 +452,150 @@ it.each(['expired', 'incomplete', 'error'] as const)(
 		);
 		const result = await api.subscriptions.search({ status: [status] });
 		expect(result.items).toEqual([subscription]);
+		expect(
+			new URL(String(wire.mock.calls[0]?.[0])).searchParams.getAll('status'),
+		).toEqual([status]);
+	},
+);
+
+it.each([true, false])(
+	'handles unrecognized webhook metadata with storage opt-in %s',
+	async (replaceSigningSecret) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'creem');
+			const account = createCorsair({
+				database: db,
+				kek: Buffer.alloc(32, 2).toString('base64'),
+				plugins: [creem({ permissions: { mode: 'open' } })],
+			}).creem;
+			await account.keys.issue_new_dek();
+			await account.keys.set_api_key(key);
+			const signing = Buffer.alloc(32, 9).toString('hex');
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json({ id: 'wh_123', secret: signing, status: 'unknown' }),
+				);
+			const error = await account.api.webhooks
+				.create({
+					body: { url: 'https://example.org/hooks' },
+					replaceSigningSecret,
+				})
+				.catch(rejection);
+			expect(String(error)).not.toContain(signing);
+			expect(wire).toHaveBeenCalledTimes(1);
+			if (replaceSigningSecret) {
+				expect(await account.keys.get_webhook_signature()).toBe(signing);
+				expect(String(error)).toMatch(
+					/webhook created.*secret stored.*invalid/i,
+				);
+			} else {
+				expect(await account.keys.get_webhook_signature()).toBeFalsy();
+				expect(String(error)).toMatch(/Invalid .*webhooks.create response/);
+			}
+		} finally {
+			cleanup();
+		}
+	},
+);
+
+it('reconciles a webhook if the account update silently writes no rows', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'creem');
+		const account = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 2).toString('base64'),
+			plugins: [creem({ permissions: { mode: 'open' } })],
+		}).creem;
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		// Simulate a concurrent disconnect at write time without throwing a database error.
+		const sql =
+			'CREATE TRIGGER skip_config BEFORE UPDATE OF config ON corsair_accounts BEGIN SELECT RAISE(IGNORE); END';
+		await db.executeQuery({
+			sql,
+			parameters: [],
+			queryId: { queryId: 'skip-config' },
+			query: { kind: 'RawNode', sqlFragments: [sql], parameters: [] },
+		});
+		const secret = Buffer.alloc(32, 9).toString('hex');
+		const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				id: 'wh_123',
+				mode: 'test',
+				object: 'webhook',
+				store_id: 'store_1',
+				name: 'Example',
+				url: 'https://example.org/hooks',
+				delivery_mode: 'http',
+				status: 'enabled',
+				events: [],
+				secret,
+			}),
+		);
+		const error = await account.api.webhooks
+			.create({
+				body: { url: 'https://example.org/hooks' },
+				replaceSigningSecret: true,
+			})
+			.catch(rejection);
+		expect(wire).toHaveBeenCalledTimes(1);
+		expect(String(error)).not.toContain(secret);
+		expect(await account.keys.get_webhook_signature()).toBeFalsy();
+		expect(String(error)).toMatch(/webhook created.*wh_123.*storage failed/i);
+	} finally {
+		cleanup();
+	}
+});
+it.each(['chargeback', 'chargedBack'])(
+	'preserves a %s on the transaction page',
+	async (status) => {
+		const transaction = {
+			id: 'tr_1',
+			mode: 'test',
+			object: 'transaction',
+			amount: 100,
+			currency: 'USD',
+			type: 'payment',
+			status,
+			created_at: 1,
+		};
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ ...fixture, items: [transaction] }),
+			);
+		expect((await api.transactions.search({})).items).toEqual([transaction]);
+	},
+);
+it.each([{ id: 'ft_1' }, { external_id: 'old' }])(
+	'only allows feature deletion on named product upserts (%#)',
+	async (selector) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}));
+		const features = [{ ...selector, deleted: true as const }];
+		const body = {
+			name: 'Guide',
+			description: 'Guide',
+			currency: 'USD' as const,
+			billing_type: 'onetime' as const,
+			price: 1200,
+			features,
+		};
+		await expect(api.products.create({ body })).rejects.toThrow(/input/);
+		await expect(
+			api.products.create({
+				body: { external_id: 'guide', features: [{ deleted: true }] },
+			}),
+		).rejects.toThrow(/input/);
+		expect(wire).not.toHaveBeenCalled();
+		const upsert = { external_id: 'guide', features };
+		await expect(api.products.create({ body: upsert })).rejects.toThrow(
+			/response/,
+		);
+		expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(upsert);
 	},
 );

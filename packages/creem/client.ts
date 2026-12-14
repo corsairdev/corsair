@@ -63,7 +63,7 @@ export async function resolveApiKey(ctx: KeyScope, configured?: string) {
 			: undefined);
 	if (!key?.trim() || /[\r\n\x00]/.test(key))
 		throw new AuthMissingError('creem', 'api_key');
-	return key;
+	return key.trim();
 }
 
 export async function send(
@@ -76,16 +76,17 @@ export async function send(
 ) {
 	if (!key?.trim() || /[\r\n\x00]/.test(key))
 		throw new AuthMissingError('creem', 'api_key');
+	const credential = key.trim();
 	const resource = path.replace(/[{]([a-zA-Z_0-9]+)[}]/g, (_, field: string) =>
 		encodeURIComponent(String(args[field])),
 	);
 	const url = new URL(
-		(key.startsWith('creem_test_')
+		(credential.startsWith('creem_test_')
 			? 'https://test-api.creem.io'
 			: 'https://api.creem.io') + resource,
 	);
 	const headers = new Headers({ Accept: 'application/json' });
-	headers.set('x-api-key', key);
+	headers.set('x-api-key', credential);
 	for (const [field, value] of Object.entries(args)) {
 		if (
 			value === undefined ||

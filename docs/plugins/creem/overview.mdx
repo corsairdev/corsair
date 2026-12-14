@@ -6,10 +6,10 @@ description: "Manage Creem products, checkouts, subscriptions, refunds, usage an
 
 Use **Creem** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Store a scoped [Creem API key](https://docs.creem.io/api-reference/introduction). Test keys with the creem_test_ prefix use the sandbox. All other keys use production. Pass page_number and page_size to page through search results. Put request fields inside body. Use a stable external_id for product upserts. Review changes to subscriptions, credits and refunds before you run them.
+Store a scoped [Creem API key](https://docs.creem.io/api-reference/introduction). Test keys with the creem_test_ prefix use the sandbox. All other keys use production. Pass page_number and page_size to page through search results. Put request fields inside body. Use a stable external_id for product upserts. Creating a product requires destructive permission because an upsert can remove existing features. Review changes to subscriptions, credits and refunds before you run them.
 Configure [Creem webhooks](https://docs.creem.io/code/webhooks) for your HTTPS route. Store the signing secret from the dashboard with set_webhook_signature and preserve the raw request and creem-signature. Deduplicate by event ID. Delivery summaries omit payment details, license keys and customer contact information.
 When calling webhooks.create, set replaceSigningSecret to true to save the one-time secret on this account. This replaces the previous signing key. Otherwise provision signing separately. The result never exposes the secret.
-Use stored credentials for each account. The key option is limited to the default tenant without an explicit account. For approval requests, share confirmation.url with the approver and wait for a decision before taking further action.
+Use stored credentials for each account. The key option is limited to the default tenant without an explicit account. If a call throws PermissionRequiredError, send its message to the approver and wait for a decision before continuing.
 
 **What you get:**
 

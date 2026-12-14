@@ -72,7 +72,7 @@ pnpm add @corsair-dev/creem
 | `productGroups.removeProduct` | `creem.api.productGroups.removeProduct` | `destructive` | Remove a product from a product group. |
 | `productGroups.update` | `creem.api.productGroups.update` | `write` | Update a product group. Pass the request fields in body. |
 | `products.archive` | `creem.api.products.archive` | `destructive` | Archive a product. |
-| `products.create` | `creem.api.products.create` | `write` | Creates a product, or updates the one with the same external_id. Pass the request fields in body. |
+| `products.create` | `creem.api.products.create` | `destructive` | Create a product or update one by external_id. To remove a feature on an existing product, include its id or external_id and set deleted to true. |
 | `products.get` | `creem.api.products.get` | `read` | Get a product by ID. |
 | `products.listPrices` | `creem.api.products.listPrices` | `read` | List the price versions of a product. |
 | `products.search` | `creem.api.products.search` | `read` | List all products. |
@@ -106,7 +106,7 @@ pnpm add @corsair-dev/creem
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Creem API key on each account before calling the API. The key option applies only to the default tenant without an explicit account.
 
 ## Webhooks
 

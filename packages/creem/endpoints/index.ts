@@ -39,6 +39,7 @@ function operation<
 			// The provider returns this secret only once. Verify storage before creating anything.
 			if (
 				!ctx.keys?.set_webhook_signature ||
+				!ctx.keys.get_webhook_signature ||
 				!(await ctx.keys.get_dek?.().catch(() => undefined))
 			) {
 				throw new Error(
@@ -48,24 +49,44 @@ function operation<
 		}
 		const response = await send(ctx.key, method, path, request);
 
-		const result = output.safeParse(response);
-		if (!result.success) throw new Error('Invalid Creem ' + id + ' response');
-
+		// The provider issues this secret once. Keep it even if a new metadata
+		// value is rejected by the public response schema.
 		if (replaceSigningSecret && ctx.keys) {
 			const signing = z
-				.object({ secret: z.string().min(1) })
+				.object({ secret: z.string().refine((s) => s.trim().length > 0) })
 				.safeParse(response);
 			if (!signing.success)
 				throw new Error(
 					'Webhook created without a signing secret. Check the provider dashboard before retrying.',
 				);
+			const endpointId = z
+				.object({ id: z.string().regex(/^wh_[A-Za-z0-9_-]{1,128}$/) })
+				.safeParse(response);
+			const label =
+				endpointId.success && endpointId.data.id !== signing.data.secret
+					? ' (' + endpointId.data.id + ')'
+					: '';
 			try {
 				await ctx.keys.set_webhook_signature(signing.data.secret);
+
+				// A disconnected account may update zero rows without a database error.
+				if ((await ctx.keys.get_webhook_signature()) !== signing.data.secret)
+					throw new Error('Signature was not persisted');
 			} catch {
 				throw new Error(
-					'Webhook created but signing secret storage failed. Check the provider dashboard before retrying.',
+					'Webhook created' +
+						label +
+						' but signing secret storage failed. Check the provider dashboard before retrying.',
 				);
 			}
+		}
+		const result = output.safeParse(response);
+		if (!result.success) {
+			if (replaceSigningSecret)
+				throw new Error(
+					'Webhook created and signing secret stored, but response metadata was invalid. Check the provider dashboard before retrying.',
+				);
+			throw new Error('Invalid Creem ' + id + ' response');
 		}
 		return result.data;
 	};
@@ -259,6 +280,7 @@ const outputCheckbox = z
 	})
 	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
 const outputCustomField = z.object({
+	key: z.string().optional(),
 	type: outputCustomFieldType,
 	label: z.string(),
 	optional: z.boolean().nullable().optional(),
@@ -393,12 +415,17 @@ const inputProductFileFeatureRequestEntity = z.strictObject({
 	description: z.string(),
 	file: inputProductFileFeatureFilesRequestEntity,
 });
-const inputProductFeatureDeletionRequestEntity = z.strictObject({
-	id: z.string().optional(),
-	external_id: z.string().optional(),
-	type: z.string().optional(),
-	deleted: z.boolean(),
-});
+const inputProductFeatureDeletionRequestEntity = z
+	.strictObject({
+		id: segment.optional(),
+		external_id: segment.optional(),
+		type: z.string().optional(),
+		deleted: z.literal(true),
+	})
+	.refine(
+		(v) => !!v.id || !!v.external_id,
+		'Provide a feature ID or external ID',
+	);
 const inputCustomFieldRequestType = z.enum(['text', 'checkbox']);
 const inputTextFieldConfig = z.strictObject({
 	max_length: z.number().optional(),
@@ -420,7 +447,7 @@ const inputUpdateProductRequestEntity = z.strictObject({
 	name: z.string().optional(),
 	description: z.string().optional(),
 	image_url: z.string().optional(),
-	image_urls: z.array(z.string()).optional(),
+	image_urls: z.array(z.string()).nullish(),
 	default_success_url: z.string().optional(),
 	external_id: z.string().nullable().optional(),
 	metadata: z.record(z.string(), z.json()).nullable().optional(),
@@ -486,6 +513,7 @@ const outputProductWriteSubscriptionCountsEntity = z.object({
 	by_status: z.record(z.string(), z.int()),
 });
 const outputProductWriteWarningEntity = z.object({
+	key: z.string().optional(),
 	code: z.string(),
 	path: z.string(),
 	impact: outputProductWriteSubscriptionCountsEntity.optional(),
@@ -583,6 +611,7 @@ const outputTransactionStatus = z.enum([
 	'refunded',
 	'partialRefund',
 	'chargedBack',
+	'chargeback',
 	'uncollectible',
 	'declined',
 	'canceled',
@@ -999,7 +1028,7 @@ const inputCreateProductRequestEntity = z.strictObject({
 	trial_period_days: z.int().optional(),
 	trial_price: z.int().optional(),
 	default_success_url: z.string().optional(),
-	external_id: z.string().optional(),
+	external_id: z.string().trim().min(1).optional(),
 	metadata: z.record(z.string(), z.json()).optional(),
 	custom_fields: z.array(inputCustomFieldRequestEntity).optional(),
 	custom_field: z.array(inputCustomFieldRequestEntity).optional(),
@@ -1013,6 +1042,7 @@ const inputCreateProductRequestEntity = z.strictObject({
 				inputProductLicenseKeyFeatureRequestEntity,
 				inputProductPrivateNoteFeatureRequestEntity,
 				inputProductFileFeatureRequestEntity,
+				inputProductFeatureDeletionRequestEntity,
 			]),
 		)
 		.optional(),
@@ -2458,6 +2488,12 @@ const operations = {
 			dry_run: z.boolean().optional(),
 			body: inputCreateProductRequestEntity
 				.refine(
+					(v) =>
+						v.external_id ||
+						!v.features?.some((f) => 'deleted' in f || f.id !== undefined),
+					'Provide the existing product external ID to change or remove an existing feature',
+				)
+				.refine(
 					(v) => v.price === undefined || v.price === 0 || v.price >= 100,
 					'Use zero or at least 100 cents',
 				)
@@ -2475,8 +2511,8 @@ const operations = {
 				),
 		}),
 		outputProductWriteResponseEntity,
-		'Creates a product, or updates the one with the same external_id. Pass the request fields in body.',
-		'write',
+		'Create a product or update one by external_id. To remove a feature on an existing product, include its id or external_id and set deleted to true.',
+		'destructive',
 	),
 	'products.get': operation(
 		'products.get',
