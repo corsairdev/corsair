@@ -8,7 +8,8 @@ import { dixaWebhookSchemas, matchWebhook, webhookContract } from './webhooks';
 function fixture(event_fqn: string) {
 	const conversation = {
 		csid: 1234,
-		assignee: { id: 'agent_1' },
+		assignee:
+			event_fqn === 'CONVERSATION_UNASSIGNED' ? null : { id: 'agent_1' },
 		queue: { id: 'queue_2' },
 	};
 	const expected = {
@@ -17,17 +18,26 @@ function fixture(event_fqn: string) {
 		event_version: '1',
 		event_timestamp: '2026-09-15T12:00:00.000Z',
 		organization: { id: 'org_1' },
-		data: { conversation },
+		data: {
+			conversation,
+			...(event_fqn === 'CONVERSATION_UNASSIGNED'
+				? { agent: { id: 'former_1' } }
+				: {}),
+		},
 	};
 	const payload = {
 		...expected,
 		data: {
+			agent: { id: 'former_1', name: 'private', email: 'private' },
 			message: { content: 'private' },
 			note: 'private',
 			conversation: {
 				...conversation,
 				requester: { email: 'private' },
-				assignee: { ...conversation.assignee, name: 'private' },
+				assignee: conversation.assignee && {
+					...conversation.assignee,
+					name: 'private',
+				},
 				contact_point: 'private',
 			},
 		},
@@ -202,6 +212,8 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 							created: {
 								before(context, args) {
 									calls.push('before');
+									// Hook work may outlast the provider signature window.
+									jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 301000);
 									return { ctx: context, args, passToAfter: 'verified' };
 								},
 								after(_context, response, marker) {
@@ -235,6 +247,11 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 			(await processWebhook(app, req.headers, req.rawBody)).response,
 		).toMatchObject({ success: true });
 		expect(calls).toEqual(['before', 'after-verified']);
+		// A separate replay must not inherit the original verification.
+		expect(
+			(await processWebhook(app, req.headers, req.rawBody)).response,
+		).toMatchObject({ success: false, statusCode: 401 });
+		expect(calls).toEqual(['before', 'after-verified']);
 		calls.length = 0;
 		expect(
 			(
@@ -246,6 +263,7 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 		).toMatchObject({ success: true });
 		expect(calls).toEqual(['before', 'after-verified']);
 	} finally {
+		jest.restoreAllMocks();
 		cleanup();
 	}
 });

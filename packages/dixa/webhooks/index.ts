@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
@@ -7,7 +8,7 @@ import type {
 	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { DixaContext } from '../index';
+import type { DixaContext, DixaPluginOptions } from '../index';
 
 const reference = z.object({ id: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/) });
 const conversation = z.object({
@@ -56,7 +57,9 @@ export const dixaWebhookSchemas = {
 		'A conversation was assigned to an agent.',
 	),
 	'conversation.unassigned': metadata(
-		event('CONVERSATION_UNASSIGNED'),
+		event('CONVERSATION_UNASSIGNED').extend({
+			data: z.object({ conversation, agent: reference }),
+		}),
 		'A conversation was unassigned from an agent.',
 	),
 	'conversation.pending': metadata(
@@ -174,6 +177,10 @@ export const webhookContract = {
 	},
 } as const satisfies PluginWebhookContract;
 
+// A one-use handoff between the guard and this receiver. Only a fresh,
+// internal request can carry verification across an asynchronous caller hook.
+const verified = new WeakSet<WebhookRequest>();
+
 function receiver<T>(
 	action: Action,
 	schema: z.ZodType<T>,
@@ -182,7 +189,12 @@ function receiver<T>(
 		// Hub can identify the plugin and remove the provider signature before routing.
 		match: (request) => actionOf(request.body) === action,
 		handler: async (ctx, request): Promise<WebhookResponse<T>> => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			const fromHook = verified.delete(request);
+			if (
+				!fromHook &&
+				request.hubVerified !== true &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,
@@ -190,7 +202,7 @@ function receiver<T>(
 				};
 			// A parsed payload may differ from the signed bytes. Prefer those bytes.
 			const body =
-				request.rawBody === undefined
+				fromHook || request.rawBody === undefined
 					? request.payload
 					: parseBody(request.rawBody);
 			const parsed = schema.safeParse(body);
@@ -253,3 +265,97 @@ export const dixaWebhooks = {
 		),
 	},
 };
+
+type DeliveryResult<T> = BeforeHookResult<DixaContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<DixaContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: DixaContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: DixaContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: DixaContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			const signingKey = ctx.key;
+			const next = await before(
+				{ ...ctx },
+				{
+					...args,
+					headers: structuredClone(args.headers),
+					payload: result.data,
+				},
+			);
+			if (next.continue === false) return next;
+			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
+			const request = { ...args, payload: next.args.payload };
+			if (next.ctx.key === signingKey) verified.add(request);
+			return { ...next, args: request };
+		},
+	};
+}
+
+export function authenticatedHooks(
+	hooks: DixaPluginOptions['webhookHooks'],
+): DixaPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		conversation: {
+			created: guard(
+				dixaWebhooks.conversation.created,
+				hooks.conversation?.created,
+			),
+			open: guard(dixaWebhooks.conversation.open, hooks.conversation?.open),
+			closed: guard(
+				dixaWebhooks.conversation.closed,
+				hooks.conversation?.closed,
+			),
+			enqueued: guard(
+				dixaWebhooks.conversation.enqueued,
+				hooks.conversation?.enqueued,
+			),
+			assigned: guard(
+				dixaWebhooks.conversation.assigned,
+				hooks.conversation?.assigned,
+			),
+			unassigned: guard(
+				dixaWebhooks.conversation.unassigned,
+				hooks.conversation?.unassigned,
+			),
+			pending: guard(
+				dixaWebhooks.conversation.pending,
+				hooks.conversation?.pending,
+			),
+			pendingExpired: guard(
+				dixaWebhooks.conversation.pendingExpired,
+				hooks.conversation?.pendingExpired,
+			),
+			abandoned: guard(
+				dixaWebhooks.conversation.abandoned,
+				hooks.conversation?.abandoned,
+			),
+			messageAdded: guard(
+				dixaWebhooks.conversation.messageAdded,
+				hooks.conversation?.messageAdded,
+			),
+			noteAdded: guard(
+				dixaWebhooks.conversation.noteAdded,
+				hooks.conversation?.noteAdded,
+			),
+		},
+	};
+}

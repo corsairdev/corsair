@@ -135,7 +135,13 @@ const queueChanges = z.object({
 	data: z.array(
 		z.union([
 			z.object({ data: id }),
-			z.object({ error: z.object({ type: z.string().optional() }) }),
+			z.object({
+				error: z.object({
+					id: z.string().min(1),
+					_type: z.string().min(1),
+					type: z.string().optional(),
+				}),
+			}),
 		]),
 	),
 });

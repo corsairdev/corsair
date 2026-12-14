@@ -332,3 +332,20 @@ it('rejects a malformed success and never replays an ambiguous write', async () 
 	).rejects.toThrow(/connection failed/);
 	expect(wire).toHaveBeenCalledTimes(2);
 });
+
+it('retains identifiers and error categories for partial queue membership failures', async () => {
+	const success = 'f13e562a-24a7-4ea0-b186-1adc1e26ff24';
+	const missing = 'bfcb878b-ef27-413f-9719-c2d273f2231e';
+	const failure = { id: missing, _type: 'NotFound' };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			data: [{ data: success }, { error: { ...failure, message: 'private' } }],
+		}),
+	);
+	expect(
+		await api.queues.addMembers({
+			queueId: '5270f181-dd42-49b7-9f69-6de3de88e4bc',
+			agentIds: [success, missing],
+		}),
+	).toEqual({ data: [{ data: success }, { error: failure }] });
+});
