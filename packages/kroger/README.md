@@ -28,7 +28,7 @@ pnpm add @corsair-dev/kroger
 
 ## Auth
 
-Auth: OAuth 2.0, API key (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
+Auth: OAuth 2.0, API key, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

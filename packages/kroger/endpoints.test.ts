@@ -413,3 +413,27 @@ it('caches tokens per tenant when stored app credentials change', async () => {
 	);
 	expect(fetchMock).toHaveBeenCalledTimes(3);
 });
+
+it('uses the Hub-managed shopper token when Corsair owns the Kroger app', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	const plugin = kroger();
+	const context = {
+		authType: 'managed',
+		tenantId: 'shopper',
+		options: plugin.options,
+		hub: {
+			apiUrl: 'https://hub.test',
+			projectApiKey: 'ck_test',
+			signingSecret: 'mock-signing-secret',
+		},
+		keys: {
+			get_access_token: async () => 'managed-shopper-token',
+			get_expires_at: async () => String(Math.floor(Date.now() / 1000) + 3600),
+			get_refresh_token: async () => 'managed-refresh-token',
+		},
+	} as unknown as Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
+	await expect(plugin.keyBuilder?.(context, 'endpoint')).resolves.toBe(
+		'managed-shopper-token',
+	);
+	expect(fetchMock).not.toHaveBeenCalled();
+});
