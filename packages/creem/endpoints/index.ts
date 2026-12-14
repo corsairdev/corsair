@@ -415,10 +415,14 @@ const inputProductFileFeatureRequestEntity = z.strictObject({
 	description: z.string(),
 	file: inputProductFileFeatureFilesRequestEntity,
 });
+// A feature's external ID is an opaque JSON field. Preserve the original bytes.
+const featureExternalId = z
+	.string()
+	.refine((value) => value.trim().length > 0, 'Provide a feature external ID');
 const inputProductFeatureDeletionRequestEntity = z
 	.strictObject({
 		id: segment.optional(),
-		external_id: segment.optional(),
+		external_id: featureExternalId.optional(),
 		type: z.string().optional(),
 		deleted: z.literal(true),
 	})

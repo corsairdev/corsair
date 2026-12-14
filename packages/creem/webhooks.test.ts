@@ -246,3 +246,50 @@ it.each(['top_up', 'revoke', 'revoke_credit'])(
 		).toBe(false);
 	},
 );
+
+it('passes signed marketplace orders with null payment fields through hooks', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'creem');
+		const before = jest.fn(),
+			after = jest.fn();
+		const app = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			plugins: [
+				creem({
+					webhookHooks: {
+						marketplace: {
+							grantRequested: {
+								before(ctx, args) {
+									before(args.payload);
+									return { ctx, args };
+								},
+								after(_ctx, res) {
+									after(res.data);
+								},
+							},
+						},
+					},
+				}),
+			],
+		});
+		await app.creem.keys.issue_new_dek();
+		await app.creem.keys.set_webhook_signature(secret);
+		const { expected } = fixture('marketplace.grant.requested');
+		const payload = {
+			...expected,
+			object: {
+				...expected.object,
+				order: { ...expected.object.order, transactionId: null, paidAt: null },
+			},
+		};
+		const req = signed(JSON.stringify(payload));
+		const result = await processWebhook(app, req.headers, req.rawBody);
+		expect(result.response?.success).toBe(true);
+		expect(before).toHaveBeenCalledWith(payload);
+		expect(after).toHaveBeenCalledWith(payload);
+	} finally {
+		cleanup();
+	}
+});

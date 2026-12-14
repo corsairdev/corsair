@@ -125,8 +125,8 @@ export const creemWebhookSchemas = {
 						status: z.string(),
 						amountMinor: z.int().nonnegative(),
 						currency: z.string(),
-						transactionId: identifier,
-						paidAt: z.iso.datetime({ offset: true }),
+						transactionId: identifier.nullable(),
+						paidAt: z.iso.datetime({ offset: true }).nullable(),
 					})
 					.nullish(),
 			}),

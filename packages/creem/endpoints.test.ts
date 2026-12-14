@@ -599,3 +599,34 @@ it.each([{ id: 'ft_1' }, { external_id: 'old' }])(
 		expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(upsert);
 	},
 );
+
+it.each(['.', '..', ' feature '])(
+	'sends the exact feature external ID %j in JSON while protecting the product path',
+	async (external_id) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}))
+			.mockResolvedValueOnce(Response.json({}));
+		const body = { features: [{ external_id, deleted: true as const }] };
+		const upsert = { ...body, external_id: 'guide' };
+		await expect(api.products.update({ id: '..', body })).rejects.toThrow(
+			/input/,
+		);
+		await expect(
+			api.products.update({
+				id: 'prod_1',
+				body: { features: [{ external_id: '', deleted: true }] },
+			}),
+		).rejects.toThrow(/input/);
+		expect(wire).not.toHaveBeenCalled();
+		await expect(api.products.update({ id: 'prod_1', body })).rejects.toThrow(
+			/response/,
+		);
+		await expect(api.products.create({ body: upsert })).rejects.toThrow(
+			/response/,
+		);
+		expect(
+			wire.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+		).toEqual([body, upsert]);
+	},
+);
