@@ -122,9 +122,13 @@ export function dpd2<const T extends Dpd2PluginOptions>(
 		})(),
 		keyBuilder: async (ctx: Dpd2KeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
+			const fallback =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
+			if (fallback && options.key?.trim()) return options.key.trim();
 			throw new AuthMissingError('dpd2', 'api_key');
 		},
 	} satisfies InternalDpd2Plugin;

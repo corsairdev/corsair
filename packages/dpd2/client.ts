@@ -44,7 +44,7 @@ export function dpdId(value: string, label: string): string {
 
 export function dpdPage(value: number | undefined): number | undefined {
 	if (value === undefined) return undefined;
-	if (!Number.isInteger(value) || value < 1 || value > 100) {
+	if (!Number.isSafeInteger(value) || value < 1) {
 		throw new Error('page is invalid');
 	}
 	return value;
@@ -60,7 +60,7 @@ export function dpdEmailPrefix(value: string | undefined): string | undefined {
 }
 
 export function dpdForm(fields: { key: string; value: string }[]): string {
-	if (fields.length < 1 || fields.length > 40) {
+	if (fields.length < 1 || fields.length > 1000) {
 		throw new Error('fields are invalid');
 	}
 	const params = new URLSearchParams();
@@ -70,7 +70,7 @@ export function dpdForm(fields: { key: string; value: string }[]): string {
 		if (!/^[A-Za-z0-9_]{1,40}$/.test(key) || seen.has(key)) {
 			throw new Error('fields are invalid');
 		}
-		if (field.value.length > 500 || /[\u0000\r\n]/.test(field.value)) {
+		if (field.value.length > 5000 || /\u0000/.test(field.value)) {
 			throw new Error('fields are invalid');
 		}
 		seen.add(key);
@@ -178,15 +178,15 @@ function record(value: unknown): Record<string, unknown> | undefined {
 		: undefined;
 }
 
+function invalidResponse(): never {
+	throw new Error('DPD response is invalid');
+}
+
 function rows(body: unknown): Record<string, unknown>[] {
 	if (Array.isArray(body)) {
-		return body.flatMap((item) => {
-			const row = record(item);
-			return row ? [row] : [];
-		});
+		return body.map((item) => record(item) ?? invalidResponse());
 	}
-	const row = record(body);
-	return row ? [row] : [];
+	return [record(body) ?? invalidResponse()];
 }
 
 function text(value: unknown): string | undefined {
@@ -248,6 +248,8 @@ export function projectSubscribers(body: unknown): {
 export function projectPlain(body: unknown): { status?: string } {
 	const status =
 		typeof body === 'string' ? body.trim() : text(record(body)?.status);
-	if (!status || status.length > 20 || /[^A-Za-z_]/.test(status)) return {};
+	if (!status || status.length > 20 || /[^A-Za-z_]/.test(status)) {
+		invalidResponse();
+	}
 	return { status };
 }

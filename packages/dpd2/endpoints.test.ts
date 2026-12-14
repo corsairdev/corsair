@@ -104,6 +104,91 @@ describe('dpd2 endpoints', () => {
 		});
 	});
 
+	it('lists purchases on a later page', async () => {
+		mockRequest.mockResolvedValue([
+			{ id: 7, status: 'ACT', customer: { email: 'a@example.com' } },
+		]);
+		const result = await calls().purchases.list(ctx(), { page: 101 });
+		expect(result).toEqual({ purchases: [{ id: '7', status: 'ACT' }] });
+		expect(JSON.stringify(result)).not.toContain('example.com');
+		expect(sent().options).toMatchObject({
+			method: 'GET',
+			url: '/purchases',
+			query: { page: 101 },
+		});
+	});
+
+	it('lists subscribers with their subscription status', async () => {
+		mockRequest.mockResolvedValue([
+			{ id: 34, username: 'a@example.com', subscription: { status: 'ACTIVE' } },
+		]);
+		const result = await calls().subscribers.list(ctx(), {
+			storefront_id: '12',
+			page: 2,
+		});
+		expect(result).toEqual({ subscribers: [{ id: '34', status: 'ACTIVE' }] });
+		expect(sent().options).toMatchObject({
+			method: 'GET',
+			url: '/storefronts/12/subscribers',
+			query: { page: 2 },
+		});
+	});
+
+	it('verifies a subscriber by id or username', async () => {
+		mockRequest.mockResolvedValue('TRIAL');
+		await expect(
+			calls().subscribers.verify(ctx(), {
+				storefront_id: '12',
+				subscriber_id: '34',
+			}),
+		).resolves.toEqual({ status: 'TRIAL' });
+		expect(sent().options).toMatchObject({
+			method: 'GET',
+			url: '/storefronts/12/subscribers/verify',
+			query: { id: '34' },
+		});
+		mockRequest.mockReset();
+		mockRequest.mockResolvedValue('ACTIVE');
+		await expect(
+			calls().subscribers.verify(ctx(), {
+				storefront_id: '12',
+				username: 'a@example.com',
+			}),
+		).resolves.toEqual({ status: 'ACTIVE' });
+		expect(sent().options?.query).toMatchObject({ username: 'a@example.com' });
+	});
+
+	it('rejects a subscriber check without an id or username', async () => {
+		await expect(
+			calls().subscribers.verify(ctx(), { storefront_id: '12' }),
+		).rejects.toThrow('subscriber_id is invalid');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('forwards a long notification with multi-line values', async () => {
+		mockRequest.mockResolvedValue('VERIFIED');
+		const fields = Array.from({ length: 60 }, (_, index) => ({
+			key: `item_${index}`,
+			value: index === 0 ? 'line one\nline two' : String(index),
+		}));
+		fields.push({ key: 'verify_sign', value: 'sig' });
+		await expect(
+			calls().notifications.verify(ctx(), { fields }),
+		).resolves.toEqual({ status: 'VERIFIED' });
+		expect(String(sent().options?.body)).toContain('item_59=59');
+	});
+
+	it('rejects a malformed response', async () => {
+		mockRequest.mockResolvedValue([null]);
+		await expect(calls().purchases.list(ctx(), {})).rejects.toThrow(
+			'DPD response is invalid',
+		);
+		mockRequest.mockResolvedValue(undefined);
+		await expect(calls().account.ping(ctx())).rejects.toThrow(
+			'DPD response is invalid',
+		);
+	});
+
 	it('rejects a storefront id with a slash', async () => {
 		await expect(
 			calls().storefronts.get(ctx(), { storefront_id: '../2' }),
