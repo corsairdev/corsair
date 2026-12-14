@@ -1313,6 +1313,7 @@ export const BaseProviders = [
 	'surecontact',
 	'surf',
 	'surfe',
+	'surge',
 	'surveymonkey',
 	'swaggerhub',
 	'suzanne',
@@ -2838,6 +2839,7 @@ export const ProviderDisplayNames = {
 	surecontact: 'SureContact',
 	surf: 'Surf',
 	surfe: 'Surfe',
+	surge: 'Surge',
 	surveymonkey: 'SurveyMonkey',
 	swaggerhub: 'SwaggerHub',
 	suzanne: 'Suzanne',
@@ -4370,6 +4372,7 @@ export type AllProviders =
 	| 'surecontact'
 	| 'surf'
 	| 'surfe'
+	| 'surge'
 	| 'surveymonkey'
 	| 'swaggerhub'
 	| 'suzanne'

@@ -1,0 +1,2877 @@
+---
+title: "Surge API reference"
+sidebarTitle: "API"
+description: "API reference for the Surge plugin in Corsair: every `surge.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### archive
+
+`accounts.archive`
+
+Archive an account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.accounts.archive({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_name` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `time_zone` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  address: {
+    country: string | null,
+    line1: string | null,
+    line2: string | null,
+    locality: string | null,
+    name: string | null,
+    postal_code: string | null,
+    region: string | null
+  },
+  contact: {
+    title: ceo | cfo | director | gm | vp | general_counsel | other | null,
+    email: string | null,
+    first_name: string | null,
+    last_name: string | null,
+    phone_number: string | null,
+    title_other: string | null
+  },
+  country: string | null,
+  email: string | null,
+  identifier: string | null,
+  identifier_type: ein | cbn | canadian_registry_id | vat | null,
+  industry: agriculture | automotive | banking | construction | consumer | education | electronics | energy | engineering | fast_moving_consumer_goods | financial | fintech | food_and_beverage | government | healthcare | hospitality | insurance | jewelry | legal | manufacturing | media | not_for_profit | oil_and_gas | online | professional_services | raw_materials | real_estate | religion | retail | technology | telecommunications | transportation | travel | null,
+  mobile_number: string | null,
+  regions_of_operation: (africa | asia | australia | europe | latin_america | usa_and_canada)[] | null,
+  registered_name: string | null,
+  stock_exchange: amex | amx | asx | b3 | bme | bse | fra | icex | jpx | jse | krx | lon | nasdaq | none | nyse | nse | omx | other | sehk | sgx | sse | sto | swx | szse | tsx | twse | vse | null,
+  stock_symbol: string | null,
+  type: co_op | government | llc | non_profit | partnership | private_corporation | public_corporation | sole_proprietor | null,
+  website: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### checkStatus
+
+`accounts.checkStatus`
+
+Check account status.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.accounts.checkStatus({
+	account_id: 'account_1',
+	capabilities: ['local_messaging'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `capabilities` | `(local_messaging \| toll_free_messaging)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capabilities` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+Record<string, {
+  errors: {
+    field: string,
+    message: string,
+    type: string
+  }[],
+  fields_needed: string[],
+  status: error | incomplete | ready
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`accounts.create`
+
+Create an account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.accounts.create({
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand_name?: string | null,
+  name: string,
+  organization?: {
+    address?: {
+      country?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      region?: string | null
+    },
+    contact?: {
+      title?: ceo | cfo | director | gm | vp | general_counsel | other | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      phone_number?: string | null,
+      title_other?: string | null
+    } | null,
+    country?: string | null,
+    email?: string | null,
+    identifier?: string | null,
+    identifier_type?: ein | cbn | canadian_registry_id | vat | null,
+    industry?: agriculture | automotive | banking | construction | consumer | education | electronics | energy | engineering | fast_moving_consumer_goods | financial | fintech | food_and_beverage | government | healthcare | hospitality | insurance | jewelry | legal | manufacturing | media | not_for_profit | oil_and_gas | online | professional_services | raw_materials | real_estate | religion | retail | technology | telecommunications | transportation | travel | null,
+    mobile_number?: string | null,
+    regions_of_operation?: (africa | asia | australia | europe | latin_america | usa_and_canada)[] | null,
+    registered_name?: string | null,
+    stock_exchange?: amex | amx | asx | b3 | bme | bse | fra | icex | jpx | jse | krx | lon | nasdaq | none | nyse | nse | omx | other | sehk | sgx | sse | sto | swx | szse | tsx | twse | vse | null,
+    stock_symbol?: string | null,
+    type?: co_op | government | llc | non_profit | partnership | private_corporation | public_corporation | sole_proprietor | null,
+    website?: string | null
+  },
+  time_zone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_name` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `time_zone` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  address: {
+    country: string | null,
+    line1: string | null,
+    line2: string | null,
+    locality: string | null,
+    name: string | null,
+    postal_code: string | null,
+    region: string | null
+  },
+  contact: {
+    title: ceo | cfo | director | gm | vp | general_counsel | other | null,
+    email: string | null,
+    first_name: string | null,
+    last_name: string | null,
+    phone_number: string | null,
+    title_other: string | null
+  },
+  country: string | null,
+  email: string | null,
+  identifier: string | null,
+  identifier_type: ein | cbn | canadian_registry_id | vat | null,
+  industry: agriculture | automotive | banking | construction | consumer | education | electronics | energy | engineering | fast_moving_consumer_goods | financial | fintech | food_and_beverage | government | healthcare | hospitality | insurance | jewelry | legal | manufacturing | media | not_for_profit | oil_and_gas | online | professional_services | raw_materials | real_estate | religion | retail | technology | telecommunications | transportation | travel | null,
+  mobile_number: string | null,
+  regions_of_operation: (africa | asia | australia | europe | latin_america | usa_and_canada)[] | null,
+  registered_name: string | null,
+  stock_exchange: amex | amx | asx | b3 | bme | bse | fra | icex | jpx | jse | krx | lon | nasdaq | none | nyse | nse | omx | other | sehk | sgx | sse | sto | swx | szse | tsx | twse | vse | null,
+  stock_symbol: string | null,
+  type: co_op | government | llc | non_profit | partnership | private_corporation | public_corporation | sole_proprietor | null,
+  website: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`accounts.get`
+
+Retrieve an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.accounts.get({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_name` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `time_zone` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  address: {
+    country: string | null,
+    line1: string | null,
+    line2: string | null,
+    locality: string | null,
+    name: string | null,
+    postal_code: string | null,
+    region: string | null
+  },
+  contact: {
+    title: ceo | cfo | director | gm | vp | general_counsel | other | null,
+    email: string | null,
+    first_name: string | null,
+    last_name: string | null,
+    phone_number: string | null,
+    title_other: string | null
+  },
+  country: string | null,
+  email: string | null,
+  identifier: string | null,
+  identifier_type: ein | cbn | canadian_registry_id | vat | null,
+  industry: agriculture | automotive | banking | construction | consumer | education | electronics | energy | engineering | fast_moving_consumer_goods | financial | fintech | food_and_beverage | government | healthcare | hospitality | insurance | jewelry | legal | manufacturing | media | not_for_profit | oil_and_gas | online | professional_services | raw_materials | real_estate | religion | retail | technology | telecommunications | transportation | travel | null,
+  mobile_number: string | null,
+  regions_of_operation: (africa | asia | australia | europe | latin_america | usa_and_canada)[] | null,
+  registered_name: string | null,
+  stock_exchange: amex | amx | asx | b3 | bme | bse | fra | icex | jpx | jse | krx | lon | nasdaq | none | nyse | nse | omx | other | sehk | sgx | sse | sto | swx | szse | tsx | twse | vse | null,
+  stock_symbol: string | null,
+  type: co_op | government | llc | non_profit | partnership | private_corporation | public_corporation | sole_proprietor | null,
+  website: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUsage
+
+`accounts.getUsage`
+
+Retrieve account usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.accounts.getUsage({ account_id: 'account_1', start_time: '2026-01-01T00:00:00Z', end_time: '2026-01-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_time` | `string` | Yes | — |
+| `line_items` | `object[]` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `total` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  category: sms | mms | secure_messages | voice | phone_numbers | number_lookups | recording | campaigns | registrations | verifications,
+  count: number,
+  item: string,
+  total_price: string,
+  unit: segment | message | minute | phone_number | lookup | campaign | brand | verification | fee,
+  unit_price: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`accounts.list`
+
+List accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brand_name: string | null,
+  id: string,
+  name: string,
+  organization: {
+    address: {
+      country: string | null,
+      line1: string | null,
+      line2: string | null,
+      locality: string | null,
+      name: string | null,
+      postal_code: string | null,
+      region: string | null
+    },
+    contact: {
+      title: ceo | cfo | director | gm | vp | general_counsel | other | null,
+      email: string | null,
+      first_name: string | null,
+      last_name: string | null,
+      phone_number: string | null,
+      title_other: string | null
+    },
+    country: string | null,
+    email: string | null,
+    identifier: string | null,
+    identifier_type: ein | cbn | canadian_registry_id | vat | null,
+    industry: agriculture | automotive | banking | construction | consumer | education | electronics | energy | engineering | fast_moving_consumer_goods | financial | fintech | food_and_beverage | government | healthcare | hospitality | insurance | jewelry | legal | manufacturing | media | not_for_profit | oil_and_gas | online | professional_services | raw_materials | real_estate | religion | retail | technology | telecommunications | transportation | travel | null,
+    mobile_number: string | null,
+    regions_of_operation: (africa | asia | australia | europe | latin_america | usa_and_canada)[] | null,
+    registered_name: string | null,
+    stock_exchange: amex | amx | asx | b3 | bme | bse | fra | icex | jpx | jse | krx | lon | nasdaq | none | nyse | nse | omx | other | sehk | sgx | sse | sto | swx | szse | tsx | twse | vse | null,
+    stock_symbol: string | null,
+    type: co_op | government | llc | non_profit | partnership | private_corporation | public_corporation | sole_proprietor | null,
+    website: string | null
+  },
+  time_zone: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`accounts.update`
+
+Update an account.
+
+**Risk:** `write`
+
+```ts
+await corsair.surge.api.accounts.update({
+	id: 'example_1',
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  brand_name?: string,
+  name?: string,
+  organization?: {
+    address?: {
+      country?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      locality?: string | null,
+      name?: string | null,
+      postal_code?: string | null,
+      region?: string | null
+    },
+    contact?: {
+      title?: ceo | cfo | director | gm | vp | general_counsel | other | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      phone_number?: string | null,
+      title_other?: string | null
+    } | null,
+    country?: string | null,
+    email?: string | null,
+    identifier?: string | null,
+    identifier_type?: ein | cbn | canadian_registry_id | vat | null,
+    industry?: agriculture | automotive | banking | construction | consumer | education | electronics | energy | engineering | fast_moving_consumer_goods | financial | fintech | food_and_beverage | government | healthcare | hospitality | insurance | jewelry | legal | manufacturing | media | not_for_profit | oil_and_gas | online | professional_services | raw_materials | real_estate | religion | retail | technology | telecommunications | transportation | travel | null,
+    mobile_number?: string | null,
+    regions_of_operation?: (africa | asia | australia | europe | latin_america | usa_and_canada)[] | null,
+    registered_name?: string | null,
+    stock_exchange?: amex | amx | asx | b3 | bme | bse | fra | icex | jpx | jse | krx | lon | nasdaq | none | nyse | nse | omx | other | sehk | sgx | sse | sto | swx | szse | tsx | twse | vse | null,
+    stock_symbol?: string | null,
+    type?: co_op | government | llc | non_profit | partnership | private_corporation | public_corporation | sole_proprietor | null,
+    website?: string | null
+  },
+  time_zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_name` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `organization` | `object` | Yes | — |
+| `time_zone` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  address: {
+    country: string | null,
+    line1: string | null,
+    line2: string | null,
+    locality: string | null,
+    name: string | null,
+    postal_code: string | null,
+    region: string | null
+  },
+  contact: {
+    title: ceo | cfo | director | gm | vp | general_counsel | other | null,
+    email: string | null,
+    first_name: string | null,
+    last_name: string | null,
+    phone_number: string | null,
+    title_other: string | null
+  },
+  country: string | null,
+  email: string | null,
+  identifier: string | null,
+  identifier_type: ein | cbn | canadian_registry_id | vat | null,
+  industry: agriculture | automotive | banking | construction | consumer | education | electronics | energy | engineering | fast_moving_consumer_goods | financial | fintech | food_and_beverage | government | healthcare | hospitality | insurance | jewelry | legal | manufacturing | media | not_for_profit | oil_and_gas | online | professional_services | raw_materials | real_estate | religion | retail | technology | telecommunications | transportation | travel | null,
+  mobile_number: string | null,
+  regions_of_operation: (africa | asia | australia | europe | latin_america | usa_and_canada)[] | null,
+  registered_name: string | null,
+  stock_exchange: amex | amx | asx | b3 | bme | bse | fra | icex | jpx | jse | krx | lon | nasdaq | none | nyse | nse | omx | other | sehk | sgx | sse | sto | swx | szse | tsx | twse | vse | null,
+  stock_symbol: string | null,
+  type: co_op | government | llc | non_profit | partnership | private_corporation | public_corporation | sole_proprietor | null,
+  website: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Audiences
+
+### addContact
+
+`audiences.addContact`
+
+Add a contact to an audience.
+
+**Risk:** `write`
+
+```ts
+await corsair.surge.api.audiences.addContact({
+	audience_id: 'audience_1',
+	body: { id: 'example_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `last_name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `outbound_disabled` | `boolean` | No | — |
+| `phone_number` | `string` | Yes | — |
+
+
+
+---
+
+### create
+
+`audiences.create`
+
+Create an audience.
+
+**Risk:** `write`
+
+```ts
+await corsair.surge.api.audiences.create({
+	account_id: 'account_1',
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+### listContacts
+
+`audiences.listContacts`
+
+List audience contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.audiences.listContacts({ audience_id: 'audience_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  id: string,
+  last_name?: string,
+  metadata?: Record<string, string>,
+  outbound_disabled?: boolean,
+  phone_number: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Blasts
+
+### send
+
+`blasts.send`
+
+Send a blast.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.blasts.send({
+	account_id: 'account_1',
+	body: {
+		to: ['aud_example'],
+		body: 'Open today.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments?: {
+    url: string
+  }[],
+  body?: string | null,
+  contacts?: string[],
+  from?: string,
+  name?: string,
+  segments?: string[],
+  send_at?: string,
+  to?: (string | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | No | — |
+| `body` | `string \| null` | No | — |
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `send_at` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Blocked Contacts
+
+### create
+
+`blockedContacts.create`
+
+Block a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.blockedContacts.create({
+	account_id: 'account_1',
+	body: { phone_number: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone_number: string,
+  reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `phone_number` | `string` | Yes | — |
+| `reason` | `string \| null` | Yes | — |
+
+
+
+---
+
+### delete
+
+`blockedContacts.delete`
+
+Unblock a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.blockedContacts.delete({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `phone_number` | `string` | Yes | — |
+| `reason` | `string \| null` | Yes | — |
+
+
+
+---
+
+### list
+
+`blockedContacts.list`
+
+List blocked contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.blockedContacts.list({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at: string,
+  id: string,
+  phone_number: string,
+  reason: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Campaigns
+
+### create
+
+`campaigns.create`
+
+Create a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.campaigns.create({
+	account_id: 'account_1',
+	body: { tcr_id: 'CABCDE1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  consent_flow: string,
+  description: string,
+  includes?: (links | phone_numbers | age_gated | direct_lending)[],
+  link_sample?: string,
+  message_samples: string[],
+  privacy_policy_url: string,
+  terms_and_conditions_url: string,
+  use_cases: (account_notification | customer_care | delivery_notification | fraud_alert | higher_education | marketing | polling_voting | public_service_announcement | security_alert | two_factor_authentication)[],
+  volume: high | low
+} | {
+  tcr_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `consent_flow` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `includes` | `(links \| phone_numbers \| age_gated \| direct_lending)[]` | Yes | — |
+| `link_sample` | `string` | No | — |
+| `message_samples` | `string[]` | Yes | — |
+| `privacy_policy_url` | `string` | Yes | — |
+| `status` | `active \| canceled \| rejected \| created \| deactivated \| in_review \| pending` | Yes | — |
+| `terms_and_conditions_url` | `string` | No | — |
+| `use_cases` | `(account_notification \| customer_care \| delivery_notification \| fraud_alert \| higher_education \| marketing \| polling_voting \| public_service_announcement \| security_alert \| two_factor_authentication)[]` | Yes | — |
+| `volume` | `high \| low` | Yes | — |
+
+
+
+---
+
+### get
+
+`campaigns.get`
+
+Retrieve a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.campaigns.get({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `consent_flow` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `includes` | `(links \| phone_numbers \| age_gated \| direct_lending)[]` | Yes | — |
+| `link_sample` | `string` | No | — |
+| `message_samples` | `string[]` | Yes | — |
+| `privacy_policy_url` | `string` | Yes | — |
+| `status` | `active \| canceled \| rejected \| created \| deactivated \| in_review \| pending` | Yes | — |
+| `terms_and_conditions_url` | `string` | No | — |
+| `use_cases` | `(account_notification \| customer_care \| delivery_notification \| fraud_alert \| higher_education \| marketing \| polling_voting \| public_service_announcement \| security_alert \| two_factor_authentication)[]` | Yes | — |
+| `volume` | `high \| low` | Yes | — |
+
+
+
+---
+
+### list
+
+`campaigns.list`
+
+List campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.campaigns.list({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id: string,
+  consent_flow: string,
+  description: string,
+  id: string,
+  includes: (links | phone_numbers | age_gated | direct_lending)[],
+  link_sample?: string,
+  message_samples: string[],
+  privacy_policy_url: string,
+  status: active | canceled | rejected | created | deactivated | in_review | pending,
+  terms_and_conditions_url?: string,
+  use_cases: (account_notification | customer_care | delivery_notification | fraud_alert | higher_education | marketing | polling_voting | public_service_announcement | security_alert | two_factor_authentication)[],
+  volume: high | low
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resendVerification
+
+`campaigns.resendVerification`
+
+Resend brand verification OTP.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.campaigns.resendVerification({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `enqueued` | Yes | — |
+
+
+
+---
+
+### update
+
+`campaigns.update`
+
+Update a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.campaigns.update({
+	id: 'example_1',
+	body: { description: 'Customers receive requested updates about order deliveries and returns.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  consent_flow?: string,
+  description?: string,
+  includes?: (links | phone_numbers | age_gated | direct_lending)[],
+  link_sample?: string | null,
+  message_samples?: string[],
+  privacy_policy_url?: string,
+  terms_and_conditions_url?: string,
+  use_cases?: (account_notification | customer_care | delivery_notification | fraud_alert | higher_education | marketing | polling_voting | public_service_announcement | security_alert | two_factor_authentication)[],
+  volume?: high | low
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `consent_flow` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `includes` | `(links \| phone_numbers \| age_gated \| direct_lending)[]` | Yes | — |
+| `link_sample` | `string` | No | — |
+| `message_samples` | `string[]` | Yes | — |
+| `privacy_policy_url` | `string` | Yes | — |
+| `status` | `active \| canceled \| rejected \| created \| deactivated \| in_review \| pending` | Yes | — |
+| `terms_and_conditions_url` | `string` | No | — |
+| `use_cases` | `(account_notification \| customer_care \| delivery_notification \| fraud_alert \| higher_education \| marketing \| polling_voting \| public_service_announcement \| security_alert \| two_factor_authentication)[]` | Yes | — |
+| `volume` | `high \| low` | Yes | — |
+
+
+
+---
+
+## Contacts
+
+### create
+
+`contacts.create`
+
+Create a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.surge.api.contacts.create({
+	account_id: 'account_1',
+	body: { phone_number: '+12025550123', first_name: 'Robin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  metadata?: Record<string, string>,
+  outbound_disabled?: boolean,
+  phone_number: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `last_name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `outbound_disabled` | `boolean` | No | — |
+| `phone_number` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`contacts.get`
+
+Retrieve a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.contacts.get({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `last_name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `outbound_disabled` | `boolean` | No | — |
+| `phone_number` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+List contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.contacts.list({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  id: string,
+  last_name?: string,
+  metadata?: Record<string, string>,
+  outbound_disabled?: boolean,
+  phone_number: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`contacts.update`
+
+Update a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.surge.api.contacts.update({
+	id: 'example_1',
+	body: { phone_number: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  metadata?: Record<string, string>,
+  outbound_disabled?: boolean,
+  phone_number: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `last_name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `outbound_disabled` | `boolean` | No | — |
+| `phone_number` | `string` | Yes | — |
+
+
+
+---
+
+## Messages
+
+### get
+
+`messages.get`
+
+Retrieve a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.messages.get({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | No | — |
+| `blast_id` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `conversation` | `object` | No | — |
+| `created_at` | `string \| null` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+| `id` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `status` | `pending \| received \| sent \| delivered \| failed` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string,
+  type?: file | image | link | contact | video,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  contact: {
+    email?: string,
+    first_name?: string,
+    id: string,
+    last_name?: string,
+    metadata?: Record<string, string>,
+    outbound_disabled?: boolean,
+    phone_number: string
+  },
+  id: string,
+  phone_number?: {
+    id: string,
+    metadata: Record<string, string>,
+    name?: string | null,
+    number: string,
+    type: alphanumeric | demo | local | short_code | toll_free
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`messages.list`
+
+List messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.messages.list({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id?: string,
+    type?: file | image | link | contact | video,
+    url?: string
+  }[],
+  blast_id?: string | null,
+  body?: string | null,
+  conversation?: {
+    contact: {
+      email?: string,
+      first_name?: string,
+      id: string,
+      last_name?: string,
+      metadata?: Record<string, string>,
+      outbound_disabled?: boolean,
+      phone_number: string
+    },
+    id: string,
+    phone_number?: {
+      id: string,
+      metadata: Record<string, string>,
+      name?: string | null,
+      number: string,
+      type: alphanumeric | demo | local | short_code | toll_free
+    }
+  },
+  created_at: string | null,
+  failure_reason?: string | null,
+  id?: string,
+  metadata?: Record<string, string>,
+  status?: pending | received | sent | delivered | failed
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`messages.send`
+
+Create a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.messages.send({
+	account_id: 'account_1',
+	body: { to: '+12025550123', body: 'Your order is ready.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments?: {
+    url: string
+  }[],
+  body?: string,
+  conversation: {
+    contact: {
+      email?: string,
+      first_name?: string,
+      last_name?: string,
+      metadata?: Record<string, string>,
+      outbound_disabled?: boolean,
+      phone_number: string
+    },
+    phone_number?: string
+  },
+  metadata?: Record<string, string>,
+  send_at?: string,
+  settings?: {
+    link_shortening?: enabled | disabled
+  }
+} | {
+  attachments?: {
+    url: string
+  }[],
+  body?: string,
+  from?: string,
+  metadata?: Record<string, string>,
+  send_at?: string,
+  settings?: {
+    link_shortening?: enabled | disabled
+  },
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | No | — |
+| `blast_id` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `conversation` | `object` | No | — |
+| `created_at` | `string \| null` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+| `id` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `status` | `pending \| received \| sent \| delivered \| failed` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string,
+  type?: file | image | link | contact | video,
+  url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  contact: {
+    email?: string,
+    first_name?: string,
+    id: string,
+    last_name?: string,
+    metadata?: Record<string, string>,
+    outbound_disabled?: boolean,
+    phone_number: string
+  },
+  id: string,
+  phone_number?: {
+    id: string,
+    metadata: Record<string, string>,
+    name?: string | null,
+    number: string,
+    type: alphanumeric | demo | local | short_code | toll_free
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Phone Numbers
+
+### get
+
+`phoneNumbers.get`
+
+Retrieve a phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.phoneNumbers.get({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caller_id_name_id` | `string \| null` | No | — |
+| `campaign` | `object \| null` | Yes | — |
+| `campaign_id` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `metadata` | `Record<string, string>` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `number` | `string` | Yes | — |
+| `type` | `alphanumeric \| local \| short_code \| toll_free` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  attachment_status: attached | attachment_pending | detached | detachment_pending,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`phoneNumbers.list`
+
+List phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.phoneNumbers.list({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  caller_id_name_id?: string | null,
+  campaign: {
+    attachment_status: attached | attachment_pending | detached | detachment_pending,
+    id: string
+  } | null,
+  campaign_id: string | null,
+  id: string,
+  metadata: Record<string, string>,
+  name: string | null,
+  number: string,
+  type: alphanumeric | local | short_code | toll_free
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAvailable
+
+`phoneNumbers.listAvailable`
+
+List available phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.phoneNumbers.listAvailable({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `area_code` | `string` | No | — |
+| `country` | `US \| CA \| AU` | No | — |
+| `type` | `local \| toll_free \| mobile` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country: US | CA | AU,
+  number: string,
+  type: local | toll_free | mobile
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### purchase
+
+`phoneNumbers.purchase`
+
+Purchase a phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.phoneNumbers.purchase({
+	account_id: 'account_1',
+	body: { area_code: '202' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  area_code?: string,
+  country?: US | CA | AU,
+  latitude?: number,
+  longitude?: number,
+  metadata?: Record<string, string>,
+  name?: string,
+  phone_number?: string,
+  type?: local | toll_free | mobile
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caller_id_name_id` | `string \| null` | No | — |
+| `campaign` | `object \| null` | Yes | — |
+| `campaign_id` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `metadata` | `Record<string, string>` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `number` | `string` | Yes | — |
+| `type` | `alphanumeric \| local \| short_code \| toll_free` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  attachment_status: attached | attachment_pending | detached | detachment_pending,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### release
+
+`phoneNumbers.release`
+
+Release a phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.phoneNumbers.release({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caller_id_name_id` | `string \| null` | No | — |
+| `campaign` | `object \| null` | Yes | — |
+| `campaign_id` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `metadata` | `Record<string, string>` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `number` | `string` | Yes | — |
+| `type` | `alphanumeric \| local \| short_code \| toll_free` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  attachment_status: attached | attachment_pending | detached | detachment_pending,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`phoneNumbers.update`
+
+Update a phone number.
+
+**Risk:** `write`
+
+```ts
+await corsair.surge.api.phoneNumbers.update({
+	id: 'example_1',
+	body: { name: 'Support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  caller_id_name_id?: string | null,
+  campaign_id?: string,
+  metadata?: Record<string, string>,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caller_id_name_id` | `string \| null` | No | — |
+| `campaign` | `object \| null` | Yes | — |
+| `campaign_id` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `metadata` | `Record<string, string>` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `number` | `string` | Yes | — |
+| `type` | `alphanumeric \| local \| short_code \| toll_free` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  attachment_status: attached | attachment_pending | detached | detachment_pending,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Recordings
+
+### delete
+
+`recordings.delete`
+
+Delete a recording.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.recordings.delete({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call` | `object` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="call full type">
+
+```text
+{
+  contact: {
+    email?: string,
+    first_name?: string,
+    id: string,
+    last_name?: string,
+    metadata?: Record<string, string>,
+    outbound_disabled?: boolean,
+    phone_number: string
+  },
+  duration: number,
+  id: string,
+  initiated_at: string,
+  status: blocked | busy | canceled | completed | failed | in_progress | missed | no_answer | queued | ringing
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`recordings.get`
+
+Retrieve a recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.recordings.get({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call` | `object` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="call full type">
+
+```text
+{
+  contact: {
+    email?: string,
+    first_name?: string,
+    id: string,
+    last_name?: string,
+    metadata?: Record<string, string>,
+    outbound_disabled?: boolean,
+    phone_number: string
+  },
+  duration: number,
+  id: string,
+  initiated_at: string,
+  status: blocked | busy | canceled | completed | failed | in_progress | missed | no_answer | queued | ringing
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`recordings.list`
+
+List recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.recordings.list({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  call: {
+    contact: {
+      email?: string,
+      first_name?: string,
+      id: string,
+      last_name?: string,
+      metadata?: Record<string, string>,
+      outbound_disabled?: boolean,
+      phone_number: string
+    },
+    duration: number,
+    id: string,
+    initiated_at: string,
+    status: blocked | busy | canceled | completed | failed | in_progress | missed | no_answer | queued | ringing
+  },
+  duration: number,
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Toll Free Campaigns
+
+### create
+
+`tollFreeCampaigns.create`
+
+Create a toll-free campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.tollFreeCampaigns.create({
+	account_id: 'account_1',
+	body: {
+		consent_flows: [{ script: 'script_1xxxxxxxxxxxx', type: 'verbal' }],
+		description: 'Subscribers receive delivery updates for their orders.',
+		message_samples: ['message_samples_1'],
+		phone_number_id: 'phone_number_1',
+		privacy_policy_url: 'https://example.com/updates',
+		terms_and_conditions_url: 'https://example.com/updates',
+		use_cases: ['two_factor_authentication'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  consent_flows: (
+    {
+      script: string,
+      type: verbal
+    } | {
+      form_url?: string,
+      owner: brand | platform,
+      screenshot?: {
+        reason: behind_login | under_construction | other,
+        reason_other?: string,
+        urls: string[]
+      },
+      type: web_form
+    } | {
+      file_urls: string[],
+      keywords?: string[],
+      type: text
+    } | {
+      file_urls: string[],
+      type: paper_form
+    }
+  )[],
+  description: string,
+  includes?: age_gated[],
+  message_samples: string[],
+  phone_number_id: string,
+  privacy_policy_url: string,
+  terms_and_conditions_url: string,
+  use_cases: (two_factor_authentication | account_notification | customer_care | charity | delivery_notification | fraud_alert | event | higher_education | k12_education | marketing | polling_voting | political | public_service_announcement | security_alert)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_flows` | `object[]` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `includes` | `age_gated[]` | Yes | — |
+| `message_samples` | `string[]` | Yes | — |
+| `phone_number_id` | `string` | Yes | — |
+| `privacy_policy_url` | `string \| null` | Yes | — |
+| `status` | `active \| canceled \| created \| in_review \| rejected` | Yes | — |
+| `terms_and_conditions_url` | `string \| null` | Yes | — |
+| `use_cases` | `(two_factor_authentication \| account_notification \| customer_care \| charity \| delivery_notification \| fraud_alert \| event \| higher_education \| k12_education \| marketing \| polling_voting \| political \| public_service_announcement \| security_alert)[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="consent_flows full type">
+
+```text
+(
+  {
+    script: string,
+    type: verbal
+  } | {
+    form_url: string,
+    type: web_form
+  } | {
+    screenshot: {
+      reason: behind_login | under_construction | other,
+      reason_other?: string
+    },
+    type: web_form
+  } | {
+    keywords?: string[],
+    type: text
+  } | {
+    type: paper_form
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tollFreeCampaigns.get`
+
+Retrieve a toll-free campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.tollFreeCampaigns.get({ campaign_id: 'campaign_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_flows` | `object[]` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `includes` | `age_gated[]` | Yes | — |
+| `message_samples` | `string[]` | Yes | — |
+| `phone_number_id` | `string` | Yes | — |
+| `privacy_policy_url` | `string \| null` | Yes | — |
+| `status` | `active \| canceled \| created \| in_review \| rejected` | Yes | — |
+| `terms_and_conditions_url` | `string \| null` | Yes | — |
+| `use_cases` | `(two_factor_authentication \| account_notification \| customer_care \| charity \| delivery_notification \| fraud_alert \| event \| higher_education \| k12_education \| marketing \| polling_voting \| political \| public_service_announcement \| security_alert)[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="consent_flows full type">
+
+```text
+(
+  {
+    script: string,
+    type: verbal
+  } | {
+    form_url: string,
+    type: web_form
+  } | {
+    screenshot: {
+      reason: behind_login | under_construction | other,
+      reason_other?: string
+    },
+    type: web_form
+  } | {
+    keywords?: string[],
+    type: text
+  } | {
+    type: paper_form
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tollFreeCampaigns.list`
+
+List toll-free campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.tollFreeCampaigns.list({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  consent_flows: (
+    {
+      script: string,
+      type: verbal
+    } | {
+      form_url: string,
+      type: web_form
+    } | {
+      screenshot: {
+        reason: behind_login | under_construction | other,
+        reason_other?: string
+      },
+      type: web_form
+    } | {
+      keywords?: string[],
+      type: text
+    } | {
+      type: paper_form
+    }
+  )[],
+  description: string | null,
+  id: string,
+  includes: age_gated[],
+  message_samples: string[],
+  phone_number_id: string,
+  privacy_policy_url: string | null,
+  status: active | canceled | created | in_review | rejected,
+  terms_and_conditions_url: string | null,
+  use_cases: (two_factor_authentication | account_notification | customer_care | charity | delivery_notification | fraud_alert | event | higher_education | k12_education | marketing | polling_voting | political | public_service_announcement | security_alert)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`tollFreeCampaigns.update`
+
+Update a toll-free campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.tollFreeCampaigns.update({
+	campaign_id: 'campaign_1',
+	body: {
+		consent_flows: [{ script: 'script_1xxxxxxxxxxxx', type: 'verbal' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  consent_flows?: (
+    {
+      script: string,
+      type: verbal
+    } | {
+      form_url?: string,
+      owner: brand | platform,
+      screenshot?: {
+        reason: behind_login | under_construction | other,
+        reason_other?: string,
+        urls: string[]
+      },
+      type: web_form
+    } | {
+      file_urls: string[],
+      keywords?: string[],
+      type: text
+    } | {
+      file_urls: string[],
+      type: paper_form
+    }
+  )[],
+  description?: string,
+  includes?: age_gated[],
+  message_samples?: string[],
+  privacy_policy_url?: string,
+  terms_and_conditions_url?: string,
+  use_cases?: (two_factor_authentication | account_notification | customer_care | charity | delivery_notification | fraud_alert | event | higher_education | k12_education | marketing | polling_voting | political | public_service_announcement | security_alert)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_flows` | `object[]` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `includes` | `age_gated[]` | Yes | — |
+| `message_samples` | `string[]` | Yes | — |
+| `phone_number_id` | `string` | Yes | — |
+| `privacy_policy_url` | `string \| null` | Yes | — |
+| `status` | `active \| canceled \| created \| in_review \| rejected` | Yes | — |
+| `terms_and_conditions_url` | `string \| null` | Yes | — |
+| `use_cases` | `(two_factor_authentication \| account_notification \| customer_care \| charity \| delivery_notification \| fraud_alert \| event \| higher_education \| k12_education \| marketing \| polling_voting \| political \| public_service_announcement \| security_alert)[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="consent_flows full type">
+
+```text
+(
+  {
+    script: string,
+    type: verbal
+  } | {
+    form_url: string,
+    type: web_form
+  } | {
+    screenshot: {
+      reason: behind_login | under_construction | other,
+      reason_other?: string
+    },
+    type: web_form
+  } | {
+    keywords?: string[],
+    type: text
+  } | {
+    type: paper_form
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Create a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.surge.api.users.create({
+	account_id: 'account_1',
+	body: { first_name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  last_name?: string,
+  metadata?: Record<string, string>,
+  photo_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `photo_url` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`users.delete`
+
+Delete a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surge.api.users.delete({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `photo_url` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`users.get`
+
+Retrieve a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.users.get({ id: 'example_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `photo_url` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`users.list`
+
+List users.
+
+**Risk:** `read`
+
+```ts
+await corsair.surge.api.users.list({ account_id: 'account_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_name: string,
+  id?: string,
+  last_name?: string,
+  metadata?: Record<string, string>,
+  photo_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Update a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.surge.api.users.update({
+	id: 'example_1',
+	body: { first_name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  last_name?: string,
+  metadata?: Record<string, string>,
+  photo_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `photo_url` | `string \| null` | No | — |
+
+
+
+---
