@@ -1458,11 +1458,14 @@ const metaoutputPaginationCursor = z.object({
 const metaoutputPaging = z.object({
 	cursors: metaoutputPaginationCursor.nullish(),
 });
-const metainputCallCaptureOption = z.strictObject({
-	status: z.enum(['ENABLED', 'DISABLED']),
-	purpose: z.string().max(250).optional(),
-	announcement_language: z.string().optional(),
+const announcement = z.strictObject({
+	purpose: z.string().trim().min(1).max(250),
+	announcement_language: z.string().trim().min(1),
 });
+const metainputCallCaptureOption = z.discriminatedUnion('status', [
+	announcement.extend({ status: z.literal('ENABLED') }),
+	announcement.partial().extend({ status: z.literal('DISABLED') }),
+]);
 const metaoutputBusinessProfileUpdateResponse = z.object({
 	success: z.boolean(),
 });
@@ -2899,6 +2902,11 @@ const operations = {
 				.refine(
 					({ to, recipient }) => Boolean(to || recipient),
 					'Provide to or recipient',
+				)
+				.refine(
+					({ action, control_pass }) =>
+						action === 'pass' || control_pass === undefined,
+					'Only pass accepts control_pass',
 				),
 		}),
 		z
@@ -2907,7 +2915,7 @@ const operations = {
 				request_id: z.string().nullish(),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Missing response fields'),
-		'Pass, release or take a conversation.',
+		'Pass, release or take a conversation. Only pass accepts control_pass. Omit it to use the escalation app.',
 		'write',
 	),
 	'calls.list': operation(
@@ -2980,6 +2988,13 @@ const operations = {
 						Boolean(action === 'connect' ? to : call_id),
 					'Provide to for connect or call_id for an existing call',
 				)
+				.refine(
+					({ action, recording, transcription }) =>
+						action === 'connect' ||
+						action === 'accept' ||
+						(recording === undefined && transcription === undefined),
+					'Configure recording and transcription only on connect or accept',
+				)
 				.refine(({ action, session }) => {
 					if (action === 'connect') return session?.sdp_type === 'offer';
 					if (action === 'pre_accept' || action === 'accept')
@@ -2997,7 +3012,7 @@ const operations = {
 				(v) => v.success === true || Boolean(v.calls?.length),
 				'Missing call result',
 			),
-		'Perform call action.',
+		'Perform a call action. Enable recording or transcription on connect or accept with a purpose and announcement_language.',
 		'destructive',
 	),
 	'media.getMediaUrl': operation(
@@ -3118,9 +3133,11 @@ const operations = {
 							(body.name &&
 								body.language &&
 								body.category &&
-								body.components?.length),
+								body.components?.some(
+									(component) => component.type === 'BODY',
+								)),
 					),
-				'Creating a template requires name, language, category and components',
+				'Creating a template requires name, language, category and a BODY component',
 			),
 		z.union([
 			z.object({
@@ -3130,7 +3147,7 @@ const operations = {
 			}),
 			z.object({ success: z.boolean() }),
 		]),
-		'Create or update message template.',
+		'Create a message template with a BODY component or supply hsm_id for a partial update.',
 		'write',
 	),
 	'templates.delete': operation(
@@ -3149,11 +3166,11 @@ const operations = {
 				hsm_id: z.string().trim().min(1).optional(),
 			})
 			.refine(
-				({ name, hsm_id }) => Boolean(name || hsm_id),
-				'Provide name or hsm_id',
+				({ name, hsm_id }) => Boolean(name) !== Boolean(hsm_id),
+				'Provide exactly one of name or hsm_id',
 			),
 		z.object({ success: z.boolean() }),
-		'Delete message template.',
+		'Delete a message template by either name or hsm_id, never both.',
 		'destructive',
 	),
 	'templates.get': operation(
@@ -3274,8 +3291,9 @@ const operations = {
 				recipient: z.string().trim().min(1).optional(),
 			})
 			.refine(
-				({ user_wa_id, recipient }) => Boolean(user_wa_id || recipient),
-				'Provide user_wa_id or recipient',
+				({ user_wa_id, recipient }) =>
+					Boolean(user_wa_id) !== Boolean(recipient),
+				'Provide exactly one of user_wa_id or recipient',
 			),
 		z.object({
 			messaging_product: z.enum(['whatsapp']),

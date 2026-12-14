@@ -31,7 +31,7 @@ pnpm add @corsair-dev/kapso
 | `broadcasts.updateBroadcastStatus` | `kapso.api.broadcasts.updateBroadcastStatus` | `destructive` | Update broadcast status. |
 | `callPermissions.get` | `kapso.api.callPermissions.get` | `read` | Get call permission state. |
 | `calls.list` | `kapso.api.calls.list` | `read` | List calls. |
-| `calls.performCallAction` | `kapso.api.calls.performCallAction` | `destructive` | Perform call action. |
+| `calls.performCallAction` | `kapso.api.calls.performCallAction` | `destructive` | Perform a call action. Enable recording or transcription on connect or accept with a purpose and announcement_language. |
 | `contacts.create` | `kapso.api.contacts.create` | `write` | Create contact. |
 | `contacts.erase` | `kapso.api.contacts.erase` | `destructive` | Erase contact. |
 | `contacts.get` | `kapso.api.contacts.get` | `read` | Get contact. |
@@ -80,11 +80,11 @@ pnpm add @corsair-dev/kapso
 | `setup.listCustomerSetupAttempts` | `kapso.api.setup.listCustomerSetupAttempts` | `read` | List setup attempts. |
 | `setup.listCustomerSetupLinks` | `kapso.api.setup.listCustomerSetupLinks` | `read` | List setup links. |
 | `setup.updateCustomerSetupLink` | `kapso.api.setup.updateCustomerSetupLink` | `destructive` | Update setup link. |
-| `templates.createOrUpdateTemplate` | `kapso.api.templates.createOrUpdateTemplate` | `write` | Create or update message template. |
-| `templates.delete` | `kapso.api.templates.delete` | `destructive` | Delete message template. |
+| `templates.createOrUpdateTemplate` | `kapso.api.templates.createOrUpdateTemplate` | `write` | Create a message template with a BODY component or supply hsm_id for a partial update. |
+| `templates.delete` | `kapso.api.templates.delete` | `destructive` | Delete a message template by either name or hsm_id, never both. |
 | `templates.get` | `kapso.api.templates.get` | `read` | Get message template by ID. |
 | `templates.list` | `kapso.api.templates.list` | `read` | List message templates. Pass one of the returned paging cursors as before or after. |
-| `threadControl.threadControl` | `kapso.api.threadControl.threadControl` | `write` | Pass, release or take a conversation. |
+| `threadControl.threadControl` | `kapso.api.threadControl.threadControl` | `write` | Pass, release or take a conversation. Only pass accepts control_pass. Omit it to use the escalation app. |
 | `username.delete` | `kapso.api.username.delete` | `destructive` | Delete username. |
 | `username.get` | `kapso.api.username.get` | `read` | Get current username. |
 | `username.getUsernameSuggestions` | `kapso.api.username.getUsernameSuggestions` | `read` | Get reserved username suggestions. |

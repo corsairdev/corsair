@@ -3651,7 +3651,11 @@ it.each(['take', 'release', 'pass'] as const)(
 it.each(['connect', 'pre_accept', 'accept', 'reject', 'terminate'])(
 	'validates call target and session for %s',
 	(action) => {
-		const parse = (fields: Record<string, unknown>) =>
+		const parse = (fields: {
+			to?: string;
+			call_id?: string;
+			session?: { sdp_type: string; sdp: string };
+		}) =>
 			kapsoEndpointInputSchemas['calls.performCallAction'].safeParse({
 				phone_number_id: 'example',
 				body: { messaging_product: 'whatsapp', action, ...fields },
@@ -3699,4 +3703,137 @@ it('requires selectors for template deletion and call permission lookup', () => 
 	expect(
 		perm.safeParse({ phone_number_id: 'example', recipient: 'US.123' }).success,
 	).toBe(true);
+});
+
+it.each(['take', 'release', 'pass'] as const)(
+	'allows control_pass only on pass, checking %s',
+	(action) => {
+		const result = kapsoEndpointInputSchemas[
+			'threadControl.threadControl'
+		].safeParse({
+			phone_number_id: 'example',
+			body: {
+				messaging_product: 'whatsapp',
+				action,
+				recipient: 'US.123',
+				control_pass: { target_role: 'escalation' },
+			},
+		});
+		expect(result.success).toBe(action === 'pass');
+	},
+);
+it.each(['recording', 'transcription'] as const)(
+	'requires announcement details when enabling %s',
+	(field) => {
+		for (const action of ['connect', 'accept']) {
+			const input =
+				action === 'connect' ? { to: '12025550120' } : { call_id: 'wacid.123' };
+			const valid = (options: {
+				status: string;
+				purpose?: string;
+				announcement_language?: string;
+			}) =>
+				kapsoEndpointInputSchemas['calls.performCallAction'].safeParse({
+					phone_number_id: 'example',
+					body: {
+						messaging_product: 'whatsapp',
+						action,
+						...input,
+						session: {
+							sdp_type: action === 'connect' ? 'offer' : 'answer',
+							sdp: 'v=0',
+						},
+						[field]: options,
+					},
+				}).success;
+			const enabled = {
+				status: 'ENABLED',
+				purpose: 'Quality control',
+				announcement_language: 'en_US',
+			};
+			expect(valid({ status: 'DISABLED' })).toBe(true);
+			expect(valid(enabled)).toBe(true);
+			expect(valid({ status: 'ENABLED' })).toBe(false);
+			expect(valid({ status: 'ENABLED', purpose: 'Quality control' })).toBe(
+				false,
+			);
+			expect(valid({ status: 'ENABLED', announcement_language: 'en_US' })).toBe(
+				false,
+			);
+			expect(valid({ ...enabled, purpose: ' ' })).toBe(false);
+			expect(valid({ ...enabled, announcement_language: ' ' })).toBe(false);
+		}
+	},
+);
+it.each(['pre_accept', 'reject', 'terminate'])(
+	'prevents capture configuration on %s',
+	(action) => {
+		const session =
+			action === 'pre_accept' ? { sdp_type: 'answer', sdp: 'v=0' } : undefined;
+		for (const field of ['recording', 'transcription']) {
+			expect(
+				kapsoEndpointInputSchemas['calls.performCallAction'].safeParse({
+					phone_number_id: 'example',
+					body: {
+						messaging_product: 'whatsapp',
+						action,
+						call_id: 'wacid.123',
+						session,
+						[field]: {
+							status: 'ENABLED',
+							purpose: 'Quality control',
+							announcement_language: 'en_US',
+						},
+					},
+				}).success,
+			).toBe(false);
+		}
+	},
+);
+it('requires a BODY component when creating but allows category-only template updates', () => {
+	const schema = kapsoEndpointInputSchemas['templates.createOrUpdateTemplate'];
+	const base = { business_account_id: 'example' };
+	const footer = { type: 'FOOTER', text: 'Help' };
+	const create = {
+		name: 'hello',
+		language: 'en_US',
+		category: 'UTILITY',
+		components: [footer],
+	};
+	expect(schema.safeParse({ ...base, body: create }).success).toBe(false);
+	expect(
+		schema.safeParse({
+			...base,
+			body: {
+				...create,
+				components: [{ type: 'BODY', text: 'Hello' }, footer],
+			},
+		}).success,
+	).toBe(true);
+	expect(
+		schema.safeParse({ ...base, hsm_id: '123', body: { category: 'UTILITY' } })
+			.success,
+	).toBe(true);
+});
+it('rejects ambiguous template targets before transport', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.templates.delete({
+			business_account_id: 'example',
+			name: 'weekly_updates',
+			hsm_id: '123',
+		}),
+	).rejects.toThrow(/input/);
+	expect(fetch).not.toHaveBeenCalled();
+});
+it('rejects ambiguous user selectors before transport', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.callPermissions.get({
+			phone_number_id: 'example',
+			recipient: 'US.123',
+			user_wa_id: '12025550120',
+		}),
+	).rejects.toThrow(/input/);
+	expect(fetch).not.toHaveBeenCalled();
 });
