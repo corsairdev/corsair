@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
@@ -7,7 +8,7 @@ import type {
 	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { ClerkContext } from '../index';
+import type { ClerkContext, ClerkPluginOptions } from '../index';
 
 const identifier = z.string().min(1);
 const organization = z.object({ id: identifier });
@@ -156,6 +157,10 @@ export const webhookContract = {
 	},
 } as const satisfies PluginWebhookContract;
 
+// A one-use handoff between the guard and this receiver. Only a fresh,
+// internal request can carry verification across an asynchronous caller hook.
+const verified = new WeakSet<WebhookRequest>();
+
 function receiver<T>(
 	action: Action,
 	schema: z.ZodType<T>,
@@ -164,7 +169,12 @@ function receiver<T>(
 		// Hub can identify the plugin and remove the provider signature before routing.
 		match: (request) => actionOf(request.body) === action,
 		handler: async (ctx, request): Promise<WebhookResponse<T>> => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			const fromHook = verified.delete(request);
+			if (
+				!fromHook &&
+				request.hubVerified !== true &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,
@@ -172,7 +182,7 @@ function receiver<T>(
 				};
 			// A parsed payload may differ from the signed bytes. Prefer those bytes.
 			const body =
-				request.rawBody === undefined
+				fromHook || request.rawBody === undefined
 					? request.payload
 					: parseBody(request.rawBody);
 			const parsed = schema.safeParse(body);
@@ -217,3 +227,82 @@ export const clerkWebhooks = {
 		),
 	},
 };
+
+type DeliveryResult<T> = BeforeHookResult<ClerkContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<ClerkContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: ClerkContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: ClerkContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: ClerkContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			const signingKey = ctx.key;
+			const next = await before(
+				{ ...ctx },
+				{
+					...args,
+					headers: structuredClone(args.headers),
+					payload: result.data,
+				},
+			);
+			if (next.continue === false) return next;
+			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
+			const request = { ...args, payload: next.args.payload };
+			if (next.ctx.key === signingKey) verified.add(request);
+			return { ...next, args: request };
+		},
+	};
+}
+
+export function authenticatedHooks(
+	hooks: ClerkPluginOptions['webhookHooks'],
+): ClerkPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		organization: {
+			created: guard(
+				clerkWebhooks.organization.created,
+				hooks.organization?.created,
+			),
+			updated: guard(
+				clerkWebhooks.organization.updated,
+				hooks.organization?.updated,
+			),
+			deleted: guard(
+				clerkWebhooks.organization.deleted,
+				hooks.organization?.deleted,
+			),
+		},
+		organizationMembership: {
+			created: guard(
+				clerkWebhooks.organizationMembership.created,
+				hooks.organizationMembership?.created,
+			),
+			updated: guard(
+				clerkWebhooks.organizationMembership.updated,
+				hooks.organizationMembership?.updated,
+			),
+			deleted: guard(
+				clerkWebhooks.organizationMembership.deleted,
+				hooks.organizationMembership?.deleted,
+			),
+		},
+	};
+}

@@ -1,16 +1,12 @@
 import type {
-	BeforeHookResult,
 	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
-	WebhookRequest,
-	WebhookResponse,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
@@ -22,6 +18,7 @@ import {
 import { errorHandlers } from './error-handlers';
 import { ClerkSchema } from './schema';
 import {
+	authenticatedHooks,
 	clerkWebhookSchemas,
 	clerkWebhooks,
 	matchWebhook,
@@ -113,69 +110,3 @@ export {
 	clerkEndpointInputSchemas,
 	clerkEndpointOutputSchemas,
 } from './endpoints/types';
-
-type DeliveryResult<T> = BeforeHookResult<ClerkContext, WebhookRequest<T>>;
-
-function guard<T>(
-	receiver: CorsairWebhook<ClerkContext, T, T>,
-	hooks?: {
-		before?: (
-			ctx: ClerkContext,
-			request: WebhookRequest<T>,
-		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
-		after?: (
-			ctx: ClerkContext,
-			response: WebhookResponse<T>,
-			marker?: string,
-		) => void | Promise<void>;
-	},
-) {
-	const before = hooks?.before;
-	if (!before) return hooks;
-	return {
-		...hooks,
-		async before(ctx: ClerkContext, args: WebhookRequest<T>) {
-			// Core invokes before first. These receivers only authenticate and parse.
-			// On failure, let the normal handler return its original 401 or 400.
-			const result = await receiver.handler(ctx, args);
-			if (!result.success || result.data === undefined) return { ctx, args };
-			return before(ctx, { ...args, payload: result.data });
-		},
-	};
-}
-
-function authenticatedHooks(
-	hooks: ClerkPluginOptions['webhookHooks'],
-): ClerkPluginOptions['webhookHooks'] {
-	if (!hooks) return;
-	return {
-		organization: {
-			created: guard(
-				clerkWebhooks.organization.created,
-				hooks.organization?.created,
-			),
-			updated: guard(
-				clerkWebhooks.organization.updated,
-				hooks.organization?.updated,
-			),
-			deleted: guard(
-				clerkWebhooks.organization.deleted,
-				hooks.organization?.deleted,
-			),
-		},
-		organizationMembership: {
-			created: guard(
-				clerkWebhooks.organizationMembership.created,
-				hooks.organizationMembership?.created,
-			),
-			updated: guard(
-				clerkWebhooks.organizationMembership.updated,
-				hooks.organizationMembership?.updated,
-			),
-			deleted: guard(
-				clerkWebhooks.organizationMembership.deleted,
-				hooks.organizationMembership?.deleted,
-			),
-		},
-	};
-}

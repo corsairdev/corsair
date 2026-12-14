@@ -209,6 +209,8 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 							created: {
 								before(context, args) {
 									calls.push('before');
+									// Hook work may outlast the provider signature window.
+									jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 301000);
 									return { ctx: context, args, passToAfter: 'verified' };
 								},
 								after(_context, response, marker) {
@@ -242,6 +244,11 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 			(await processWebhook(app, req.headers, req.rawBody)).response,
 		).toMatchObject({ success: true });
 		expect(calls).toEqual(['before', 'after-verified']);
+		// A separate replay must not inherit the original verification.
+		expect(
+			(await processWebhook(app, req.headers, req.rawBody)).response,
+		).toMatchObject({ success: false, statusCode: 401 });
+		expect(calls).toEqual(['before', 'after-verified']);
 		calls.length = 0;
 		expect(
 			(
@@ -253,6 +260,7 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 		).toMatchObject({ success: true });
 		expect(calls).toEqual(['before', 'after-verified']);
 	} finally {
+		jest.restoreAllMocks();
 		cleanup();
 	}
 });
