@@ -2,6 +2,10 @@ import { AuthMissingError } from 'corsair/core';
 import { lovable, lovableEndpointSchemas } from './index';
 
 const operations = [
+	'analytics.getProject',
+	'analytics.getProjectBreakdowns',
+	'analytics.getProjectRealtime',
+	'analytics.getWorkspace',
 	'deployments.get',
 	'deployments.publish',
 	'deployments.unpublish',
@@ -12,10 +16,34 @@ const operations = [
 	'projects.get',
 	'projects.list',
 	'projects.listCollaborators',
+	'projects.listPiiLabels',
 	'projects.update',
+	'security.getInsights',
+	'security.getScan',
+	'security.listInsightProjects',
+	'security.listScanFindings',
+	'security.listScans',
 	'workspaces.get',
+	'workspaces.getMember',
 	'workspaces.list',
+	'workspaces.listFolders',
+	'workspaces.listGroups',
+	'workspaces.listMembers',
 ];
+
+// Every GET in https://api.lovable.dev/v1/openapi.yaml (2026-09-11) that only
+// reads. The four writes are update, delete, createEmbedUrl, and the deploys.
+const reads = operations.filter(
+	(op) =>
+		![
+			'projects.update',
+			'projects.delete',
+			'projects.createEmbedUrl',
+			'deployments.publish',
+			'deployments.update',
+			'deployments.unpublish',
+		].includes(op),
+);
 
 function keyContext(apiKey: string | null, webhook: string | null = null) {
 	return {
@@ -29,12 +57,19 @@ function keyContext(apiKey: string | null, webhook: string | null = null) {
 	};
 }
 
+type KeyBuilderArgs = Parameters<
+	NonNullable<ReturnType<typeof lovable>['keyBuilder']>
+>;
+
 function buildKey(
 	plugin: ReturnType<typeof lovable>,
 	ctx: ReturnType<typeof keyContext>,
-	source: 'endpoint' | 'webhook',
+	source: KeyBuilderArgs[1],
 ) {
-	return plugin.keyBuilder?.(ctx as never, source);
+	// The key builder reads only authType and the two key getters, which this
+	// stub provides. The full context type also needs a database-backed key
+	// manager, so the stub is cast to the parameter type rather than built.
+	return plugin.keyBuilder?.(ctx as unknown as KeyBuilderArgs[0], source);
 }
 
 describe('lovable plugin definition', () => {
@@ -52,7 +87,8 @@ describe('lovable plugin definition', () => {
 		).toBe(false);
 	});
 
-	it('exposes the project, deploy, workspace, and token operations', () => {
+	it('exposes all 27 operations of the Lovable API', () => {
+		expect(operations).toHaveLength(27);
 		const nested = Object.entries(plugin.endpoints ?? {}).flatMap(
 			([group, fns]) => Object.keys(fns).map((name) => `${group}.${name}`),
 		);
@@ -76,6 +112,15 @@ describe('lovable plugin definition', () => {
 			status: { op: 'deployments.get', idArg: 'deployment_id' },
 		});
 		expect(meta['identity.get']?.riskLevel).toBe('read');
+		for (const op of reads) {
+			expect([op, meta[op as keyof typeof meta]?.riskLevel]).toEqual([
+				op,
+				'read',
+			]);
+		}
+		for (const op of ['deployments.unpublish', 'projects.delete']) {
+			expect(meta[op as keyof typeof meta]?.riskLevel).toBe('destructive');
+		}
 	});
 });
 

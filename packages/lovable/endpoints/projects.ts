@@ -125,3 +125,29 @@ export const listCollaborators: LovableEndpoints['projectsListCollaborators'] =
 			}),
 			{ log: (_, result) => ({ count: result.data.length }) },
 		);
+
+export const listPiiLabels: LovableEndpoints['projectsListPiiLabels'] = (
+	ctx,
+	input,
+) =>
+	call(
+		ctx,
+		{
+			event: 'projects.listPiiLabels',
+			input: Inputs.projectsListPiiLabels,
+			output: Outputs.projectsListPiiLabels,
+		},
+		input,
+		({ project_id, limit, cursor }) => ({
+			method: 'GET',
+			path: `/v1/projects/${segment(project_id)}/pii-labels`,
+			query: { limit, cursor },
+		}),
+		{
+			// Each label's quote can be unmasked personal data; log the count only.
+			log: ({ project_id }, result) => ({
+				projectId: project_id,
+				count: result.data.length,
+			}),
+		},
+	);

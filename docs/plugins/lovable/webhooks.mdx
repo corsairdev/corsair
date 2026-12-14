@@ -12,6 +12,8 @@ The Lovable plugin handles incoming webhooks. Point your provider’s subscripti
 
 ## Webhook map
 
+- `messages`
+  - `beforeSubmit` (`messages.beforeSubmit`)
 - `projects`
   - `created` (`projects.created`)
   - `deleted` (`projects.deleted`)
@@ -35,8 +37,7 @@ export async function POST(request: Request) {
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // A refusal (bad signature) carries no status and answers 400; a handler
-    // that threw comes back with 500, so the sender retries it.
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
     const status =
         result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
     return Response.json(result.response ?? { success: true }, {
@@ -47,6 +48,62 @@ export async function POST(request: Request) {
 ```
 
 ## Events
+
+## Messages
+
+### Before Submit
+
+`messages.beforeSubmit`
+
+Synchronous hook before a chat message reaches the agent. Answers allow or deny from decideMessage (allow when unset). The event carries ids and the decision, not the message text.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `message.before_submit.v1` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `project_id` | `string \| null` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id: string,
+  message_id: string,
+  thread_id: string,
+  attachment_count: number,
+  decision: allow | deny
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lovable({
+    webhookHooks: {
+        messages: {
+            beforeSubmit: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
 
 ## Projects
 

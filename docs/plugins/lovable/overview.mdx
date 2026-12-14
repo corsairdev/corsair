@@ -1,7 +1,7 @@
 ---
 title: "Lovable plugin"
 sidebarTitle: "Overview"
-description: "List and update Lovable projects, publish and unpublish them, create one-hour preview embed URLs, and receive signed project events."
+description: "Manage Lovable projects and publishing, read workspace members, groups, and folders, review security scans, Security Center insights, and personal data findings, read site analytics, and receive signed project events and the before-message hook."
 ---
 
 Use **Lovable** through Corsair: one client, typed API calls, and incoming webhooks.
@@ -12,14 +12,14 @@ Every call sends `Lovable-API-Key` and `Lovable-Version: 2026-09-11`. A `402` wi
 
 The public API manages projects that already exist. Project creation and the AI editor stay in the Lovable app and the Lovable MCP server. Publishing builds and deploys the current project without spending AI build credits.
 
-These routes are not wrapped: project and workspace analytics, security scans and findings, personal data labels, workspace members, groups, and folders. The synchronous message hook is not wrapped either, because it must answer `allow` or `deny` within 5 seconds.
+All 27 operations of the 2026-09-11 API are wrapped. Analytics and security reads need a Business plan; `projects.listPiiLabels` and `security.listInsightProjects` need Enterprise.
 
-Signed events are `projects.created`, `projects.deleted`, `projects.published`, and `projects.transferred`. Lovable signs the raw body with the destination secret using Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`). Acknowledge with any 2xx. Retries cover network failures and HTTP 408, 429, and 5xx, at most 8 times in 24 hours. Deduplicate with `webhook-id`. `projects.published` fires when the deployment is observed, not when publish is accepted.
+Signed events are `projects.created`, `projects.deleted`, `projects.published`, and `projects.transferred`. `messages.beforeSubmit` is the synchronous `message.before_submit.v1` hook: Lovable waits up to 5 seconds for an `allow` or `deny` body. Pass `decideMessage` to the plugin to decide; it receives the message text and attachments, and every message is allowed without it. The answer is in the result's `returnToSender` (processWebhook also spreads it into `response`): send it back as JSON with HTTP 200. A decider that throws, answers something invalid, or takes over 4 seconds gets a 5xx, so the subscription's failure setting applies. After hooks get ids, the attachment count, and the decision, never the message text or attachment URLs. Corsair Hub does not return hook bodies yet, so run this hook through `processWebhook` on your own server. Lovable signs the raw body with the destination secret using Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`). Acknowledge with any 2xx. Retries cover network failures and HTTP 408, 429, and 5xx, at most 8 times in 24 hours. Deduplicate with `webhook-id`. `projects.published` fires when the deployment is observed, not when publish is accepted.
 
 **What you get:**
 
-- 13 typed API operations
-- 4 incoming webhook event types
+- 27 typed API operations
+- 5 incoming webhook event types
 
 ## Setup
 

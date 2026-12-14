@@ -14,7 +14,14 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { readStoredKey } from './client';
-import { Deployments, Identity, Projects, Workspaces } from './endpoints';
+import {
+	Analytics,
+	Deployments,
+	Identity,
+	Projects,
+	Security,
+	Workspaces,
+} from './endpoints';
 import type {
 	LovableEndpointInputs,
 	LovableEndpointOutputs,
@@ -25,9 +32,10 @@ import {
 } from './endpoints/types';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { LovableSchema } from './schema';
+import type { LovableMessageDecider, lovableWebhooksNested } from './webhooks';
 import {
+	createLovableWebhooks,
 	lovableWebhookSchemas,
-	lovableWebhooksNested,
 	matchLovableWebhook,
 	protectLovableWebhookHooks,
 } from './webhooks';
@@ -38,6 +46,12 @@ export type LovablePluginOptions = {
 	key?: string;
 	/** Destination signing secret (`whsec_...`) for the default tenant. */
 	webhookSecret?: string;
+	/**
+	 * Answers the synchronous `message.before_submit.v1` hook with `allow` or
+	 * `deny`. It gets the message text and attachments; Lovable waits at most
+	 * 5 seconds. Without it every message is allowed.
+	 */
+	decideMessage?: LovableMessageDecider;
 	hooks?: InternalLovablePlugin['hooks'];
 	webhookHooks?: InternalLovablePlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -67,7 +81,14 @@ export type LovableEndpoints = {
 
 const lovableEndpointsNested = {
 	identity: { get: Identity.get },
-	workspaces: { list: Workspaces.list, get: Workspaces.get },
+	workspaces: {
+		list: Workspaces.list,
+		get: Workspaces.get,
+		listFolders: Workspaces.listFolders,
+		listGroups: Workspaces.listGroups,
+		listMembers: Workspaces.listMembers,
+		getMember: Workspaces.getMember,
+	},
 	projects: {
 		list: Projects.list,
 		get: Projects.get,
@@ -75,12 +96,26 @@ const lovableEndpointsNested = {
 		delete: Projects.remove,
 		createEmbedUrl: Projects.createEmbedUrl,
 		listCollaborators: Projects.listCollaborators,
+		listPiiLabels: Projects.listPiiLabels,
 	},
 	deployments: {
 		publish: Deployments.publish,
 		get: Deployments.get,
 		update: Deployments.update,
 		unpublish: Deployments.unpublish,
+	},
+	security: {
+		listScans: Security.listScans,
+		getScan: Security.getScan,
+		listScanFindings: Security.listScanFindings,
+		getInsights: Security.getInsights,
+		listInsightProjects: Security.listInsightProjects,
+	},
+	analytics: {
+		getProject: Analytics.getProject,
+		getProjectBreakdowns: Analytics.getProjectBreakdowns,
+		getProjectRealtime: Analytics.getProjectRealtime,
+		getWorkspace: Analytics.getWorkspace,
 	},
 } as const;
 
@@ -136,6 +171,62 @@ export const lovableEndpointSchemas = {
 	'deployments.unpublish': {
 		input: LovableEndpointInputSchemas.deploymentsUnpublish,
 		output: LovableEndpointOutputSchemas.deploymentsUnpublish,
+	},
+	'workspaces.listFolders': {
+		input: LovableEndpointInputSchemas.workspacesListFolders,
+		output: LovableEndpointOutputSchemas.workspacesListFolders,
+	},
+	'workspaces.listGroups': {
+		input: LovableEndpointInputSchemas.workspacesListGroups,
+		output: LovableEndpointOutputSchemas.workspacesListGroups,
+	},
+	'workspaces.listMembers': {
+		input: LovableEndpointInputSchemas.workspacesListMembers,
+		output: LovableEndpointOutputSchemas.workspacesListMembers,
+	},
+	'workspaces.getMember': {
+		input: LovableEndpointInputSchemas.workspacesGetMember,
+		output: LovableEndpointOutputSchemas.workspacesGetMember,
+	},
+	'projects.listPiiLabels': {
+		input: LovableEndpointInputSchemas.projectsListPiiLabels,
+		output: LovableEndpointOutputSchemas.projectsListPiiLabels,
+	},
+	'security.listScans': {
+		input: LovableEndpointInputSchemas.securityListScans,
+		output: LovableEndpointOutputSchemas.securityListScans,
+	},
+	'security.getScan': {
+		input: LovableEndpointInputSchemas.securityGetScan,
+		output: LovableEndpointOutputSchemas.securityGetScan,
+	},
+	'security.listScanFindings': {
+		input: LovableEndpointInputSchemas.securityListScanFindings,
+		output: LovableEndpointOutputSchemas.securityListScanFindings,
+	},
+	'security.getInsights': {
+		input: LovableEndpointInputSchemas.securityGetInsights,
+		output: LovableEndpointOutputSchemas.securityGetInsights,
+	},
+	'security.listInsightProjects': {
+		input: LovableEndpointInputSchemas.securityListInsightProjects,
+		output: LovableEndpointOutputSchemas.securityListInsightProjects,
+	},
+	'analytics.getProject': {
+		input: LovableEndpointInputSchemas.analyticsGetProject,
+		output: LovableEndpointOutputSchemas.analyticsGetProject,
+	},
+	'analytics.getProjectBreakdowns': {
+		input: LovableEndpointInputSchemas.analyticsGetProjectBreakdowns,
+		output: LovableEndpointOutputSchemas.analyticsGetProjectBreakdowns,
+	},
+	'analytics.getProjectRealtime': {
+		input: LovableEndpointInputSchemas.analyticsGetProjectRealtime,
+		output: LovableEndpointOutputSchemas.analyticsGetProjectRealtime,
+	},
+	'analytics.getWorkspace': {
+		input: LovableEndpointInputSchemas.analyticsGetWorkspace,
+		output: LovableEndpointOutputSchemas.analyticsGetWorkspace,
 	},
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof lovableEndpointsNested
@@ -221,9 +312,81 @@ const lovableEndpointMeta = {
 			'Change who can open the published app without rebuilding it. Where a workspace policy requires a publish to make an app public, this returns 409 and deployments.publish must be used instead.',
 	},
 	'deployments.unpublish': {
-		riskLevel: 'write',
+		// Visitors lose the live app at once, and publishing again ships the
+		// latest saved version, not necessarily the one that was live.
+		riskLevel: 'destructive',
 		description:
-			'Take a published app offline. Publishing again brings the latest saved version back online.',
+			'Take a published app offline for every visitor. Publishing again brings the latest saved version back online, which may differ from the one that was live.',
+	},
+	'workspaces.listFolders': {
+		riskLevel: 'read',
+		description:
+			'List folders in a workspace, sorted by name. Match a folder id against the folder_id of projects. Restricted folders appear only to people who can see them.',
+	},
+	'workspaces.listGroups': {
+		riskLevel: 'read',
+		description:
+			'List groups in a workspace with member counts. A group id is the target id for a custom publish audience.',
+	},
+	'workspaces.listMembers': {
+		riskLevel: 'read',
+		description:
+			'List accepted workspace members with role, name, email, and join date. Filter by role, SCIM provisioning, or a name or email search.',
+	},
+	'workspaces.getMember': {
+		riskLevel: 'read',
+		description:
+			'Read one active workspace member by the user id from workspaces.listMembers. Unknown or inactive members answer 404.',
+	},
+	'projects.listPiiLabels': {
+		riskLevel: 'read',
+		description:
+			'List personal data findings in a project, newest first, including ignored and fixed ones. Each quote can contain the detected data unmasked. Enterprise plan with personal data detection on.',
+	},
+	'security.listScans': {
+		riskLevel: 'read',
+		description:
+			'List security scans for a project, newest first, with status, commit, and requested checks.',
+	},
+	'security.getScan': {
+		riskLevel: 'read',
+		description:
+			'Read one security scan. A completed scan can still have findings; read them with security.listScanFindings.',
+	},
+	'security.listScanFindings': {
+		riskLevel: 'read',
+		description:
+			'List the findings in one scan snapshot, including reused, fixed, ignored, and suppressed ones, ordered by scanner.',
+	},
+	'security.getInsights': {
+		riskLevel: 'read',
+		description:
+			'Read Security Center totals for a workspace and each finding type with its project count. Needs Security Center access.',
+	},
+	'security.listInsightProjects': {
+		riskLevel: 'read',
+		description:
+			'List workspace projects with review priority, finding counts, activity, connectors, and publish details. Enterprise plan. Filter by finding type, folder, audience, and more.',
+	},
+	'analytics.getProject': {
+		riskLevel: 'read',
+		description:
+			'Read visitors, pageviews, pageviews per visit, session duration, and bounce rate for a published project as daily or hourly series.',
+	},
+	'analytics.getProjectBreakdowns': {
+		riskLevel: 'read',
+		description:
+			'Read the top 10 pages, referring domains, devices, and countries for a published project over whole UTC days.',
+	},
+	'analytics.getProjectRealtime': {
+		riskLevel: 'read',
+		description:
+			'Read visitors per minute for the last 30 minutes and the number active in the last 5 minutes.',
+	},
+	'analytics.getWorkspace': {
+		riskLevel: 'read',
+		description:
+			'Read traffic series for the whole workspace, including projects deleted since. Daily or hourly buckets.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof lovableEndpointsNested>;
 
@@ -267,7 +430,7 @@ export function lovable<const T extends LovablePluginOptions>(
 		hooks: options.hooks,
 		webhookHooks: protectLovableWebhookHooks(options.webhookHooks),
 		endpoints: lovableEndpointsNested,
-		webhooks: lovableWebhooksNested,
+		webhooks: createLovableWebhooks(options.decideMessage),
 		endpointMeta: lovableEndpointMeta,
 		endpointSchemas: lovableEndpointSchemas,
 		webhookSchemas: lovableWebhookSchemaMap,
@@ -299,8 +462,17 @@ export {
 	LOVABLE_API_BASE,
 	LOVABLE_API_VERSION,
 	LovableAPIError,
+	LovableNetworkError,
 } from './client';
 export type {
+	AnalyticsGetProjectBreakdownsInput,
+	AnalyticsGetProjectBreakdownsResponse,
+	AnalyticsGetProjectInput,
+	AnalyticsGetProjectRealtimeInput,
+	AnalyticsGetProjectRealtimeResponse,
+	AnalyticsGetProjectResponse,
+	AnalyticsGetWorkspaceInput,
+	AnalyticsGetWorkspaceResponse,
 	DeploymentsGetInput,
 	DeploymentsGetResponse,
 	DeploymentsPublishInput,
@@ -322,15 +494,40 @@ export type {
 	ProjectsListCollaboratorsInput,
 	ProjectsListCollaboratorsResponse,
 	ProjectsListInput,
+	ProjectsListPiiLabelsInput,
+	ProjectsListPiiLabelsResponse,
 	ProjectsListResponse,
 	ProjectsUpdateInput,
 	ProjectsUpdateResponse,
+	SecurityGetInsightsInput,
+	SecurityGetInsightsResponse,
+	SecurityGetScanInput,
+	SecurityGetScanResponse,
+	SecurityListInsightProjectsInput,
+	SecurityListInsightProjectsResponse,
+	SecurityListScanFindingsInput,
+	SecurityListScanFindingsResponse,
+	SecurityListScansInput,
+	SecurityListScansResponse,
 	WorkspacesGetInput,
+	WorkspacesGetMemberInput,
+	WorkspacesGetMemberResponse,
 	WorkspacesGetResponse,
+	WorkspacesListFoldersInput,
+	WorkspacesListFoldersResponse,
+	WorkspacesListGroupsInput,
+	WorkspacesListGroupsResponse,
 	WorkspacesListInput,
+	WorkspacesListMembersInput,
+	WorkspacesListMembersResponse,
 	WorkspacesListResponse,
 } from './endpoints/types';
 export {
 	LovableEndpointInputSchemas,
 	LovableEndpointOutputSchemas,
 } from './endpoints/types';
+export type {
+	LovableMessageDecider,
+	LovableMessageDecision,
+	LovableMessageSubmission,
+} from './webhooks';

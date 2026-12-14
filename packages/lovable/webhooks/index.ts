@@ -10,6 +10,7 @@ import { z } from 'zod';
 import type { InternalLovablePlugin, LovableContext } from '../index';
 
 const EVENT_TYPES = [
+	'message.before_submit.v1',
 	'project.created.v1',
 	'project.deleted.v1',
 	'project.published.v1',
@@ -17,6 +18,14 @@ const EVENT_TYPES = [
 ] as const;
 
 const MAX_SKEW_SECONDS = 300;
+
+/**
+ * When the signature guard in front of a before hook first saw a delivery.
+ * The handler checks freshness against that time, so a slow before hook does
+ * not expire a delivery that was fresh when it arrived. The signature itself
+ * is still checked again in the handler.
+ */
+const receivedAt = new WeakMap<object, number>();
 
 export function lovableSignatureMac(
 	key: Uint8Array,
@@ -38,7 +47,7 @@ export function lovableSignatureMac(
 export function verifyLovableSignature(
 	request: WebhookRequest,
 	secret: string,
-	now = Date.now(),
+	now = receivedAt.get(request) ?? Date.now(),
 ): boolean {
 	const id = firstString([request.headers['webhook-id']]);
 	const timestamp = firstString([request.headers['webhook-timestamp']]);
@@ -78,30 +87,31 @@ const envelope = z.looseObject({
 	project_id: z.string(),
 });
 
+function refuse(statusCode: number, error: string) {
+	return { success: false as const, statusCode, error };
+}
+
+function isVerified(ctx: LovableContext, request: WebhookRequest): boolean {
+	return (
+		Boolean(request.hubVerified) || verifyLovableSignature(request, ctx.key)
+	);
+}
+
 function defineEvent<T extends string, D extends z.ZodType>(type: T, data: D) {
 	const payload = envelope.extend({ type: z.literal(type), data });
 	const webhook: CorsairWebhook<
 		LovableContext,
+		// unknown: the request body is unverified JSON until the handler checks it.
 		unknown,
 		z.output<typeof payload>
 	> = {
 		match: (request) => readBodyRecord(request)?.type === type,
 		handler: async (ctx, request) => {
-			if (!request.hubVerified && !verifyLovableSignature(request, ctx.key)) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid Lovable signature',
-				};
+			if (!isVerified(ctx, request)) {
+				return refuse(401, 'Invalid Lovable signature');
 			}
 			const parsed = payload.safeParse(request.payload);
-			if (!parsed.success) {
-				return {
-					success: false,
-					statusCode: 400,
-					error: 'Invalid Lovable event',
-				};
-			}
+			if (!parsed.success) return refuse(400, 'Invalid Lovable event');
 			return { success: true, data: parsed.data };
 		},
 	};
@@ -129,14 +139,185 @@ const transferred = defineEvent(
 	}),
 );
 
-export const lovableWebhooksNested = {
-	projects: {
-		created: created.webhook,
-		deleted: deleted.webhook,
-		published: published.webhook,
-		transferred: transferred.webhook,
-	},
+// ── message.before_submit.v1 ────────────────────────────────────────────────
+
+/** Lovable waits 5 seconds for every destination together. */
+export const LOVABLE_DECISION_TIMEOUT_MS = 4_000;
+
+const MAX_REASON_LENGTH = 1024;
+
+const attachmentSchema = z.looseObject({
+	name: z.string(),
+	url: z.string(),
+	mime_type: z.string(),
+});
+
+const messageRequestSchema = z.looseObject({
+	type: z.literal('message.before_submit.v1'),
+	id: z.string(),
+	occurred_at: z.string(),
+	workspace_id: z.string(),
+	project_id: z.string().optional(),
+	data: z.looseObject({
+		user_id: z.string(),
+		message_id: z.string(),
+		thread_id: z.string(),
+		message: z.string(),
+		attachments: z.array(attachmentSchema).nullable().optional(),
+	}),
+});
+
+/**
+ * What `decideMessage` receives: the verified request, message text and
+ * attachments included. Attachment URLs are signed downloads valid for five
+ * minutes, so treat them as credentials.
+ */
+export type LovableMessageSubmission = z.output<typeof messageRequestSchema>;
+
+export type LovableMessageDecision = {
+	decision: 'allow' | 'deny';
+	/** Shown to the person when the message is denied. Up to 1024 characters. */
+	reason?: string;
 };
+
+export type LovableMessageDecider = (
+	submission: LovableMessageSubmission,
+) => LovableMessageDecision | Promise<LovableMessageDecision>;
+
+const decisionSchema = z
+	.object({
+		decision: z.enum(['allow', 'deny']),
+		reason: z
+			.string()
+			.refine((value) => Array.from(value).length <= MAX_REASON_LENGTH, {
+				message: 'reason must be at most 1024 characters',
+			})
+			.optional(),
+	})
+	.strict();
+
+/**
+ * The typed event after hooks get. It carries ids, the attachment count, and
+ * the answer sent back, never the message text or the attachment URLs and
+ * names (R8: customer content stays out of typed events).
+ */
+const messageEventSchema = z.object({
+	type: z.literal('message.before_submit.v1'),
+	id: z.string(),
+	occurred_at: z.string(),
+	workspace_id: z.string(),
+	project_id: z.string().nullable(),
+	data: z.object({
+		user_id: z.string(),
+		message_id: z.string(),
+		thread_id: z.string(),
+		attachment_count: z.number().int(),
+		decision: z.enum(['allow', 'deny']),
+	}),
+});
+
+async function decideWithin(
+	decider: LovableMessageDecider,
+	submission: LovableMessageSubmission,
+): Promise<LovableMessageDecision | 'timeout'> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<'timeout'>((resolve) => {
+		timer = setTimeout(() => resolve('timeout'), LOVABLE_DECISION_TIMEOUT_MS);
+	});
+	try {
+		return await Promise.race([
+			Promise.resolve().then(() => decider(submission)),
+			timeout,
+		]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+/**
+ * A synchronous hook: Lovable reads `allow` or `deny` from the response body
+ * (`returnToSender`, which processWebhook also spreads into `response`).
+ * A decider that throws, times out, or answers something else gets a 5xx, so
+ * the subscription's own failure setting decides. Lovable does not retry it.
+ */
+function messageWebhook(
+	decider: LovableMessageDecider | undefined,
+): CorsairWebhook<
+	LovableContext,
+	// unknown: the request body is unverified JSON until the handler checks it.
+	unknown,
+	z.output<typeof messageEventSchema>
+> {
+	return {
+		match: (request) =>
+			readBodyRecord(request)?.type === 'message.before_submit.v1',
+		handler: async (ctx, request) => {
+			if (!isVerified(ctx, request)) {
+				return refuse(401, 'Invalid Lovable signature');
+			}
+			const parsed = messageRequestSchema.safeParse(request.payload);
+			if (!parsed.success) return refuse(400, 'Invalid Lovable hook request');
+			const submission = parsed.data;
+
+			let answer: LovableMessageDecision = { decision: 'allow' };
+			if (decider) {
+				let decided: LovableMessageDecision | 'timeout';
+				try {
+					decided = await decideWithin(decider, submission);
+				} catch {
+					return refuse(500, 'decideMessage failed');
+				}
+				if (decided === 'timeout') {
+					return refuse(503, 'decideMessage did not answer in time');
+				}
+				const checked = decisionSchema.safeParse(decided);
+				if (!checked.success) {
+					return refuse(500, 'decideMessage returned an invalid decision');
+				}
+				answer = checked.data;
+			}
+
+			return {
+				success: true,
+				returnToSender: {
+					decision: answer.decision,
+					...(answer.reason !== undefined ? { reason: answer.reason } : {}),
+				},
+				responseHeaders: { 'Content-Type': 'application/json' },
+				data: {
+					type: submission.type,
+					id: submission.id,
+					occurred_at: submission.occurred_at,
+					workspace_id: submission.workspace_id,
+					project_id: submission.project_id ?? null,
+					data: {
+						user_id: submission.data.user_id,
+						message_id: submission.data.message_id,
+						thread_id: submission.data.thread_id,
+						attachment_count: submission.data.attachments?.length ?? 0,
+						decision: answer.decision,
+					},
+				},
+			};
+		},
+	};
+}
+
+export function createLovableWebhooks(decider?: LovableMessageDecider) {
+	return {
+		projects: {
+			created: created.webhook,
+			deleted: deleted.webhook,
+			published: published.webhook,
+			transferred: transferred.webhook,
+		},
+		messages: {
+			beforeSubmit: messageWebhook(decider),
+		},
+	};
+}
+
+export const lovableWebhooksNested = createLovableWebhooks();
 
 export const lovableWebhookSchemas = {
 	'projects.created': {
@@ -154,6 +335,11 @@ export const lovableWebhookSchemas = {
 	'projects.transferred': {
 		description: 'A project moved from one workspace to another.',
 		payload: transferred.payload,
+	},
+	'messages.beforeSubmit': {
+		description:
+			'Synchronous hook before a chat message reaches the agent. Answers allow or deny from decideMessage (allow when unset). The event carries ids and the decision, not the message text.',
+		payload: messageEventSchema,
 	},
 };
 
@@ -180,7 +366,8 @@ function guardHook<T extends { before?: Before }>(hook: T | undefined) {
 	return {
 		...hook,
 		before(ctx: LovableContext, request: WebhookRequest) {
-			if (request.hubVerified || verifyLovableSignature(request, ctx.key)) {
+			if (!receivedAt.has(request)) receivedAt.set(request, Date.now());
+			if (isVerified(ctx, request)) {
 				return before(ctx, request);
 			}
 			return { ctx, args: request, continue: true as const };
@@ -189,13 +376,21 @@ function guardHook<T extends { before?: Before }>(hook: T | undefined) {
 }
 
 export function protectLovableWebhookHooks(hooks: Hooks): Hooks {
-	if (!hooks?.projects) return hooks;
+	if (!hooks) return hooks;
 	return {
-		projects: {
-			created: guardHook(hooks.projects.created),
-			deleted: guardHook(hooks.projects.deleted),
-			published: guardHook(hooks.projects.published),
-			transferred: guardHook(hooks.projects.transferred),
-		},
+		...hooks,
+		...(hooks.projects
+			? {
+					projects: {
+						created: guardHook(hooks.projects.created),
+						deleted: guardHook(hooks.projects.deleted),
+						published: guardHook(hooks.projects.published),
+						transferred: guardHook(hooks.projects.transferred),
+					},
+				}
+			: {}),
+		...(hooks.messages
+			? { messages: { beforeSubmit: guardHook(hooks.messages.beforeSubmit) } }
+			: {}),
 	};
 }

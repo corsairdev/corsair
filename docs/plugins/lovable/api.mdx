@@ -8,6 +8,307 @@ description: "API reference for the Lovable plugin in Corsair: every `lovable.ap
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Analytics
+
+### getProject
+
+`analytics.getProject`
+
+Read visitors, pageviews, pageviews per visit, session duration, and bounce rate for a published project as daily or hourly series.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.analytics.getProject({
+	project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh',
+	starts_at: '2026-04-01T00:00:00Z',
+	ends_at: '2026-04-08T00:00:00Z',
+	granularity: 'daily',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `starts_at` | `string` | Yes | RFC 3339 timestamp, such as 2026-04-01T00:00:00Z. |
+| `ends_at` | `string` | Yes | RFC 3339 timestamp, such as 2026-04-01T00:00:00Z. |
+| `granularity` | `hourly \| daily` | No | Bucket size. Lovable defaults to daily. hourly allows 31 days. |
+
+Published projects only. `starts_at` and `ends_at` are RFC 3339 timestamps; any offset is converted to UTC. Ranges are limited to 365 days, or 31 days with `granularity: hourly`. Some projects keep 90 days of data; older buckets are zero.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_series` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="time_series full type">
+
+```text
+{
+  visitors: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  },
+  pageviews: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  },
+  pageviews_per_visit: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  },
+  session_duration: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  },
+  bounce_rate: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProjectBreakdowns
+
+`analytics.getProjectBreakdowns`
+
+Read the top 10 pages, referring domains, devices, and countries for a published project over whole UTC days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.analytics.getProjectBreakdowns({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', starts_at: '2026-04-01T00:00:00Z', ends_at: '2026-04-08T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `starts_at` | `string` | Yes | RFC 3339 timestamp, such as 2026-04-01T00:00:00Z. |
+| `ends_at` | `string` | Yes | RFC 3339 timestamp, such as 2026-04-01T00:00:00Z. |
+
+Up to 10 items each for pages, referring domains (`Direct` when none), devices, and countries (`Unknown` when not known), over whole UTC days. A session can count under several items.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[]` | Yes | — |
+| `sources` | `object[]` | Yes | — |
+| `devices` | `object[]` | Yes | — |
+| `countries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  label: string,
+  visitors: number
+}[]
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  label: string,
+  visitors: number
+}[]
+```
+</Accordion>
+
+<Accordion title="devices full type">
+
+```text
+{
+  label: string,
+  visitors: number
+}[]
+```
+</Accordion>
+
+<Accordion title="countries full type">
+
+```text
+{
+  label: string,
+  visitors: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProjectRealtime
+
+`analytics.getProjectRealtime`
+
+Read visitors per minute for the last 30 minutes and the number active in the last 5 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.analytics.getProjectRealtime({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+One-minute buckets for the last 30 minutes, oldest first; minutes without visits are left out. `current_visitors` counts the last 5 minutes.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[]` | Yes | — |
+| `current_visitors` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  timestamp: string,
+  visitors: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getWorkspace
+
+`analytics.getWorkspace`
+
+Read traffic series for the whole workspace, including projects deleted since. Daily or hourly buckets.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.analytics.getWorkspace({ workspace_id: 'workspace_01jw3k9m2xq8r5v0c7d4e6f2gh', starts_at: '2026-04-01T00:00:00Z', ends_at: '2026-04-30T23:59:59Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `starts_at` | `string` | Yes | RFC 3339 timestamp, such as 2026-04-01T00:00:00Z. |
+| `ends_at` | `string` | Yes | RFC 3339 timestamp, such as 2026-04-01T00:00:00Z. |
+| `granularity` | `hourly \| daily` | No | Bucket size. Lovable defaults to daily. hourly allows 31 days. |
+
+Traffic for the whole workspace, including projects deleted since. Same range limits as `analytics.getProject`. No pagination.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_series` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="time_series full type">
+
+```text
+{
+  visitors: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  },
+  pageviews: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  },
+  pageviews_per_visit: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  },
+  session_duration: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  },
+  bounce_rate: {
+    total: number,
+    label: string,
+    data: {
+      timestamp: string,
+      value: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Deployments
 
 ### get
@@ -102,9 +403,9 @@ Answers 202 with status `running`. Poll `deployments.get` with the same `project
 
 `deployments.unpublish`
 
-Take a published app offline. Publishing again brings the latest saved version back online.
+Take a published app offline for every visitor. Publishing again brings the latest saved version back online, which may differ from the one that was live.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.lovable.api.deployments.unpublish({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh' });
@@ -116,7 +417,7 @@ await corsair.lovable.api.deployments.unpublish({ project_id: 'prj_01jw3k9m2xq8r
 |------|------|----------|-------------|
 | `project_id` | `string` | Yes | — |
 
-Answers 204 and takes the app offline. Publish again to bring the latest saved version back.
+Answers 204 and takes the app offline for every visitor. Publish again to bring the latest saved version back; it may differ from the version that was live. Marked destructive.
 
 
 
@@ -139,7 +440,11 @@ Change who can open the published app without rebuilding it. Where a workspace p
 **Risk:** `write`
 
 ```ts
-await corsair.lovable.api.deployments.update({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', audience: 'custom', audience_targets: [{ type: 'group', id: 'grp_01jw3k9m2xq8r5v0c7d4e6f2gh' }] });
+await corsair.lovable.api.deployments.update({
+	project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh',
+	audience: 'custom',
+	audience_targets: [{ type: 'group', id: 'grp_01jw3k9m2xq8r5v0c7d4e6f2gh' }],
+});
 ```
 
 **Input**
@@ -370,7 +675,11 @@ List projects in up to 10 workspaces, most recently edited first. The list can l
 **Risk:** `read`
 
 ```ts
-await corsair.lovable.api.projects.list({ workspace_id: ['workspace_01jw3k9m2xq8r5v0c7d4e6f2gh'], is_published: false, limit: 20 });
+await corsair.lovable.api.projects.list({
+	workspace_id: ['workspace_01jw3k9m2xq8r5v0c7d4e6f2gh'],
+	is_published: false,
+	limit: 20,
+});
 ```
 
 **Input**
@@ -383,7 +692,7 @@ await corsair.lovable.api.projects.list({ workspace_id: ['workspace_01jw3k9m2xq8
 | `publish_audience` | `(public \| workspace \| custom)[]` | No | — |
 | `folder_id` | `string[]` | No | — |
 | `is_in_folder` | `boolean` | No | — |
-| `query` | `string` | No | — |
+| `query` | `string` | No | Search text. Lovable ignores terms shorter than 3 characters. |
 | `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
 | `cursor` | `string` | No | pagination.next_cursor from the previous page. |
 
@@ -499,6 +808,66 @@ Lists explicit user grants only. Access through a group, a folder, or a workspac
 
 ---
 
+### listPiiLabels
+
+`projects.listPiiLabels`
+
+List personal data findings in a project, newest first, including ignored and fixed ones. Each quote can contain the detected data unmasked. Enterprise plan with personal data detection on.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.projects.listPiiLabels({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+
+Enterprise plan, with personal data detection on for the workspace; otherwise Lovable answers 404. Newest first, including ignored and fixed findings. `quote` can be the detected value unmasked; it is returned to you and never logged.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  source: string,
+  quote: string | null,
+  found_at: string,
+  status: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `projects.update`
@@ -560,6 +929,418 @@ Send only the fields to change. The generated description cannot be edited here.
 
 ---
 
+## Security
+
+### getInsights
+
+`security.getInsights`
+
+Read Security Center totals for a workspace and each finding type with its project count. Needs Security Center access.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.security.getInsights({
+	workspace_id: 'workspace_01jw3k9m2xq8r5v0c7d4e6f2gh',
+	review_priority: ['needs_review'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `review_priority` | `(needs_review \| review_recommended \| no_review_needed)[]` | No | Only finding types with these priorities. Summary counts stay workspace-wide. |
+
+Needs Security Center access. `review_priority` filters only the finding types; the summary counts stay workspace-wide. Counts across finding types overlap, so do not add them up. Use a finding `id` as `finding_type_id` in `security.listInsightProjects`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_of` | `string \| null` | Yes | — |
+| `summary` | `object` | Yes | — |
+| `findings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total_projects: {
+    value: number,
+    delta_30d: number,
+    delta_window: string
+  },
+  externally_published: {
+    value: number,
+    delta_30d: number,
+    delta_window: string
+  },
+  risk: {
+    needs_review: number,
+    review_recommended: number,
+    no_review_needed: number
+  },
+  workspace_members: {
+    value: number,
+    delta_30d: number,
+    delta_window: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="findings full type">
+
+```text
+{
+  id: string,
+  review_priority: string,
+  category: string,
+  title: string,
+  description: string,
+  project_count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getScan
+
+`security.getScan`
+
+Read one security scan. A completed scan can still have findings; read them with security.listScanFindings.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.security.getScan({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', scan_id: 'scan_01jw3k9m2xq8r5v0c7d4e6f2gh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `scan_id` | `string` | Yes | Scan id from security.listScans. |
+
+`finished_at` is null while the scan runs. Read the findings with `security.listScanFindings`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `requested_scanners` | `string[]` | Yes | — |
+| `commit_sha` | `string \| null` | Yes | — |
+| `started_at` | `string` | Yes | — |
+| `finished_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+### listInsightProjects
+
+`security.listInsightProjects`
+
+List workspace projects with review priority, finding counts, activity, connectors, and publish details. Enterprise plan. Filter by finding type, folder, audience, and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.security.listInsightProjects({
+	workspace_id: 'workspace_01jw3k9m2xq8r5v0c7d4e6f2gh',
+	review_priority: ['needs_review'],
+	is_published: true,
+	sort_by: 'visitors_30d',
+	sort_order: 'desc',
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+| `query` | `string` | No | Search project name and owner. A full project id matches that project. |
+| `sort_by` | `relevance \| review_priority \| name \| publish_audience \| last_edited_at \| risk_factor_count \| open_pii_finding_count \| external_access_rank \| edits_24h \| edits_7d \| edits_30d \| visitors_24h \| visitors_7d \| visitors_30d \| last_security_scan_at` | No | Sort field. relevance requires query. |
+| `sort_order` | `asc \| desc` | No | Direction for sort_by. Lovable defaults to desc. |
+| `activity_group` | `(last_14_days \| last_60_days \| older)[]` | No | — |
+| `is_published` | `boolean` | No | — |
+| `visibility` | `(restricted \| workspace_edit \| workspace_view)[]` | No | — |
+| `has_pii` | `boolean` | No | Answers 402 when personal data detection is not on the plan. |
+| `has_connectors` | `boolean` | No | — |
+| `publish_audience` | `(public \| workspace \| custom)[]` | No | — |
+| `review_priority` | `(needs_review \| review_recommended \| no_review_needed \| unscored)[]` | No | — |
+| `finding_type_id` | `string[]` | No | Finding type ids from security.getInsights. |
+| `folder_id` | `string[]` | No | — |
+| `is_in_folder` | `boolean` | No | — |
+
+Enterprise plan. `total` counts every matching project. `has_pii`, `sort_by: open_pii_finding_count`, and personal-data finding types answer 402 when personal data detection is not on the plan. `publish_audience` cannot be combined with `is_published: false`, and `is_in_folder: false` cannot be combined with `folder_id`. Unknown `finding_type_id` values answer 400.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+| `total` | `number` | Yes | — |
+| `as_of` | `string \| null` | Yes | — |
+| `activity_as_of` | `object \| null` | Yes | — |
+| `applied_finding` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  description: string | null,
+  url: string | null,
+  owner: {
+    display_name: string | null
+  } | null,
+  folder_id: string | null,
+  visibility: string | null,
+  is_published: boolean,
+  publish_audience: string | null,
+  last_edited_at: string | null,
+  activity_group: string | null,
+  edit_count: number,
+  edits_24h: number,
+  edits_7d: number,
+  edits_30d: number,
+  visitors_24h: number,
+  visitors_7d: number,
+  visitors_30d: number,
+  message_count: number,
+  review_priority: string | null,
+  review_priority_explanation: {
+    id: string,
+    category: string,
+    review_priority: string,
+    label: string,
+    detail: string,
+    values: {
+      error_count: number | null,
+      warning_count: number | null,
+      info_count: number | null,
+      open_pii_finding_count: number | null,
+      secret_count: number | null,
+      connector_count: number | null,
+      shared_user_count: number | null,
+      edge_function_count: number | null
+    } | null
+  }[],
+  connectors: string[],
+  edge_functions: {
+    name: string
+  }[],
+  last_security_scan_at: string | null,
+  matched_reason: {
+    id: string,
+    category: string,
+    review_priority: string,
+    label: string,
+    detail: string,
+    values: {
+      error_count: number | null,
+      warning_count: number | null,
+      info_count: number | null,
+      open_pii_finding_count: number | null,
+      secret_count: number | null,
+      connector_count: number | null,
+      shared_user_count: number | null,
+      edge_function_count: number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+
+<Accordion title="activity_as_of full type">
+
+```text
+{
+  edits_as_of: string | null,
+  visitors_as_of: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applied_finding full type">
+
+```text
+{
+  id: string,
+  review_priority: string,
+  category: string,
+  title: string,
+  description: string,
+  project_count: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listScanFindings
+
+`security.listScanFindings`
+
+List the findings in one scan snapshot, including reused, fixed, ignored, and suppressed ones, ordered by scanner.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.security.listScanFindings({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', scan_id: 'scan_01jw3k9m2xq8r5v0c7d4e6f2gh', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `scan_id` | `string` | Yes | Scan id from security.listScans. |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+
+The full snapshot for the scan, including results reused from earlier scans and findings marked fixed, ignored, or suppressed. Ordered by `scanner_name`. Follow `pagination.next_cursor` until `has_more` is false.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  scanner_name: string,
+  status: string,
+  level: string,
+  category: string | null,
+  name: string,
+  description: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listScans
+
+`security.listScans`
+
+List security scans for a project, newest first, with status, commit, and requested checks.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.security.listScans({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+
+Newest first. `status` is `running`, `completed`, or `failed`, and may gain values. A completed scan can still have findings.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: string,
+  requested_scanners: string[],
+  commit_sha: string | null,
+  started_at: string,
+  finished_at: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Workspaces
 
 ### get
@@ -609,6 +1390,44 @@ Seat count, billing period, and the default member credit limit are null when th
 
 ---
 
+### getMember
+
+`workspaces.getMember`
+
+Read one active workspace member by the user id from workspaces.listMembers. Unknown or inactive members answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.workspaces.getMember({ workspace_id: 'workspace_01jw3k9m2xq8r5v0c7d4e6f2gh', user_id: '404666c6-b533-5d2c-9768-c425bf40559b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | Public user UUID returned as user_id by workspaces.listMembers. |
+
+Takes the `user_id` from `workspaces.listMembers`. Unknown users and inactive memberships answer 404.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `email` | `string \| null` | Yes | — |
+| `role` | `string` | Yes | — |
+
+
+
+---
+
 ### list
 
 `workspaces.list`
@@ -652,6 +1471,201 @@ Ordered by join date, oldest first. A workspace-scoped key returns only its work
   num_projects: number,
   created_at: string,
   updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFolders
+
+`workspaces.listFolders`
+
+List folders in a workspace, sorted by name. Match a folder id against the folder_id of projects. Restricted folders appear only to people who can see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.workspaces.listFolders({ workspace_id: 'workspace_01jw3k9m2xq8r5v0c7d4e6f2gh', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+
+Sorted by name, then id. `parent_id` is null for a top-level folder. Restricted folders appear only to their creator, people given access, and admins who manage every restricted folder.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  parent_id: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listGroups
+
+`workspaces.listGroups`
+
+List groups in a workspace with member counts. A group id is the target id for a custom publish audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.workspaces.listGroups({ workspace_id: 'workspace_01jw3k9m2xq8r5v0c7d4e6f2gh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+
+Sorted by name. `member_count` includes pending members and invited users who have not signed up. Use a group `id` in `audience_targets` for a custom publish audience.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  workspace_id: string,
+  name: string,
+  description: string | null,
+  scim_external_id: string | null,
+  member_count: number,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMembers
+
+`workspaces.listMembers`
+
+List accepted workspace members with role, name, email, and join date. Filter by role, SCIM provisioning, or a name or email search.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.workspaces.listMembers({
+	workspace_id: 'workspace_01jw3k9m2xq8r5v0c7d4e6f2gh',
+	role: ['workspace_admin', 'workspace_editor'],
+	sort_by: 'joined_at',
+	sort_order: 'desc',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+| `query` | `string` | No | Search by display name, username, or email. Terms shorter than 3 characters are ignored. |
+| `role` | `(workspace_owner \| workspace_admin \| workspace_editor \| workspace_viewer \| external_collaborator \| owner \| admin \| editor \| member \| viewer \| collaborator)[]` | No | Roles to match. The legacy names owner, admin, editor, member, viewer, and collaborator are aliases. |
+| `sort_by` | `name \| display_name \| joined_at \| role \| relevance` | No | Sort field. relevance requires query. |
+| `sort_order` | `asc \| desc` | No | Direction for sort_by. Lovable defaults to desc. |
+| `scim_managed` | `boolean` | No | true for members provisioned by the identity provider, false for the rest. |
+
+Accepted members only. `role` repeats to match any of several; the legacy names `owner`, `admin`, `editor`, `member`, `viewer`, and `collaborator` are aliases. `sort_order` needs `sort_by`, and `sort_by: relevance` needs `query`. A cursor only works with the filters and sort it was issued under. The search text is not logged.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id: string,
+  type: string,
+  name: string | null,
+  email: string | null,
+  role: string,
+  joined_at: string | null
 }[]
 ```
 </Accordion>

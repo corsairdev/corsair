@@ -25,6 +25,8 @@ import {
 	workspacePage,
 } from './test-fixtures';
 
+// The endpoints read only `key` here; the logger that reads the rest of the
+// context is mocked above, so a partial context is enough for these calls.
 const ctx = { key: API_KEY } as LovableContext;
 
 function jsonResponse(body: unknown, status = 200) {
@@ -242,7 +244,13 @@ describe('Lovable endpoints', () => {
 	});
 
 	it('rejects invalid input before calling Lovable', async () => {
+		// Each `as` below forces a value the schema must refuse past the
+		// compile-time type, which is the point of the case.
 		const rejected = [
+			Projects.get(ctx, { project_id: '..' }),
+			Deployments.unpublish(ctx, { project_id: '..' }),
+			Deployments.get(ctx, { project_id: projectId, deployment_id: '.' }),
+			Projects.list(ctx, { workspace_id: ['ws'], query: 'a'.repeat(1001) }),
 			Projects.list(ctx, { workspace_id: [] }),
 			Projects.list(ctx, { workspace_id: ['ws'], limit: 101 }),
 			Projects.list(ctx, { workspace_id: ['ws'], limit: 0 }),
@@ -295,6 +303,27 @@ describe('Lovable endpoints', () => {
 		await expect(
 			Projects.get(ctx, { project_id: projectId }),
 		).rejects.toBeInstanceOf(ZodError);
+	});
+
+	it('counts the project search limit in code points', async () => {
+		fetchMock.mockResolvedValueOnce(jsonResponse(projectPage));
+		await Projects.list(ctx, {
+			workspace_id: ['ws'],
+			query: '\u{20000}'.repeat(600),
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('fails a delete whose 200 body is not JSON instead of reporting success', async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response('<html>ok</html>', {
+				status: 200,
+				headers: { 'content-type': 'text/html' },
+			}),
+		);
+		await expect(
+			Projects.remove(ctx, { project_id: projectId }),
+		).rejects.toThrow(/valid JSON/);
 	});
 
 	it('accepts a 100-character project name', async () => {
