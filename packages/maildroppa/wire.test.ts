@@ -110,7 +110,7 @@ it('fields.update sends the documented PUT request', async () => {
 		body: { label: 'Weekly updates' },
 	});
 	expect(await api.fields.update(input)).toEqual(fixture);
-	expect(maildroppaEndpointMeta['fields.update'].riskLevel).toBe('write');
+	expect(maildroppaEndpointMeta['fields.update'].riskLevel).toBe('destructive');
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
@@ -170,7 +170,7 @@ it('fields.deleteOption sends the documented DELETE request', async () => {
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	const input = maildroppaEndpointInputSchemas['fields.deleteOption'].parse({
 		fieldId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
-		optionId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		optionId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 	});
 	expect(await api.fields.deleteOption(input)).toEqual(fixture);
 	expect(maildroppaEndpointMeta['fields.deleteOption'].riskLevel).toBe(
@@ -180,7 +180,7 @@ it('fields.deleteOption sends the documented DELETE request', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.maildroppa.com/fields/e85fe415-70f1-4aab-84b7-387ffa301ffa/options/e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		'https://api.maildroppa.com/fields/e85fe415-70f1-4aab-84b7-387ffa301ffa/options/fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 	);
 	expect(
 		Object.fromEntries(
@@ -1326,7 +1326,7 @@ it('subscribers.setField sends the documented PUT request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	const input = maildroppaEndpointInputSchemas['subscribers.setField'].parse({
-		fieldId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		fieldId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 		subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
 		body: { value: { kind: 'TEXT', text: 'example' } },
 	});
@@ -1338,7 +1338,7 @@ it('subscribers.setField sends the documented PUT request', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.maildroppa.com/subscribers/e85fe415-70f1-4aab-84b7-387ffa301ffa/field-values/e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		'https://api.maildroppa.com/subscribers/e85fe415-70f1-4aab-84b7-387ffa301ffa/field-values/fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 	);
 	expect(
 		Object.fromEntries(
@@ -1362,7 +1362,7 @@ it('subscribers.clearField sends the documented DELETE request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	const input = maildroppaEndpointInputSchemas['subscribers.clearField'].parse({
-		fieldId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		fieldId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 		subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
 	});
 	expect(await api.subscribers.clearField(input)).toEqual(fixture);
@@ -1373,7 +1373,7 @@ it('subscribers.clearField sends the documented DELETE request', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.maildroppa.com/subscribers/e85fe415-70f1-4aab-84b7-387ffa301ffa/field-values/e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		'https://api.maildroppa.com/subscribers/e85fe415-70f1-4aab-84b7-387ffa301ffa/field-values/fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 	);
 	expect(
 		Object.fromEntries(
@@ -1470,7 +1470,7 @@ it('subscribers.removeTag sends the documented DELETE request', async () => {
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	const input = maildroppaEndpointInputSchemas['subscribers.removeTag'].parse({
 		subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
-		tagId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		tagId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 	});
 	expect(await api.subscribers.removeTag(input)).toEqual(fixture);
 	expect(maildroppaEndpointMeta['subscribers.removeTag'].riskLevel).toBe(
@@ -1480,7 +1480,7 @@ it('subscribers.removeTag sends the documented DELETE request', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.maildroppa.com/subscribers/e85fe415-70f1-4aab-84b7-387ffa301ffa/tags/e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		'https://api.maildroppa.com/subscribers/e85fe415-70f1-4aab-84b7-387ffa301ffa/tags/fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 	);
 	expect(
 		Object.fromEntries(
@@ -1503,7 +1503,7 @@ it('subscribers.addTag sends the documented PUT request', async () => {
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	const input = maildroppaEndpointInputSchemas['subscribers.addTag'].parse({
 		subscriberId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
-		tagId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		tagId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 	});
 	expect(await api.subscribers.addTag(input)).toEqual(fixture);
 	expect(maildroppaEndpointMeta['subscribers.addTag'].riskLevel).toBe(
@@ -1513,7 +1513,7 @@ it('subscribers.addTag sends the documented PUT request', async () => {
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		'https://api.maildroppa.com/subscribers/e85fe415-70f1-4aab-84b7-387ffa301ffa/tags/e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		'https://api.maildroppa.com/subscribers/e85fe415-70f1-4aab-84b7-387ffa301ffa/tags/fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
 	);
 	expect(
 		Object.fromEntries(
@@ -2087,10 +2087,16 @@ it('keeps custom and built-in identifiers in form embeddings', async () => {
 		id: formId,
 		inputFields: [
 			{
-				fieldRef: { fieldId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379' },
+				fieldRef: {
+					type: 'CUSTOM',
+					fieldId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
+				},
 				optionValues: [],
 			},
-			{ fieldRef: { builtInField: 'EMAIL' }, optionValues: [] },
+			{
+				fieldRef: { type: 'BUILT_IN', builtInField: 'EMAIL' },
+				optionValues: [],
+			},
 		],
 	};
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(fixture));
@@ -2141,4 +2147,58 @@ it('narrows numeric values by their kind in each response family', async () => {
 		.fields?.[0]?.value;
 	expect(field?.kind === 'NUMBER' && field.number).toBe(5);
 	expect(data?.kind === 'NUMBER' && data.number).toBe(5);
+});
+it('keeps a new null option ID alongside existing choice IDs', async () => {
+	const fieldId = 'e85fe415-70f1-4aab-84b7-387ffa301ffa';
+	const body = {
+		options: [
+			{ id: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379' },
+			{ id: null, label: 'Spring' },
+		],
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await api.fields.update({ fieldId, body });
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+it('holds option removal through field updates in cautious mode', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	const app = createCorsair({
+		plugins: [maildroppa({ key, permissions: { mode: 'cautious' } })],
+	});
+	await expect(
+		app.maildroppa.api.fields.update({
+			fieldId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+			body: { removedOptionIds: ['fcdd4650-7018-48b7-8d42-1fc8ab8bd379'] },
+		}),
+	).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
+});
+it.each([
+	{
+		subjectType: 'PURCHASES',
+		fieldRef: null,
+		operator: 'PURCHASED',
+		operand: {
+			kind: 'PURCHASE',
+			purchase: { scopeKind: 'ALL_PRODUCTS', sourceId: null },
+		},
+	},
+	{
+		subjectType: 'TOPICS',
+		fieldRef: null,
+		operator: 'TOPIC_OPTED_OUT',
+		operand: {
+			kind: 'OPTIONS',
+			optionIds: ['fcdd4650-7018-48b7-8d42-1fc8ab8bd379'],
+		},
+	},
+])('preserves explicit nulls for $subjectType', (condition) => {
+	const body = { conditionGroups: [{ conditions: [condition] }] };
+	expect(
+		maildroppaEndpointInputSchemas['subscribers.filter'].parse({ body }),
+	).toEqual({ body });
 });

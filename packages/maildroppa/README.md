@@ -19,7 +19,7 @@ pnpm add @corsair-dev/maildroppa
 | `fields.deleteOption` | `maildroppa.api.fields.deleteOption` | `destructive` | Delete an unused field option. |
 | `fields.list` | `maildroppa.api.fields.list` | `read` | Retrieve subscriber field schema. |
 | `fields.restore` | `maildroppa.api.fields.restore` | `write` | Restore an archived customer-created subscriber field. |
-| `fields.update` | `maildroppa.api.fields.update` | `write` | Update a customer-created subscriber field. |
+| `fields.update` | `maildroppa.api.fields.update` | `destructive` | Update a subscriber field. This operation can remove choices through removedOptionIds. |
 | `fields.usage` | `maildroppa.api.fields.usage` | `read` | Retrieve subscriber field usage report. |
 | `forms.embedding` | `maildroppa.api.forms.embedding` | `read` | Retrieve an active form for embedding. |
 | `forms.list` | `maildroppa.api.forms.list` | `read` | Retrieve form overviews. |

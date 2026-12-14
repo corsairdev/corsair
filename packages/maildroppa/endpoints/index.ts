@@ -85,7 +85,7 @@ const inputAddField = z.strictObject({
 });
 const inputUUID = z.uuid();
 const inputFieldOption = z.strictObject({
-	id: inputUUID.optional(),
+	id: inputUUID.nullish(),
 	label: z.string().min(1).optional(),
 	position: z.int().optional(),
 	active: z.boolean().optional(),
@@ -155,9 +155,9 @@ const outputFormOverviewDto = z.object({
 	routePath: z.string().nullish(),
 	domain: z.string().nullish(),
 });
-const outputFieldRef = z.union([
-	z.object({ builtInField: outputBuiltInField }),
-	z.object({ fieldId: outputUUID.min(1) }),
+const outputFieldRef = z.discriminatedUnion('type', [
+	z.object({ type: z.literal('BUILT_IN'), builtInField: outputBuiltInField }),
+	z.object({ type: z.literal('CUSTOM'), fieldId: outputUUID.min(1) }),
 ]);
 const outputFormInputControl = z.enum([
 	'TEXT_INPUT',
@@ -412,7 +412,7 @@ const inputPurchaseSegmentPeriod = z.strictObject({
 	to: inputLocalDate.optional(),
 });
 const inputPurchaseSegmentCondition = z.strictObject({
-	sourceId: inputUUID.optional(),
+	sourceId: inputUUID.nullish(),
 	scopeKind: inputPurchaseScopeKind.optional(),
 	products: z.array(inputPurchaseSegmentProduct).optional(),
 	groupId: z.string().optional(),
@@ -434,7 +434,7 @@ const inputSegmentOperand = z.strictObject({
 });
 const inputSegmentCondition = z.strictObject({
 	subjectType: inputSegmentSubjectType,
-	fieldRef: inputSubscriberFilterFieldRef.optional(),
+	fieldRef: inputSubscriberFilterFieldRef.nullish(),
 	operator: inputSegmentOperator,
 	operand: inputSegmentOperand.optional(),
 });
@@ -889,8 +889,8 @@ const operations = {
 			body: inputUpdateField,
 		}),
 		outputField,
-		'Update a customer-created subscriber field.',
-		'write',
+		'Update a subscriber field. This operation can remove choices through removedOptionIds.',
+		'destructive',
 	),
 	'fields.archive': operation(
 		'fields.archive',
