@@ -27,7 +27,13 @@ function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 				`Invalid Mitti ${id} ${String(field ?? 'input')}: ${detail}`,
 			);
 		}
-		const response = await send(ctx.key, method, path, parsed.data);
+		const response = await send(
+			ctx.key,
+			method,
+			path,
+			parsed.data,
+			method === 'POST' ? parsed.data : undefined,
+		);
 		const result = output.safeParse(response);
 		if (!result.success) throw new Error(`Invalid Mitti ${id} response`);
 		return result.data;
@@ -87,7 +93,144 @@ const statusGroup = z.object({
 		.nullish(),
 });
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+	encode?: (args: z.output<I>) => object,
+) {
+	const endpoint: CorsairEndpoint<
+		MittiContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid Mitti ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid Mitti ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = encode
+			? encode(result.data)
+			: Object.keys(fields).length
+				? fields
+				: undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success) throw new Error('Invalid Mitti ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const moneyValue = z
+	.strictObject({
+		currency_code: z.string().regex(/^[A-Z]{3}$/),
+		units: z
+			.string()
+			.regex(/^-?(?:0|[1-9]\d{0,18})$/)
+			.refine((v) => {
+				if (!/^-?\d{1,19}$/.test(v)) return false;
+				const amount = BigInt(v);
+				return (
+					amount >= BigInt('-9223372036854775808') &&
+					amount <= BigInt('9223372036854775807')
+				);
+			}, 'Use a signed 64-bit integer string.'),
+		nanos: z.int().min(-999999999).max(999999999),
+	})
+	.refine(
+		(v) => Number(v.units) * v.nanos >= 0,
+		'Whole and fractional amounts must have the same sign.',
+	);
+const assetValues = z
+	.array(
+		z.union([
+			z.strictObject({ field_id: identifier, string_value: z.string() }),
+			z.strictObject({
+				field_id: identifier,
+				timestamp_value: z.iso.datetime({ offset: true }),
+			}),
+			z.strictObject({ field_id: identifier, money_value: moneyValue }),
+		]),
+	)
+	.nonempty()
+	.refine(
+		(values) =>
+			new Set(values.map((item) => item.field_id)).size === values.length,
+		'Provide each field ID only once.',
+	);
+const assetKey = z.strictObject({ id: identifier });
+const assetChange = z.object({ id: identifier });
+
 const operations = {
+	'assets.create': mutation(
+		'assets.create',
+		'POST',
+		'/assets/v1/assets',
+		z.strictObject({
+			code: z.string().trim().min(1),
+			type_id: identifier,
+			site: identifier.optional(),
+			fields: assetValues.optional(),
+			status_option_ids: z.array(identifier).length(1).optional(),
+			parent_id: identifier.optional(),
+		}),
+		assetChange,
+		'write',
+		'Create an asset with a unique code and assign at most one initial status.',
+	),
+	'assets.updateFields': mutation(
+		'assets.updateFields',
+		'PATCH',
+		'/assets/v1/assets/{asset_id}/fields',
+		z.strictObject({ asset_id: identifier, fields: assetValues }),
+		z.object({ asset }),
+		'write',
+		'Change selected text, timestamp or monetary fields without clearing unrelated fields.',
+	),
+	'assets.archive': mutation(
+		'assets.archive',
+		'PATCH',
+		'/assets/v1/assets/{id}/archive',
+		assetKey,
+		assetChange.extend({ operation_id: z.string().nullish() }),
+		'write',
+		'Archive an asset while preserving its data. A hierarchy change can return an asynchronous operation ID.',
+		() => ({}),
+	),
+	'assets.restore': mutation(
+		'assets.restore',
+		'DELETE',
+		'/assets/v1/assets/{id}/archive',
+		assetKey,
+		assetChange,
+		'write',
+		'Restore an archived asset for use in inspections.',
+	),
+	'assets.delete': mutation(
+		'assets.delete',
+		'DELETE',
+		'/assets/v1/assets/{id}',
+		assetKey,
+		assetChange,
+		'destructive',
+		'Permanently delete an asset and its associated data.',
+	),
+
 	'assets.list': operation(
 		'assets.list',
 		'POST',
@@ -167,6 +310,11 @@ const operations = {
 };
 export const mittiEndpoints = {
 	assets: {
+		create: operations['assets.create'].endpoint,
+		updateFields: operations['assets.updateFields'].endpoint,
+		archive: operations['assets.archive'].endpoint,
+		restore: operations['assets.restore'].endpoint,
+		delete: operations['assets.delete'].endpoint,
 		list: operations['assets.list'].endpoint,
 		get: operations['assets.get'].endpoint,
 		byCode: operations['assets.byCode'].endpoint,

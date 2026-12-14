@@ -10,6 +10,37 @@ description: "API reference for the Mitti plugin in Corsair: every `mitti.api.*`
 
 ## Assets
 
+### archive
+
+`assets.archive`
+
+Archive an asset while preserving its data. A hierarchy change can return an asynchronous operation ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.mitti.api.assets.archive({ id: 'asset_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `operation_id` | `string \| null` | No | — |
+
+
+
+---
+
 ### byCode
 
 `assets.byCode`
@@ -66,6 +97,101 @@ await corsair.mitti.api.assets.byCode({ code: 'DEMO-123' });
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### create
+
+`assets.create`
+
+Create an asset with a unique code and assign at most one initial status.
+
+**Risk:** `write`
+
+```ts
+await corsair.mitti.api.assets.create({
+	code: 'PUMP-42',
+	type_id: 'type_pump',
+	site: 'site_main',
+	status_option_ids: ['status_ready'],
+	fields: [{ field_id: 'field_1', string_value: 'Line 1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `type_id` | `string` | Yes | — |
+| `site` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+| `status_option_ids` | `string[]` | No | — |
+| `parent_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    field_id: string,
+    string_value: string
+  } | {
+    field_id: string,
+    timestamp_value: string
+  } | {
+    field_id: string,
+    money_value: {
+      currency_code: string,
+      units: string,
+      nanos: number
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`assets.delete`
+
+Permanently delete an asset and its associated data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mitti.api.assets.delete({ id: 'asset_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
 
 
 
@@ -189,6 +315,128 @@ await corsair.mitti.api.assets.list({ page_size: 5 });
     name?: string | null
   }[] | null
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restore
+
+`assets.restore`
+
+Restore an archived asset for use in inspections.
+
+**Risk:** `write`
+
+```ts
+await corsair.mitti.api.assets.restore({ id: 'asset_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### updateFields
+
+`assets.updateFields`
+
+Change selected text, timestamp or monetary fields without clearing unrelated fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.mitti.api.assets.updateFields({
+	asset_id: 'asset_42',
+	fields: [{ field_id: 'field_1', string_value: 'Line 2' }, { field_id: 'field_2', timestamp_value: '2026-01-08T12:00:00Z' }, {
+		field_id: 'field_3',
+		money_value: { currency_code: 'USD', units: '42', nanos: 500000000 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    field_id: string,
+    string_value: string
+  } | {
+    field_id: string,
+    timestamp_value: string
+  } | {
+    field_id: string,
+    money_value: {
+      currency_code: string,
+      units: string,
+      nanos: number
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: string,
+  code?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  inspected_at?: string | null,
+  site?: {
+    id: string,
+    name?: string | null
+  } | null,
+  type?: {
+    name?: string | null,
+    type_id?: string | null,
+    type?: string | null
+  } | null,
+  statuses?: {
+    status_option_id?: string | null,
+    status_group_id?: string | null,
+    status_group_name?: string | null,
+    name?: string | null
+  }[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>

@@ -1,6 +1,6 @@
 # @corsair-dev/mitti
 
-Find equipment in Mitti by SafetyCulture and check asset types, status options and inspection dates.
+Manage Mitti assets and inspect fields, types and status groups.
 
 ## Install
 
@@ -12,9 +12,14 @@ pnpm add @corsair-dev/mitti
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
+| `assets.archive` | `mitti.api.assets.archive` | `write` | Archive an asset while preserving its data. A hierarchy change can return an asynchronous operation ID. |
 | `assets.byCode` | `mitti.api.assets.byCode` | `read` | Look up a single asset by its user-defined code. |
+| `assets.create` | `mitti.api.assets.create` | `write` | Create an asset with a unique code and assign at most one initial status. |
+| `assets.delete` | `mitti.api.assets.delete` | `destructive` | Permanently delete an asset and its associated data. |
 | `assets.get` | `mitti.api.assets.get` | `read` | Check asset details, status and inspection date by ID. |
 | `assets.list` | `mitti.api.assets.list` | `read` | Search the assets accessible to this account. |
+| `assets.restore` | `mitti.api.assets.restore` | `write` | Restore an archived asset for use in inspections. |
+| `assets.updateFields` | `mitti.api.assets.updateFields` | `write` | Change selected text, timestamp or monetary fields without clearing unrelated fields. |
 | `fields.list` | `mitti.api.fields.list` | `read` | Find the asset field definitions available to this organization. |
 | `statusGroups.get` | `mitti.api.statusGroups.get` | `read` | Read the allowed options for a status group. |
 | `statusGroups.list` | `mitti.api.statusGroups.list` | `read` | List status options and associated asset types. |
@@ -27,7 +32,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Handles 4 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

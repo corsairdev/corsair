@@ -8,8 +8,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
-
 import {
 	mittiEndpointMeta,
 	mittiEndpointSchemas,
@@ -17,6 +17,12 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { MittiSchema } from './schema';
+import {
+	matchWebhook,
+	mittiWebhookSchemas,
+	mittiWebhooks,
+	webhookContract,
+} from './webhooks';
 
 export const mittiAuthConfig = {
 	api_key: {},
@@ -25,6 +31,7 @@ export const mittiAuthConfig = {
 export type MittiPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: MittiPlugin<MittiPluginOptions>['webhookHooks'];
 	hooks?: MittiPlugin<MittiPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof mittiEndpoints>;
@@ -42,7 +49,7 @@ export type MittiPlugin<T extends MittiPluginOptions> = CorsairPlugin<
 	'mitti',
 	typeof MittiSchema,
 	typeof mittiEndpoints,
-	{},
+	typeof mittiWebhooks,
 	T,
 	'api_key',
 	typeof mittiAuthConfig
@@ -64,12 +71,15 @@ export function mitti<const T extends MittiPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: mittiEndpoints,
-		webhooks: {},
+		webhooks: mittiWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: mittiWebhookSchemas,
 		endpointMeta: mittiEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof mittiEndpoints
 		>,
 		endpointSchemas: mittiEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
+		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -83,6 +93,12 @@ export function mitti<const T extends MittiPluginOptions>(
 			ctx: KeyBuilderContext<MittiPluginOptions, typeof mittiAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await ctx.keys?.get_webhook_signature?.();
+				if (!secret?.trim())
+					throw new AuthMissingError('mitti', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			return resolveApiKey(ctx, options.key);
 		},

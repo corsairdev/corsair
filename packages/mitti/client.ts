@@ -67,12 +67,13 @@ export type RequestArgs = Record<
 >;
 export async function send(
 	key: string,
-	method: 'GET' | 'POST',
+	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 	path: string,
 	args: RequestArgs,
+	payload?: object,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('mitti', 'api_key');
-	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
+	const resource = path.replace(/[{]([a-zA-Z_0-9]+)[}]/g, (_, field: string) =>
 		encodeURIComponent(String(args[field])),
 	);
 	const url = new URL('https://api.mitti.com' + resource);
@@ -84,8 +85,7 @@ export async function send(
 		}
 	} else headers.set('Content-Type', 'application/json');
 	headers.set('Authorization', 'Bearer ' + key);
-	// The POST routes here are read-only list operations. Retry here so
-	// the shared handler cannot replay a whole round of requests.
+	// Retry refused requests only. A failed connection can mask a completed write.
 	let remainingWait = 30000;
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -95,7 +95,7 @@ export async function send(
 				headers,
 				redirect: 'manual',
 				signal: AbortSignal.timeout(30000),
-				body: method === 'POST' ? JSON.stringify(args) : undefined,
+				body: JSON.stringify(payload),
 			});
 		} catch {
 			throw new Error('Mitti connection failed or timed out');
