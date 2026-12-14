@@ -180,9 +180,12 @@ function mediaTypeFor(options: PolarRequest): string | undefined {
 
 /**
  * Sends one Polar call through core's transport; retries a 429 as
- * `polarRetryWaitMs` allows and raises `ApiError` with the status.
+ * `polarRetryWaitMs` allows and raises `ApiError` with the status. The answer
+ * keeps credential fields (a webhook endpoint's `secret`): only the webhook
+ * subscribe code, which hands them to Hub, may call it; `makePolarRequest` is
+ * the one that is safe to show an agent.
  */
-export async function makePolarRequest(
+export async function makePolarRawRequest(
 	ctx: PolarCallContext,
 	options: PolarRequest,
 ): Promise<unknown> {
@@ -205,12 +208,9 @@ export async function makePolarRequest(
 	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
-			return withoutBearerFields(
-				await request<unknown>(config, requestOptions, {
-					rateLimitConfig: POLAR_RATE_LIMIT_CONFIG,
-				}),
-				options.path,
-			);
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: POLAR_RATE_LIMIT_CONFIG,
+			});
 		} catch (error) {
 			const wait =
 				error instanceof ApiError
@@ -227,6 +227,16 @@ export async function makePolarRequest(
 			throw error;
 		}
 	}
+}
+
+export async function makePolarRequest(
+	ctx: PolarCallContext,
+	options: PolarRequest,
+): Promise<unknown> {
+	return withoutBearerFields(
+		await makePolarRawRequest(ctx, options),
+		options.path,
+	);
 }
 
 /**
