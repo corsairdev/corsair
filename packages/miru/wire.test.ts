@@ -1876,3 +1876,63 @@ it('preserves the drift envelope without accepting unsupported pagination inputs
 	);
 	expect(wire).toHaveBeenCalledTimes(1);
 });
+
+it.each(['get', 'list'] as const)(
+	'configSchemas.%s accepts an empty slot name and strips extra slot fields',
+	async (method) => {
+		const slot = {
+			key: 'default',
+			name: '',
+			filepath: '/srv/config.yaml',
+			required: false,
+		};
+		const schema = {
+			object: 'config_schema',
+			id: 'cfg_sch_123',
+			instance_slots: [slot],
+		};
+		const fromWire = {
+			...schema,
+			instance_slots: [{ ...slot, content: 'private' }],
+		};
+		const page = { object: 'list', limit: 10, offset: 0, has_more: false };
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					method === 'get' ? fromWire : { ...page, data: [fromWire] },
+				),
+			);
+		if (method === 'get') {
+			await expect(
+				api.configSchemas.get({ config_schema_id: schema.id }),
+			).resolves.toEqual(schema);
+		} else {
+			await expect(
+				api.configSchemas.list({ limit: 10, offset: 0 }),
+			).resolves.toEqual({ ...page, data: [schema] });
+		}
+	},
+);
+it('configSchemas.create still requires a nonempty slot name', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.configSchemas.create({
+			body: {
+				config_type_ref: { slug: 'display' },
+				language: 'jsonschema',
+				format: 'json',
+				documents: [{ name: 'display.json', data: '{}' }],
+				instance_slots: [
+					{
+						key: 'default',
+						name: '',
+						filepath: '/srv/config.yaml',
+						required: false,
+					},
+				],
+			},
+		}),
+	).rejects.toThrow(/input/);
+	expect(wire).not.toHaveBeenCalled();
+});

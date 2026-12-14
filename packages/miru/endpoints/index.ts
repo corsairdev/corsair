@@ -121,9 +121,13 @@ const configInstanceResult = z.object({
 	config_type_id: z.string().nullish(),
 	created_by_id: z.string().nullish(),
 });
+// The response can include empty labels even though slot creation requires a name.
+const slotResult = slot
+	.strip()
+	.extend({ name: z.string(), filepath: z.string() });
 const configSchemaResult = z.object({
 	object: z.literal('config_schema'),
-	instance_slots: z.array(slot.strip()),
+	instance_slots: z.array(slotResult),
 	id: text,
 	digest: z.string().nullish(),
 	os: z.string().nullish(),
