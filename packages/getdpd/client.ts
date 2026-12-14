@@ -182,11 +182,11 @@ function invalidResponse(): never {
 	throw new Error('DPD response is invalid');
 }
 
-function rows(body: unknown): Record<string, unknown>[] {
-	if (Array.isArray(body)) {
-		return body.map((item) => record(item) ?? invalidResponse());
-	}
-	return [record(body) ?? invalidResponse()];
+// List operations return arrays; only storefronts.get returns one object.
+function rows(body: unknown, single = false): Record<string, unknown>[] {
+	if (single) return [record(body) ?? invalidResponse()];
+	if (!Array.isArray(body)) invalidResponse();
+	return body.map((item) => record(item) ?? invalidResponse());
 }
 
 // Missing or null fields stay undefined; a present field of the wrong type
@@ -204,7 +204,10 @@ function idOf(value: unknown): string | undefined {
 	return text(value);
 }
 
-export function projectStorefronts(body: unknown): {
+export function projectStorefronts(
+	body: unknown,
+	single = false,
+): {
 	storefronts: {
 		id?: string;
 		name?: string;
@@ -213,7 +216,7 @@ export function projectStorefronts(body: unknown): {
 	}[];
 } {
 	return {
-		storefronts: rows(body).map((row) => ({
+		storefronts: rows(body, single).map((row) => ({
 			id: idOf(row.id),
 			name: text(row.name),
 			type: text(row.type),

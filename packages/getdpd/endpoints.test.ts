@@ -215,6 +215,39 @@ describe('getdpd endpoints', () => {
 		).resolves.toEqual({ subscribers: [{ id: '3' }, { id: '4' }] });
 	});
 
+	it('requires arrays for lists and one object for storefronts.get', async () => {
+		mockRequest.mockResolvedValue({ status: 'ERROR' });
+		await expect(calls().purchases.list(ctx(), {})).rejects.toThrow(
+			'DPD response is invalid',
+		);
+		mockRequest.mockResolvedValue({ id: 12, name: 'Shop', currency: 'USD' });
+		await expect(
+			calls().storefronts.get(ctx(), { storefront_id: '12' }),
+		).resolves.toEqual({
+			storefronts: [{ id: '12', name: 'Shop', currency: 'USD' }],
+		});
+		mockRequest.mockResolvedValue([{ id: 12 }]);
+		await expect(
+			calls().storefronts.get(ctx(), { storefront_id: '12' }),
+		).rejects.toThrow('DPD response is invalid');
+	});
+
+	it('rejects undocumented verification statuses', async () => {
+		mockRequest.mockResolvedValue('ACTIVE');
+		await expect(
+			calls().notifications.verify(ctx(), {
+				fields: [{ key: 'verify_sign', value: 'sig' }],
+			}),
+		).rejects.toThrow();
+		mockRequest.mockResolvedValue('VERIFIED');
+		await expect(
+			calls().subscribers.verify(ctx(), {
+				storefront_id: '12',
+				subscriber_id: '34',
+			}),
+		).rejects.toThrow();
+	});
+
 	it('rejects a storefront id with a slash', async () => {
 		await expect(
 			calls().storefronts.get(ctx(), { storefront_id: '../2' }),

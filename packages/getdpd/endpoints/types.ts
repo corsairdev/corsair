@@ -27,6 +27,14 @@ const Storefront = z.object({
 	currency: z.string().optional(),
 });
 const Status = z.object({ status: z.string().optional() });
+const NotificationStatus = z.object({
+	status: z.enum(['VERIFIED', 'INVALID']).optional(),
+});
+const SubscriberStatus = z.object({
+	status: z
+		.enum(['NEW', 'TRIAL', 'ACTIVE', 'CANCELED', 'CLOSED', 'PAST_DUE'])
+		.optional(),
+});
 
 export const EndpointInputSchemas = {
 	'account.ping': EmptyInput,
@@ -41,7 +49,7 @@ export const EndpointInputSchemas = {
 
 export const EndpointOutputSchemas = {
 	'account.ping': Status,
-	'notifications.verify': Status,
+	'notifications.verify': NotificationStatus,
 	'storefronts.list': z.object({ storefronts: z.array(Storefront) }),
 	'storefronts.get': z.object({ storefronts: z.array(Storefront) }),
 	'customers.list': z.object({
@@ -57,5 +65,5 @@ export const EndpointOutputSchemas = {
 			z.object({ id: z.string().optional(), status: z.string().optional() }),
 		),
 	}),
-	'subscribers.verify': Status,
+	'subscribers.verify': SubscriberStatus,
 } as const;

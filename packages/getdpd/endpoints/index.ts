@@ -60,6 +60,7 @@ const handlers = {
 					path: `/storefronts/${dpdId(input.storefront_id, 'storefront_id')}`,
 					key: keyOf(ctx),
 				}),
+				true,
 			),
 	},
 	customers: {
