@@ -89,6 +89,14 @@ describe('dictionary endpoints', () => {
 		).rejects.toThrow('malformed entry');
 	});
 
+	it('accepts a headword that starts with a digit', async () => {
+		mockRequest.mockResolvedValue([]);
+		await expect(calls().words.define(ctx(), { word: '3-D' })).resolves.toEqual(
+			{ entries: [], suggestions: [] },
+		);
+		expect(mockRequest).toHaveBeenCalled();
+	});
+
 	it('rejects a word with a slash', async () => {
 		await expect(calls().words.define(ctx(), { word: '../x' })).rejects.toThrow(
 			'word is invalid',

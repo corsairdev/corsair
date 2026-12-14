@@ -15,7 +15,7 @@ const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
 	isRateLimitError: (status) => status === 429,
 };
 
-const WORD = /^[A-Za-z][A-Za-z' -]{0,63}$/;
+const WORD = /^[\p{L}\p{N}][\p{L}\p{N}' .-]{0,63}$/u;
 
 export function dictionaryWord(value: string): string {
 	const word = value.trim().toLowerCase();
