@@ -1,17 +1,20 @@
 ---
 title: "Assembled plugin"
 sidebarTitle: "Overview"
-description: "Review support schedules and match activities to Assembled agents, teams, skills and queues."
+description: "Manage Assembled staffing and scheduling data."
 ---
 
 Use **Assembled** through Corsair: one client, typed API calls.
 
+Use an Assembled organization key authorized for [people](https://docs.assembled.com/#post-v0-people), [staffing groups](https://docs.assembled.com/#post-v0-teams) or [schedule activities](https://docs.assembled.com/#post-v0-activities). Person creation never requests an email invite. Person deletion uses the default soft delete. Activity creation requires an explicit allow_conflicts decision. False removes overlapping activities. Activity deletion affects every listed agent in the requested time window and can split overlapping activities. Supply a schedule_id to target a specific schedule. Omitting it targets the master schedule.
+The [Assembled API reference](https://docs.assembled.com/) does not document outbound webhook delivery for scheduling or workforce updates. Poll the relevant reads to check for changes.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
 Use your organization’s key from Settings → API. The client sends API-Version 2025-04-15 so activity times use Unix seconds even with older keys. Page through people with limit and offset. For scheduled activities, pass Unix seconds in windows of up to 62 days. Use id_with_timestamps for uniqueness. An activity ID alone can repeat.
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 **What you get:**
 
-- 9 typed API operations
+- 18 typed API operations
 
 ## Setup
 
@@ -93,9 +96,12 @@ await tenant.assembled.api.teams.list({});
 ```
 
 
-**Write**
+**`activities.create`**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/assembled/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.assembled.api.activities.create({});
+```
 
 
 See the full list on the [API](/plugins/assembled/api) page.

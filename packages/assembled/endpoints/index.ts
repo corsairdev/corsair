@@ -93,7 +93,193 @@ const interval = z
 		{ message: 'Choose a positive interval of at most 62 days.' },
 	);
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+	encode?: (args: z.output<I>) => object,
+) {
+	const endpoint: CorsairEndpoint<
+		AssembledContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid Assembled ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid Assembled ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = encode
+			? encode(result.data)
+			: Object.keys(fields).length
+				? fields
+				: undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success)
+			throw new Error('Invalid Assembled ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const staffingName = z.string().trim().min(1);
+const newStaffingGroups = z
+	.array(z.strictObject({ name: staffingName, parent_id: uuid.optional() }))
+	.nonempty();
+const personFields = z.strictObject({
+	first_name: staffingName,
+	last_name: staffingName,
+	email: z.email(),
+	timezone: z
+		.string()
+		.trim()
+		.min(1)
+		.refine((zone) => {
+			try {
+				new Intl.DateTimeFormat('en', { timeZone: zone });
+				return true;
+			} catch {
+				return false;
+			}
+		}, 'Use an IANA timezone.'),
+	role: uuid,
+	staffable: z.boolean(),
+	imported_id: z.string().optional(),
+	channels: z
+		.array(z.enum(['phone', 'email', 'chat', 'sms', 'social']))
+		.optional(),
+	site: uuid.optional(),
+	teams: z.array(uuid).optional(),
+	queues: z.array(uuid).optional(),
+	skills: z.array(uuid).optional(),
+});
+const personUpdate = personFields
+	.partial()
+	.extend({ id: uuid, site: uuid.nullable().optional() })
+	.refine(
+		(input) =>
+			Object.entries(input).some(
+				([key, value]) => key !== 'id' && value !== undefined,
+			),
+		'Supply at least one update.',
+	);
+const scheduleWindow = {
+	start_time: z.int(),
+	end_time: z.int(),
+	schedule_id: z.string().trim().min(1).optional(),
+};
+const activityCreate = z
+	.strictObject({
+		...scheduleWindow,
+		agent_id: uuid,
+		type_id: uuid,
+		allow_conflicts: z.boolean(),
+		description: z.string().optional(),
+	})
+	.refine((v) => v.end_time > v.start_time, 'The end must follow the start.');
+const activityDeletion = z
+	.strictObject({ ...scheduleWindow, agent_ids: z.array(uuid).nonempty() })
+	.refine((v) => v.end_time > v.start_time, 'The end must follow the start.');
+
 const operations = {
+	'people.create': mutation(
+		'people.create',
+		'POST',
+		'/v0/people',
+		personFields,
+		person,
+		'destructive',
+		'Create a person with a role and staffing settings without sending an invitation.',
+		(args) => ({ people: [{ ...args, send_invite_email: false }] }),
+	),
+	'people.update': mutation(
+		'people.update',
+		'PATCH',
+		'/v0/people/{id}',
+		personUpdate,
+		z.object({ message: z.string(), people: z.array(person) }),
+		'destructive',
+		'Update a person by ID. A supplied role changes permissions and supplied membership arrays replace their previous values.',
+	),
+	'people.delete': mutation(
+		'people.delete',
+		'DELETE',
+		'/v0/people/{id}',
+		z.strictObject({ id: uuid }),
+		z.object({ id: uuid, message: z.string() }),
+		'destructive',
+		'Soft-delete a person without requesting a hard deletion.',
+	),
+	'activities.create': mutation(
+		'activities.create',
+		'POST',
+		'/v0/activities',
+		activityCreate,
+		activity,
+		'destructive',
+		'Schedule an activity in Unix seconds. Set allow_conflicts to true to preserve overlapping activities.',
+	),
+	'activities.delete': mutation(
+		'activities.delete',
+		'DELETE',
+		'/v0/activities',
+		activityDeletion,
+		z.object({ activities: z.record(z.string(), activity) }),
+		'destructive',
+		'Delete all or parts of schedule activities in a time window for the specified agents.',
+	),
+	'teams.create': mutation(
+		'teams.create',
+		'POST',
+		'/v0/teams',
+		z.strictObject({ teams: newStaffingGroups }),
+		z.object({ teams: z.record(z.string(), group) }),
+		'write',
+		'Create one or more teams with optional parent IDs.',
+	),
+	'sites.create': mutation(
+		'sites.create',
+		'POST',
+		'/v0/sites',
+		z.strictObject({ sites: newStaffingGroups }),
+		z.object({ sites: z.record(z.string(), group) }),
+		'write',
+		'Create one or more sites with optional parent IDs.',
+	),
+	'queues.create': mutation(
+		'queues.create',
+		'POST',
+		'/v0/queues',
+		z.strictObject({ queues: newStaffingGroups }),
+		z.object({ queues: z.record(z.string(), group) }),
+		'write',
+		'Create one or more queues with optional parent IDs. New queues are associated with all enabled channels.',
+	),
+	'skills.create': mutation(
+		'skills.create',
+		'POST',
+		'/v0/skills',
+		z.strictObject({ skills: newStaffingGroups }),
+		z.object({ skills: z.record(z.string(), group) }),
+		'write',
+		'Create one or more skills with optional parent IDs.',
+	),
+
 	'teams.list': operation(
 		'teams.list',
 		'GET',
@@ -191,16 +377,33 @@ const operations = {
 	),
 };
 export const assembledEndpoints = {
-	teams: { list: operations['teams.list'].endpoint },
-	queues: { list: operations['queues.list'].endpoint },
-	sites: { list: operations['sites.list'].endpoint },
-	skills: { list: operations['skills.list'].endpoint },
+	teams: {
+		create: operations['teams.create'].endpoint,
+		list: operations['teams.list'].endpoint,
+	},
+	queues: {
+		create: operations['queues.create'].endpoint,
+		list: operations['queues.list'].endpoint,
+	},
+	sites: {
+		create: operations['sites.create'].endpoint,
+		list: operations['sites.list'].endpoint,
+	},
+	skills: {
+		create: operations['skills.create'].endpoint,
+		list: operations['skills.list'].endpoint,
+	},
 	roles: { list: operations['roles.list'].endpoint },
 	people: {
+		create: operations['people.create'].endpoint,
+		update: operations['people.update'].endpoint,
+		delete: operations['people.delete'].endpoint,
 		list: operations['people.list'].endpoint,
 		get: operations['people.get'].endpoint,
 	},
 	activities: {
+		create: operations['activities.create'].endpoint,
+		delete: operations['activities.delete'].endpoint,
 		types: operations['activities.types'].endpoint,
 		list: operations['activities.list'].endpoint,
 	},
