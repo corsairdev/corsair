@@ -188,3 +188,64 @@ it('accepts a UUID conversation reference without a queue or agent', () => {
 			.conversation,
 	).toEqual(reference);
 });
+
+it('only runs caller hooks for authenticated, validated deliveries', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'dixa');
+		const calls: string[] = [];
+		const app = createCorsair({
+			plugins: [
+				dixa({
+					webhookHooks: {
+						conversation: {
+							created: {
+								before(context, args) {
+									calls.push('before');
+									return { ctx: context, args, passToAfter: 'verified' };
+								},
+								after(_context, response, marker) {
+									expect(response.success).toBe(true);
+									calls.push('after-' + marker);
+								},
+							},
+						},
+					},
+				}),
+			],
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+		});
+		await app.dixa.keys.issue_new_dek();
+		await app.dixa.keys.set_webhook_signature(secret);
+		const req = signed(JSON.stringify(payload));
+		const forged = Object.fromEntries(
+			Object.keys(req.headers).map((name) => [name, 'invalid']),
+		);
+		const hint = { plugin: 'dixa' } as const;
+		expect(
+			(await processWebhook(app, forged, req.rawBody, undefined, hint))
+				.response,
+		).toMatchObject({ success: false, statusCode: 401 });
+		expect(
+			(await processWebhook(app, {}, req.rawBody, undefined, hint)).response,
+		).toMatchObject({ success: false, statusCode: 401 });
+		expect(calls).toEqual([]);
+		expect(
+			(await processWebhook(app, req.headers, req.rawBody)).response,
+		).toMatchObject({ success: true });
+		expect(calls).toEqual(['before', 'after-verified']);
+		calls.length = 0;
+		expect(
+			(
+				await processWebhook(app, {}, req.rawBody, undefined, {
+					...hint,
+					hubVerified: true,
+				})
+			).response,
+		).toMatchObject({ success: true });
+		expect(calls).toEqual(['before', 'after-verified']);
+	} finally {
+		cleanup();
+	}
+});

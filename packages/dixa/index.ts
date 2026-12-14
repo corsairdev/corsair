@@ -1,12 +1,16 @@
 import type {
+	BeforeHookResult,
 	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	CorsairWebhook,
 	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	WebhookRequest,
+	WebhookResponse,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
@@ -72,7 +76,7 @@ export function dixa<const T extends DixaPluginOptions>(
 		hooks: options.hooks,
 		endpoints: dixaEndpoints,
 		webhooks: dixaWebhooks,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
 		webhookSchemas: dixaWebhookSchemas,
 		endpointMeta: dixaEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof dixaEndpoints
@@ -109,3 +113,84 @@ export {
 	dixaEndpointInputSchemas,
 	dixaEndpointOutputSchemas,
 } from './endpoints/types';
+
+type DeliveryResult<T> = BeforeHookResult<DixaContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<DixaContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: DixaContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: DixaContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: DixaContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			return before(ctx, { ...args, payload: result.data });
+		},
+	};
+}
+
+function authenticatedHooks(
+	hooks: DixaPluginOptions['webhookHooks'],
+): DixaPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		conversation: {
+			created: guard(
+				dixaWebhooks.conversation.created,
+				hooks.conversation?.created,
+			),
+			open: guard(dixaWebhooks.conversation.open, hooks.conversation?.open),
+			closed: guard(
+				dixaWebhooks.conversation.closed,
+				hooks.conversation?.closed,
+			),
+			enqueued: guard(
+				dixaWebhooks.conversation.enqueued,
+				hooks.conversation?.enqueued,
+			),
+			assigned: guard(
+				dixaWebhooks.conversation.assigned,
+				hooks.conversation?.assigned,
+			),
+			unassigned: guard(
+				dixaWebhooks.conversation.unassigned,
+				hooks.conversation?.unassigned,
+			),
+			pending: guard(
+				dixaWebhooks.conversation.pending,
+				hooks.conversation?.pending,
+			),
+			pendingExpired: guard(
+				dixaWebhooks.conversation.pendingExpired,
+				hooks.conversation?.pendingExpired,
+			),
+			abandoned: guard(
+				dixaWebhooks.conversation.abandoned,
+				hooks.conversation?.abandoned,
+			),
+			messageAdded: guard(
+				dixaWebhooks.conversation.messageAdded,
+				hooks.conversation?.messageAdded,
+			),
+			noteAdded: guard(
+				dixaWebhooks.conversation.noteAdded,
+				hooks.conversation?.noteAdded,
+			),
+		},
+	};
+}
