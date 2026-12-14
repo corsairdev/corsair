@@ -999,3 +999,37 @@ it('accepts numeric pagination links and nullable tester results', async () => {
 		(await api.tools.test({ url: 'https://example.org' })).status_code,
 	).toBeNull();
 });
+
+it('rejects an escaped quota error without retrying or exposing the body', async () => {
+	const body = String.raw`{"error":{"message":"\u004donthly \u0071uota exceeded private-account"}}`;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(body, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	const result = api.redirects.list({});
+	await expect(result).rejects.toMatchObject({ status: 429, retryAfter: 0 });
+	await expect(result).rejects.not.toThrow(/private-account/);
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it.each([null, 'https://target.example.org'])(
+	'keeps custom tester response headers with redirect %s',
+	async (redirect) => {
+		const url = 'https://example.org';
+		const response = {
+			url,
+			redirect,
+			status_code: 301,
+			headers: {
+				'Cache-Control': 'no-store',
+				'X-Route': 'demo',
+				Location: 'https://target.example.org',
+			},
+		};
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(response));
+		await expect(api.tools.test({ url })).resolves.toEqual(response);
+	},
+);

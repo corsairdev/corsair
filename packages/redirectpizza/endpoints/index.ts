@@ -699,6 +699,7 @@ const teamgetResult = z.object({
 			.optional(),
 	}),
 });
+const testerHeaders = z.record(z.string(), z.json()).optional();
 const toolstestResult = z.union([
 	z.object({
 		url: z.string(),
@@ -714,14 +715,7 @@ const toolstestResult = z.union([
 			})
 			.nullable()
 			.optional(),
-		headers: z
-			.object({
-				Location: z.string().optional(),
-				'Content-Type': z.string().optional(),
-				Server: z.string().optional(),
-				Date: z.string().optional(),
-			})
-			.optional(),
+		headers: testerHeaders,
 		duration: z.number().nullable().optional(),
 		probe: z
 			.object({
@@ -742,13 +736,7 @@ const toolstestResult = z.union([
 		status_code: z.int().nullable().optional(),
 		status: z.string().optional(),
 		redirect: z.string().nullable().optional(),
-		headers: z
-			.object({
-				'Content-Type': z.string().optional(),
-				Server: z.string().optional(),
-				Date: z.string().optional(),
-			})
-			.optional(),
+		headers: testerHeaders,
 		duration: z.number().nullable().optional(),
 		probe: z
 			.object({
@@ -769,7 +757,7 @@ const toolstestResult = z.union([
 		status_code: z.string().nullable().optional(),
 		status: z.string().optional(),
 		redirect: z.string().nullable().optional(),
-		headers: z.record(z.string(), z.json()).optional(),
+		headers: testerHeaders,
 		duration: z.string().nullable().optional(),
 		probe: z.string().nullable().optional(),
 		explanation: z.string().optional(),

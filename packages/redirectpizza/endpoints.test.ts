@@ -143,18 +143,32 @@ it('rejects empty and malformed successful responses', async () => {
 	}
 });
 it('bounds diagnostics and hides transport exceptions', async () => {
+	const cancel = jest.fn();
+	let reads = 0;
+	const body = new ReadableStream<Uint8Array>(
+		{
+			pull(controller) {
+				if (++reads > 1) throw new Error('Read past the diagnostic limit');
+				controller.enqueue(new Uint8Array(16385));
+			},
+			cancel,
+		},
+		{ highWaterMark: 0 },
+	);
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error(key))
-		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+		.mockResolvedValueOnce(new Response(body, { status: 400 }));
 	await expect(api.redirects.list({ page: 1, per_page: 10 })).rejects.toThrow(
 		'connection failed',
 	);
-	const start = performance.now();
+
 	await expect(api.redirects.list({ page: 1, per_page: 10 })).rejects.toThrow(
 		'Invalid request',
 	);
-	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+	expect(cancel).toHaveBeenCalledTimes(1);
+	expect(reads).toBe(1);
+	expect(wire).toHaveBeenCalledTimes(2);
 });
 
 it('retries a temporary throttle but respects a long backoff', async () => {

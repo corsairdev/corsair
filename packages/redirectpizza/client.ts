@@ -1,6 +1,19 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
+// Decode JSON escapes only within the bounded diagnostic body. Never
+// expose the decoded values on an exception or log them.
+function reportsQuota(body: string) {
+	const exhausted =
+		/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota|insufficient[ _-]?credits/i;
+	if (exhausted.test(body)) return true;
+	try {
+		return exhausted.test(JSON.stringify(JSON.parse(body)));
+	} catch {
+		// Plain-text diagnostics were already checked above.
+		return false;
+	}
+}
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
 function diagnosis(status: number) {
@@ -149,9 +162,7 @@ export async function send(
 			attempt < 3 &&
 			wait <= remainingWait &&
 			typeof body === 'string' &&
-			!/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota|insufficient[ _-]?credits/i.test(
-				body,
-			)
+			!reportsQuota(body)
 		) {
 			remainingWait -= wait;
 			await new Promise((resolve) => setTimeout(resolve, wait));
