@@ -190,6 +190,144 @@ await corsair.growthbook.api.experiments.list({
 
 ## Features
 
+### create
+
+`features.create`
+
+Create a feature flag with a type-checked default value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.growthbook.api.features.create({
+	id: 'trial',
+	project: 'prj_1',
+	valueType: 'boolean',
+	defaultValue: 'false',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id: string,
+  description?: string,
+  tags?: string[],
+  project?: string,
+  valueType: boolean,
+  defaultValue: true | false
+} | {
+  id: string,
+  description?: string,
+  tags?: string[],
+  project?: string,
+  valueType: number,
+  defaultValue: string
+} | {
+  id: string,
+  description?: string,
+  tags?: string[],
+  project?: string,
+  valueType: string,
+  defaultValue: string
+} | {
+  id: string,
+  description?: string,
+  tags?: string[],
+  project?: string,
+  valueType: json,
+  defaultValue: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feature: {
+    id: string,
+    dateCreated: string,
+    dateUpdated: string,
+    description?: string | null,
+    project: string,
+    valueType: string,
+    tags: string[],
+    archived: boolean,
+    environments: Record<string, {
+      enabled: boolean
+    }>,
+    revision: {
+      id?: string | null,
+      version: number,
+      date: string
+    }
+  }
+} | {
+  confirmation: {
+    id: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`features.delete`
+
+Delete a feature flag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.growthbook.api.features.delete({ id: 'trial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deletedId: string
+} | {
+  confirmation: {
+    id: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### get
 
 `features.get`
@@ -341,7 +479,165 @@ await corsair.growthbook.api.features.list({
 
 ---
 
+### update
+
+`features.update`
+
+Update a flag by key, including its default value or archive state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.growthbook.api.features.update({ id: 'trial', defaultValue: 'false' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `project` | `string` | No | — |
+| `defaultValue` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feature: {
+    id: string,
+    dateCreated: string,
+    dateUpdated: string,
+    description?: string | null,
+    project: string,
+    valueType: string,
+    tags: string[],
+    archived: boolean,
+    environments: Record<string, {
+      enabled: boolean
+    }>,
+    revision: {
+      id?: string | null,
+      version: number,
+      date: string
+    }
+  }
+} | {
+  confirmation: {
+    id: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## Projects
+
+### create
+
+`projects.create`
+
+Create a GrowthBook project.
+
+**Risk:** `write`
+
+```ts
+await corsair.growthbook.api.projects.create({ name: 'Trial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `allowTargeting` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  project: {
+    id: string,
+    dateCreated: string,
+    dateUpdated: string,
+    description?: string | null,
+    name: string,
+    restrictAccess?: boolean | null,
+    allowTargeting?: boolean | null
+  }
+} | {
+  confirmation: {
+    id: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`projects.delete`
+
+Delete a project by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.growthbook.api.projects.delete({ id: 'prj_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deletedId: string
+} | {
+  confirmation: {
+    id: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
 
 ### get
 
@@ -440,6 +736,59 @@ await corsair.growthbook.api.projects.list({ limit: 10, offset: 0 });
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+### update
+
+`projects.update`
+
+Update the name, description or targeting settings of a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.growthbook.api.projects.update({ id: 'prj_1', name: 'Trial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `allowTargeting` | `boolean` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  project: {
+    id: string,
+    dateCreated: string,
+    dateUpdated: string,
+    description?: string | null,
+    name: string,
+    restrictAccess?: boolean | null,
+    allowTargeting?: boolean | null
+  }
+} | {
+  confirmation: {
+    id: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

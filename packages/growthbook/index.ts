@@ -8,8 +8,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
-
 import {
 	growthbookEndpointMeta,
 	growthbookEndpointSchemas,
@@ -17,6 +17,12 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { GrowthBookSchema } from './schema';
+import {
+	growthbookWebhookSchemas,
+	growthbookWebhooks,
+	matchWebhook,
+	webhookContract,
+} from './webhooks';
 
 export const growthbookAuthConfig = {
 	api_key: {},
@@ -25,6 +31,7 @@ export const growthbookAuthConfig = {
 export type GrowthBookPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: GrowthBookPlugin<GrowthBookPluginOptions>['webhookHooks'];
 	hooks?: GrowthBookPlugin<GrowthBookPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof growthbookEndpoints>;
@@ -44,7 +51,7 @@ export type GrowthBookPlugin<T extends GrowthBookPluginOptions> = CorsairPlugin<
 	'growthbook',
 	typeof GrowthBookSchema,
 	typeof growthbookEndpoints,
-	{},
+	typeof growthbookWebhooks,
 	T,
 	'api_key',
 	typeof growthbookAuthConfig
@@ -66,12 +73,15 @@ export function growthbook<const T extends GrowthBookPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: growthbookEndpoints,
-		webhooks: {},
+		webhooks: growthbookWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: growthbookWebhookSchemas,
 		endpointMeta: growthbookEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof growthbookEndpoints
 		>,
 		endpointSchemas: growthbookEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
+		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -88,6 +98,12 @@ export function growthbook<const T extends GrowthBookPluginOptions>(
 			>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await ctx.keys?.get_webhook_signature?.();
+				if (!secret?.trim())
+					throw new AuthMissingError('growthbook', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			return resolveApiKey(ctx, options.key);
 		},

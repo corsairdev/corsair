@@ -1,17 +1,21 @@
 ---
 title: "GrowthBook plugin"
 sidebarTitle: "Overview"
-description: "Inspect GrowthBook Cloud projects, environments, feature flags and experiment outcomes."
+description: "Manage GrowthBook projects and feature flags and inspect experiments."
 ---
 
-Use **GrowthBook** through Corsair: one client, typed API calls.
+Use **GrowthBook** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Use a read-only secret key for the projects and environments you need. Set offset to nextOffset while hasMore is true. Flag details include the enabled state by environment, without targeting rules or flag payloads. Only GrowthBook Cloud is supported.
+The [GrowthBook REST API](https://docs.growthbook.io/api/introduction) needs a secret key with project or feature write permissions. Feature changes may affect production. A response with a confirmation ID and status indicates a held action awaiting a decision. Do not repeat it.
+In [GrowthBook Event Webhooks](https://docs.growthbook.io/app/webhooks/event-webhooks), choose JSON events and POST to the Corsair HTTPS endpoint. Select created, updated and deleted events for features and experiments. Use project filters to narrow delivery. Store the full webhook signing key using the account’s set_webhook_signature method. Preserve X-GrowthBook-Signature and the raw body. Handle repeat deliveries idempotently. Legacy SDK webhooks use a different format.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+For read access alone, use a read-only secret key restricted to the projects and environments you need. Set offset to nextOffset while hasMore is true. Flag details include the enabled state by environment, without targeting rules or flag payloads. Only GrowthBook Cloud is supported.
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 **What you get:**
 
-- 8 typed API operations
+- 14 typed API operations
+- 6 incoming webhook event types
 
 ## Setup
 
@@ -93,18 +97,30 @@ await tenant.growthbook.api.projects.list({ limit: 10, offset: 0 });
 ```
 
 
-**Write**
+**`features.create`**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/growthbook/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.growthbook.api.features.create({});
+```
 
 
 See the full list on the [API](/plugins/growthbook/api) page.
+
+## Webhooks
+
+This plugin registers **6** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/growthbook/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/growthbook/api">
     Every `growthbook.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/growthbook/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

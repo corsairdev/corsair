@@ -1,10 +1,13 @@
 displayName: GrowthBook
-description: "Inspect GrowthBook Cloud projects, environments, feature flags and experiment outcomes."
+description: "Manage GrowthBook projects and feature flags and inspect experiments."
 category: developer
 domain: growthbook.io
 recommendedAuth: api_key
 overviewNote: |
-  Use a read-only secret key for the projects and environments you need. Set offset to nextOffset while hasMore is true. Flag details include the enabled state by environment, without targeting rules or flag payloads. Only GrowthBook Cloud is supported.
+  The [GrowthBook REST API](https://docs.growthbook.io/api/introduction) needs a secret key with project or feature write permissions. Feature changes may affect production. A response with a confirmation ID and status indicates a held action awaiting a decision. Do not repeat it.
+  In [GrowthBook Event Webhooks](https://docs.growthbook.io/app/webhooks/event-webhooks), choose JSON events and POST to the Corsair HTTPS endpoint. Select created, updated and deleted events for features and experiments. Use project filters to narrow delivery. Store the full webhook signing key using the account’s set_webhook_signature method. Preserve X-GrowthBook-Signature and the raw body. Handle repeat deliveries idempotently. Legacy SDK webhooks use a different format.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+  For read access alone, use a read-only secret key restricted to the projects and environments you need. Set offset to nextOffset while hasMore is true. Flag details include the enabled state by environment, without targeting rules or flag payloads. Only GrowthBook Cloud is supported.
   Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 examples:
   read:
@@ -12,6 +15,18 @@ examples:
     title: List projects accessible to this key
     args: {"limit": 10, "offset": 0}
 apiExamples:
+  projects.create:
+    args: {"name": "Trial"}
+  projects.update:
+    args: {"id": "prj_1", "name": "Trial"}
+  projects.delete:
+    args: {"id": "prj_1"}
+  features.create:
+    args: {"id": "trial", "project": "prj_1", "valueType": "boolean", "defaultValue": "false"}
+  features.update:
+    args: {"id": "trial", "defaultValue": "false"}
+  features.delete:
+    args: {"id": "trial"}
   projects.list:
     args: {"limit": 10, "offset": 0}
   projects.get:

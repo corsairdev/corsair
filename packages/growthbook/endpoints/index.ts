@@ -101,7 +101,175 @@ const experiment = z.object({
 });
 const filter = z.string().trim().min(1).optional();
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		GrowthBookContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid GrowthBook ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid GrowthBook ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = Object.keys(fields).length ? fields : undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success)
+			throw new Error('Invalid GrowthBook ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const held = z.object({
+	confirmation: z.object({
+		id: z.string().min(1),
+		status: z.enum(['pending', 'running', 'completed', 'rejected', 'expired']),
+	}),
+	message: z.string(),
+});
+const projectResult = z.union([z.object({ project: projectSchema }), held]);
+const featureResult = z.union([z.object({ feature }), held]);
+const deletion = z.union([z.object({ deletedId: z.string().min(1) }), held]);
+const projectFields = {
+	name: z.string().trim().min(1),
+	description: z.string().optional(),
+	allowTargeting: z.boolean().optional(),
+};
+const flagKey = z.string().regex(/^(?!\.{1,2}$)[A-Za-z0-9_.:|-]+$/);
+const flagFields = {
+	description: z.string().optional(),
+	tags: z.array(z.string()).optional(),
+	project: identifier.optional(),
+};
+const stringValue = z.string();
+const value = z.discriminatedUnion('valueType', [
+	z.strictObject({
+		id: flagKey,
+		...flagFields,
+		valueType: z.literal('boolean'),
+		defaultValue: z.enum(['true', 'false']),
+	}),
+	z.strictObject({
+		id: flagKey,
+		...flagFields,
+		valueType: z.literal('number'),
+		defaultValue: z.string().regex(/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/),
+	}),
+	z.strictObject({
+		id: flagKey,
+		...flagFields,
+		valueType: z.literal('string'),
+		defaultValue: stringValue,
+	}),
+	z.strictObject({
+		id: flagKey,
+		...flagFields,
+		valueType: z.literal('json'),
+		defaultValue: z.string().refine((s) => {
+			try {
+				JSON.parse(s);
+				return true;
+			} catch {
+				return false;
+			}
+		}),
+	}),
+]);
+
 const operations = {
+	'projects.create': mutation(
+		'projects.create',
+		'POST',
+		'/api/v1/projects',
+		z.strictObject(projectFields),
+		projectResult,
+		'write',
+		'Create a GrowthBook project.',
+	),
+	'projects.update': mutation(
+		'projects.update',
+		'PUT',
+		'/api/v1/projects/{id}',
+		z
+			.strictObject(projectFields)
+			.partial()
+			.extend({ id: identifier })
+			.refine(
+				(v) =>
+					v.name !== undefined ||
+					v.description !== undefined ||
+					v.allowTargeting !== undefined,
+			),
+		projectResult,
+		'write',
+		'Update the name, description or targeting settings of a project.',
+	),
+	'projects.delete': mutation(
+		'projects.delete',
+		'DELETE',
+		'/api/v1/projects/{id}',
+		z.strictObject({ id: identifier }),
+		deletion,
+		'destructive',
+		'Delete a project by ID.',
+	),
+	'features.create': mutation(
+		'features.create',
+		'POST',
+		'/api/v2/features',
+		value,
+		featureResult,
+		'destructive',
+		'Create a feature flag with a type-checked default value.',
+	),
+	'features.update': mutation(
+		'features.update',
+		'POST',
+		'/api/v2/features/{id}',
+		z
+			.strictObject({
+				id: flagKey,
+				...flagFields,
+				defaultValue: z.string().optional(),
+				archived: z.boolean().optional(),
+			})
+			.refine((v) =>
+				Object.entries(v).some(([k, x]) => k !== 'id' && x !== undefined),
+			),
+		featureResult,
+		'destructive',
+		'Update a flag by key, including its default value or archive state.',
+	),
+	'features.delete': mutation(
+		'features.delete',
+		'DELETE',
+		'/api/v2/features/{id}',
+		z.strictObject({ id: flagKey }),
+		deletion,
+		'destructive',
+		'Delete a feature flag.',
+	),
+
 	'projects.list': operation(
 		'projects.list',
 		'GET',
@@ -184,11 +352,17 @@ const operations = {
 };
 export const growthbookEndpoints = {
 	projects: {
+		create: operations['projects.create'].endpoint,
+		update: operations['projects.update'].endpoint,
+		delete: operations['projects.delete'].endpoint,
 		list: operations['projects.list'].endpoint,
 		get: operations['projects.get'].endpoint,
 	},
 	environments: { list: operations['environments.list'].endpoint },
 	features: {
+		create: operations['features.create'].endpoint,
+		update: operations['features.update'].endpoint,
+		delete: operations['features.delete'].endpoint,
 		keys: operations['features.keys'].endpoint,
 		list: operations['features.list'].endpoint,
 		get: operations['features.get'].endpoint,
