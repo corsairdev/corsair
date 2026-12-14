@@ -1,18 +1,20 @@
 ---
 title: "TidyCal plugin"
 sidebarTitle: "Overview"
-description: "Find TidyCal time slots, check upcoming bookings and follow schedule changes."
+description: "Manage TidyCal bookings and booking types and receive signed booking events."
 ---
 
 Use **TidyCal** through Corsair: one client, typed API calls, and incoming webhooks.
 
+Use a [TidyCal REST app](https://tidycal.com/developer/docs/) or a personal API token. Booking actions can send emails or change connected calendars. The create operation supports single free bookings, including bookings discounted to zero, without conflict overrides. Only eligible cancelled or past unpaid bookings can be archived.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
 In [TidyCal](https://tidycal.com/developer/docs/), subscribe your HTTPS endpoint to booking.created, booking.cancelled, booking.rescheduled and booking.approved. Save the entire signing secret including whsec_ as webhook_signature on the account. Preserve the TidyCal-Signature header and original body bytes. Each delivery signature must be within five minutes of your clock. Deduplicate on the signed event id across retries and resends. Events can arrive out of order. Handlers return identifiers and timestamps only.
 Register an [OAuth client](https://tidycal.com/integrations/advanced) with your callback URL and select oauth_2 for third-party connections. Use a REST client, since MCP tokens only work with the MCP server. Start at page 1 and advance until current_page reaches last_page at the top level or in meta. Use UTC windows of up to 90 days for time slots.
 For personal use, select api_key and store your own personal token on the account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 **What you get:**
 
-- 14 typed API operations
+- 23 typed API operations
 - 4 incoming webhook event types
 
 ## Setup
@@ -49,7 +51,9 @@ import { tidycal } from '@corsair-dev/tidycal';
 
 export const corsair = createCorsair({
 	plugins: [
-		tidycal(),
+		tidycal({
+			authType: 'oauth_2',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -66,7 +70,34 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 </Step>
 
 <Step title="Choose authentication">
-Auth methods depend on how you configure `tidycal({ ... })` — check the plugin source `*PluginOptions` type.
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your TidyCal OAuth app.
+
+```ts
+tidycal({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the TidyCal API key before the first call: `pnpm corsair setup --plugin=tidycal --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+tidycal({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
 
 </Step>
 
@@ -95,9 +126,12 @@ await tenant.tidycal.api.bookingTypes.list({ page: 1 });
 ```
 
 
-**Write**
+**`bookings.addGuest`**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/tidycal/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tidycal.api.bookings.addGuest({});
+```
 
 
 See the full list on the [API](/plugins/tidycal/api) page.

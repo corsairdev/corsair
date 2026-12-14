@@ -67,12 +67,13 @@ export type RequestArgs = Record<
 >;
 export async function send(
 	key: string,
-	method: 'GET',
+	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 	path: string,
 	args: RequestArgs,
+	payload?: object,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('tidycal', 'api_key');
-	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
+	const resource = path.replace(/[{]([a-zA-Z_0-9]+)[}]/g, (_, field: string) =>
 		encodeURIComponent(String(args[field])),
 	);
 	const url = new URL('https://tidycal.com' + resource);
@@ -84,8 +85,8 @@ export async function send(
 	}
 
 	headers.set('Authorization', 'Bearer ' + key);
-	// This GET client uses fetch directly. Keep the retry budget here so
-	// the shared handler cannot replay a whole round of requests.
+	// Retry refused requests only. A failed connection can mask a completed write.
+	if (payload !== undefined) headers.set('Content-Type', 'application/json');
 	let remainingWait = 30000;
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -95,10 +96,12 @@ export async function send(
 				headers,
 				redirect: 'manual',
 				signal: AbortSignal.timeout(30000),
+				body: JSON.stringify(payload),
 			});
 		} catch {
 			throw new Error('TidyCal connection failed or timed out');
 		}
+		if (response.status === 204) return { status: 204 };
 		const body = await read(response).catch(() => undefined);
 		const failed =
 			body !== null &&

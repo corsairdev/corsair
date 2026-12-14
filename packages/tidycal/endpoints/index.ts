@@ -97,7 +97,167 @@ const range = z
 		return duration >= 0 && duration <= 90 * 86400000;
 	}, 'Choose a UTC interval of up to 90 days');
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		TidyCalContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid TidyCal ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid TidyCal ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = Object.keys(fields).length ? fields : undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success) throw new Error('Invalid TidyCal ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const title = z.string().trim().min(1).max(191);
+const typeFields = {
+	title,
+	description: z.string().min(1),
+	duration_minutes: id,
+	url_slug: title,
+	padding_minutes: z.int().nonnegative().optional(),
+	private: z.boolean().optional(),
+	approval_required: z.boolean().optional(),
+};
+const bookingTypeResult = z.object({ data: kind });
+const utc = z.iso.datetime();
+const booker = { name: z.string().trim().min(1), email: z.email() };
+
 const operations = {
+	'bookingTypes.create': mutation(
+		'bookingTypes.create',
+		'POST',
+		'/api/booking-types',
+		z.strictObject(typeFields),
+		bookingTypeResult,
+		'write',
+		'Create a personal booking type.',
+	),
+	'bookingTypes.update': mutation(
+		'bookingTypes.update',
+		'PATCH',
+		'/api/booking-types/{bookingType}',
+		z
+			.strictObject(typeFields)
+			.partial()
+			.extend({ bookingType: id })
+			.refine((v) =>
+				Object.entries(v).some(
+					([k, x]) => k !== 'bookingType' && x !== undefined,
+				),
+			),
+		bookingTypeResult,
+		'write',
+		'Change selected settings on a booking type.',
+	),
+	'bookingTypes.delete': mutation(
+		'bookingTypes.delete',
+		'DELETE',
+		'/api/booking-types/{bookingType}',
+		z.strictObject({ bookingType: id }),
+		z.object({ message: z.string().min(1) }),
+		'destructive',
+		'Delete a personal booking type.',
+	),
+	'bookings.create': mutation(
+		'bookings.create',
+		'POST',
+		'/api/booking-types/{bookingType}/bookings',
+		z.strictObject({
+			bookingType: id,
+			starts_at: utc,
+			...booker,
+			timezone: z.string().trim().min(1),
+			seats: id.optional(),
+			coupon_code: z.string().min(1).optional(),
+		}),
+		z.object({ data: booking }),
+		'destructive',
+		'Book a single available time slot and notify participants.',
+	),
+	'bookings.reschedule': mutation(
+		'bookings.reschedule',
+		'PATCH',
+		'/api/bookings/{booking}/reschedule',
+		z.strictObject({
+			booking: id,
+			starts_at: utc,
+			notify: z.boolean().optional(),
+		}),
+		booking,
+		'destructive',
+		'Move a booking to an available UTC time.',
+	),
+	'bookings.approve': mutation(
+		'bookings.approve',
+		'PATCH',
+		'/api/bookings/{booking}/approve',
+		z.strictObject({ booking: id }),
+		booking.extend({
+			approved_at: when.nullish(),
+			warning: z.string().nullish(),
+		}),
+		'destructive',
+		'Approve a pending booking and email the booker.',
+	),
+	'bookings.cancel': mutation(
+		'bookings.cancel',
+		'PATCH',
+		'/api/bookings/{booking}/cancel',
+		z.strictObject({
+			booking: id,
+			reason: z.string().optional(),
+			notify: z.boolean().default(true),
+		}),
+		booking,
+		'destructive',
+		'Cancel a booking and optionally notify the host and booker.',
+	),
+	'bookings.delete': mutation(
+		'bookings.delete',
+		'DELETE',
+		'/api/bookings/{booking}',
+		z.strictObject({ booking: id }),
+		z.object({ status: z.literal(204) }),
+		'destructive',
+		'Archive an eligible booking.',
+	),
+	'bookings.addGuest': mutation(
+		'bookings.addGuest',
+		'POST',
+		'/api/bookings/{booking}/guests',
+		z.strictObject({ booking: id, ...booker }),
+		booking,
+		'destructive',
+		'Add a guest to an existing booking.',
+	),
+
 	'bookingTypes.list': operation(
 		'bookingTypes.list',
 		'GET',
@@ -242,11 +402,20 @@ const operations = {
 };
 export const tidycalEndpoints = {
 	bookingTypes: {
+		create: operations['bookingTypes.create'].endpoint,
+		update: operations['bookingTypes.update'].endpoint,
+		delete: operations['bookingTypes.delete'].endpoint,
 		list: operations['bookingTypes.list'].endpoint,
 		get: operations['bookingTypes.get'].endpoint,
 		timeslots: operations['bookingTypes.timeslots'].endpoint,
 	},
 	bookings: {
+		create: operations['bookings.create'].endpoint,
+		reschedule: operations['bookings.reschedule'].endpoint,
+		approve: operations['bookings.approve'].endpoint,
+		cancel: operations['bookings.cancel'].endpoint,
+		delete: operations['bookings.delete'].endpoint,
+		addGuest: operations['bookings.addGuest'].endpoint,
 		list: operations['bookings.list'].endpoint,
 		get: operations['bookings.get'].endpoint,
 		reschedules: operations['bookings.reschedules'].endpoint,

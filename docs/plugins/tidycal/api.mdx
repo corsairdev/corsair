@@ -10,6 +10,213 @@ description: "API reference for the TidyCal plugin in Corsair: every `tidycal.ap
 
 ## Bookings
 
+### addGuest
+
+`bookings.addGuest`
+
+Add a guest to an existing booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidycal.api.bookings.addGuest({ booking: 3, name: 'Guest', email: 'invite@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contact_id` | `number \| null` | No | — |
+| `booking_type_id` | `number \| null` | No | — |
+| `starts_at` | `string` | Yes | — |
+| `ends_at` | `string` | Yes | — |
+| `cancelled_at` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `seats` | `number \| null` | No | — |
+
+
+
+---
+
+### approve
+
+`bookings.approve`
+
+Approve a pending booking and email the booker.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidycal.api.bookings.approve({ booking: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contact_id` | `number \| null` | No | — |
+| `booking_type_id` | `number \| null` | No | — |
+| `starts_at` | `string` | Yes | — |
+| `ends_at` | `string` | Yes | — |
+| `cancelled_at` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `seats` | `number \| null` | No | — |
+| `approved_at` | `string \| null` | No | — |
+| `warning` | `string \| null` | No | — |
+
+
+
+---
+
+### cancel
+
+`bookings.cancel`
+
+Cancel a booking and optionally notify the host and booker.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidycal.api.bookings.cancel({ booking: 3, notify: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking` | `number` | Yes | — |
+| `reason` | `string` | No | — |
+| `notify` | `boolean` | No | Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contact_id` | `number \| null` | No | — |
+| `booking_type_id` | `number \| null` | No | — |
+| `starts_at` | `string` | Yes | — |
+| `ends_at` | `string` | Yes | — |
+| `cancelled_at` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `seats` | `number \| null` | No | — |
+
+
+
+---
+
+### create
+
+`bookings.create`
+
+Book a single available time slot and notify participants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidycal.api.bookings.create({
+	bookingType: 7,
+	name: 'Example',
+	email: 'guest@example.test',
+	timezone: 'UTC',
+	starts_at: '2027-04-28T16:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingType` | `number` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `timezone` | `string` | Yes | — |
+| `seats` | `number` | No | — |
+| `coupon_code` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  contact_id?: number | null,
+  booking_type_id?: number | null,
+  starts_at: string,
+  ends_at: string,
+  cancelled_at?: string | null,
+  timezone?: string | null,
+  seats?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`bookings.delete`
+
+Archive an eligible booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidycal.api.bookings.delete({ booking: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
 ### get
 
 `bookings.get`
@@ -122,6 +329,45 @@ await corsair.tidycal.api.bookings.list({
 
 ---
 
+### reschedule
+
+`bookings.reschedule`
+
+Move a booking to an available UTC time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidycal.api.bookings.reschedule({ booking: 3, starts_at: '2027-04-28T16:00:00Z', notify: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking` | `number` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `notify` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contact_id` | `number \| null` | No | — |
+| `booking_type_id` | `number \| null` | No | — |
+| `starts_at` | `string` | Yes | — |
+| `ends_at` | `string` | Yes | — |
+| `cancelled_at` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `seats` | `number \| null` | No | — |
+
+
+
+---
+
 ### reschedules
 
 `bookings.reschedules`
@@ -193,6 +439,95 @@ await corsair.tidycal.api.bookings.reschedules({ page: 1 });
 ---
 
 ## Booking Types
+
+### create
+
+`bookingTypes.create`
+
+Create a personal booking type.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidycal.api.bookingTypes.create({
+	title: 'Demo',
+	description: 'Meet our team',
+	duration_minutes: 30,
+	url_slug: 'demo-call',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `duration_minutes` | `number` | Yes | — |
+| `url_slug` | `string` | Yes | — |
+| `padding_minutes` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `approval_required` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  title: string,
+  duration_minutes: number,
+  disabled_at?: string | null,
+  price?: number | null,
+  currency_code?: string | null,
+  url_slug?: string | null,
+  private?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`bookingTypes.delete`
+
+Delete a personal booking type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidycal.api.bookingTypes.delete({ bookingType: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingType` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
 
 ### get
 
@@ -344,6 +679,61 @@ await corsair.tidycal.api.bookingTypes.timeslots({ bookingType: 7, starts_at: '2
   ends_at: string,
   available_bookings?: number | null
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`bookingTypes.update`
+
+Change selected settings on a booking type.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidycal.api.bookingTypes.update({ bookingType: 7, title: 'Demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `duration_minutes` | `number` | No | — |
+| `url_slug` | `string` | No | — |
+| `padding_minutes` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `approval_required` | `boolean` | No | — |
+| `bookingType` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  title: string,
+  duration_minutes: number,
+  disabled_at?: string | null,
+  price?: number | null,
+  currency_code?: string | null,
+  url_slug?: string | null,
+  private?: boolean | null
+}
 ```
 </Accordion>
 </AccordionGroup>

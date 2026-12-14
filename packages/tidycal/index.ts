@@ -4,6 +4,7 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
@@ -32,7 +33,7 @@ export const tidycalAuthConfig = {
 } as const satisfies PluginAuthConfig;
 
 export type TidyCalPluginOptions = {
-	authType?: 'api_key' | 'oauth_2';
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	webhookHooks?: TidyCalPlugin<TidyCalPluginOptions>['webhookHooks'];
 	hooks?: TidyCalPlugin<TidyCalPluginOptions>['hooks'];
