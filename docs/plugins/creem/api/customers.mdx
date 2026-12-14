@@ -1,0 +1,631 @@
+---
+title: "Creem API: Customers"
+sidebarTitle: "Customers"
+description: "Creem API reference for Customers: 8 `creem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Creem API reference](/plugins/creem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer. Pass the request fields in body.
+
+**Risk:** `write`
+
+```ts
+await corsair.creem.api.customers.create({
+	body: { email: 'member@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  metadata?: Record<string, JsonValue>,
+  external_id?: string,
+  country?: string,
+  suppress_test_mode_emails?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `mode` | `test \| prod \| sandbox` | Yes | — |
+| `object` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `country` | `string \| null` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## createBillingLink
+
+`customers.createBillingLink`
+
+Generate Customer Links. Pass the request fields in body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.creem.api.customers.createBillingLink({
+	body: { customer_id: 'customer_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_portal_link` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieve a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.creem.api.customers.get({ customer_id: 'customer_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `mode` | `test \| prod \| sandbox` | Yes | — |
+| `object` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `country` | `string \| null` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List all customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.creem.api.customers.list({ page_number: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  mode: test | prod | sandbox,
+  object: string,
+  email: string,
+  name?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  country: string | null,
+  external_id?: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records: number,
+  total_pages: number,
+  current_page: number,
+  next_page: number | null,
+  prev_page: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLicenses
+
+`customers.listLicenses`
+
+List customer licenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.creem.api.customers.listLicenses({ id: 'example_1', page_number: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  mode: test | prod | sandbox,
+  object: string,
+  product_id: string,
+  status: inactive | active | expired | disabled,
+  activation: number,
+  activation_limit?: number | null,
+  expires_at?: string | null,
+  created_at: string,
+  instance?: {
+    id: string,
+    mode: test | prod | sandbox,
+    object: string,
+    name: string,
+    status: active | deactivated,
+    created_at: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records: number,
+  total_pages: number,
+  current_page: number,
+  next_page: number | null,
+  prev_page: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`customers.listOrders`
+
+List customer orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.creem.api.customers.listOrders({ id: 'example_1', page_number: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  mode: test | prod | sandbox,
+  object: string,
+  customer?: string | null,
+  product: string,
+  transaction?: string | null,
+  discount?: string | null,
+  amount: number,
+  sub_total?: number,
+  tax_amount?: number,
+  discount_amount?: number,
+  amount_due?: number,
+  amount_paid?: number,
+  currency: string,
+  fx_amount?: number | null,
+  fx_currency?: string | null,
+  fx_rate?: number | null,
+  status: pending | paid,
+  type: recurring | onetime,
+  affiliate?: string | null,
+  created_at: string,
+  updated_at: string,
+  recovered?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records: number,
+  total_pages: number,
+  current_page: number,
+  next_page: number | null,
+  prev_page: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`customers.listSubscriptions`
+
+List customer subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.creem.api.customers.listSubscriptions({ id: 'example_1', page_number: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  mode: test | prod | sandbox,
+  object: string,
+  product: {
+    id: string,
+    mode: test | prod | sandbox,
+    object: string,
+    name: string,
+    description: string,
+    image_url?: string,
+    image_urls?: string[],
+    features?: {
+      id: string,
+      type: custom | file | licenseKey | customerCredits | githubRepository,
+      description: string,
+      external_id: string | null,
+      customer_credits?: {
+        amount: string,
+        unit_label?: string | null,
+        bucket_name?: string | null,
+        requires_moderation?: boolean,
+        resets_each_period?: boolean
+      } | null,
+      license_key?: {
+        activation_limit: number | null,
+        expiry: {
+          interval: day | month | year,
+          interval_count: number
+        } | Record<string, JsonValue> | null
+      },
+      private_note?: string,
+      file?: {
+        files: {
+          id: string,
+          file_name: string,
+          type: string,
+          size: number,
+          sha256: string | null
+        }[]
+      }
+    }[],
+    usage_prices?: {
+      id: string,
+      meter_id: string,
+      unit_price: number,
+      free_allowance: number,
+      cap?: number | null,
+      settlement_mode: prepaid | postpaid,
+      target_account: shared | per_unit,
+      target_account_name?: string | null,
+      trial_usage_mode: free | accrue
+    }[],
+    price: number,
+    currency: string,
+    billing_type: recurring | onetime,
+    billing_period: every-month | every-three-months | every-six-months | every-year | every-day | once | custom,
+    recurring_interval?: string | null,
+    recurring_interval_count?: number | null,
+    trial_period_days?: number | null,
+    trial_price?: number | null,
+    pay_what_you_want?: boolean,
+    suggested_price?: number | null,
+    status: active | archived,
+    tax_mode: inclusive | exclusive,
+    business_net_pricing?: boolean,
+    tax_category: saas | digital-goods-service | ebooks,
+    product_url?: string,
+    default_success_url?: string | null,
+    custom_fields?: {
+      type: text | checkbox,
+      label: string,
+      optional?: boolean | null,
+      text?: {
+        max_length?: number | null,
+        minimum_length?: number | null,
+        value?: string | null
+      } | null,
+      checkbox?: {
+        label?: string | null,
+        value?: boolean | null
+      } | null
+    }[] | null,
+    abandoned_cart_recovery_enabled?: boolean,
+    cancel_reason_email_enabled?: boolean,
+    external_id: string | null,
+    metadata: Record<string, JsonValue> | null,
+    created_at: string,
+    updated_at: string
+  } | string,
+  customer: {
+    id: string,
+    mode: test | prod | sandbox,
+    object: string,
+    email: string,
+    name?: string | null,
+    metadata?: Record<string, JsonValue> | null,
+    country: string | null,
+    external_id?: string | null,
+    created_at: string,
+    updated_at: string
+  } | string,
+  items?: {
+    id: string,
+    mode: test | prod | sandbox,
+    object: string,
+    product_id?: string,
+    price_id?: string,
+    units?: number | null
+  }[],
+  collection_method: charge_automatically,
+  status: active | canceled | unpaid | paused | trialing | scheduled_cancel | past_due,
+  last_transaction_id?: string,
+  last_transaction?: {
+    id: string,
+    mode: test | prod | sandbox,
+    object: string,
+    amount: number,
+    amount_paid?: number | null,
+    discount_amount?: number | null,
+    currency: string,
+    type: payment | invoice,
+    tax_country?: string | null,
+    tax_amount?: number | null,
+    status: pending | paid | refunded | partialRefund | chargedBack | uncollectible | declined | canceled | void,
+    refunded_amount?: number | null,
+    order?: string | null,
+    subscription?: string | null,
+    customer?: string | null,
+    description?: string,
+    period_start?: number,
+    period_end?: number,
+    created_at: number
+  },
+  last_transaction_date?: string,
+  next_transaction_date?: string,
+  current_period_start_date?: string,
+  current_period_end_date?: string,
+  canceled_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  discount?: {
+    id?: string,
+    discountCode?: string,
+    name?: string,
+    type?: percentage | fixed,
+    amount?: number,
+    duration?: forever | once | repeating,
+    durationInMonths?: number
+  },
+  metadata?: Record<string, JsonValue>,
+  recovered?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records: number,
+  total_pages: number,
+  current_page: number,
+  next_page: number | null,
+  prev_page: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer. Pass the request fields in body.
+
+**Risk:** `write`
+
+```ts
+await corsair.creem.api.customers.update({
+	body: { customer_id: 'cust_1', name: 'Robin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  name?: string,
+  email?: string,
+  metadata?: Record<string, JsonValue>,
+  external_id?: string | null,
+  country?: string,
+  suppress_test_mode_emails?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `mode` | `test \| prod \| sandbox` | Yes | — |
+| `object` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `country` | `string \| null` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---

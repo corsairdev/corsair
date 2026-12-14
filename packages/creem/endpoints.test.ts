@@ -1,0 +1,362 @@
+import { resolveApiKey } from './client';
+
+// JavaScript allows non-Error rejections. Only inspect an error after this check.
+function rejection(reason: unknown) {
+	if (!(reason instanceof Error)) throw reason;
+	return reason;
+}
+
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { creem } from './index';
+import { smoke } from './smoke';
+
+const key = 'stored+/?&';
+const fixture = {
+	items: [],
+	pagination: {
+		total_records: 1,
+		total_pages: 1,
+		current_page: 1,
+		next_page: 1,
+		prev_page: 1,
+	},
+};
+const api = createCorsair({
+	plugins: [creem({ key, permissions: { mode: 'open' } })],
+}).creem.api;
+it('runs the stored-account smoke path', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(fixture));
+	expect(await smoke(key)).toMatchObject(fixture);
+	const [target, init] = wire.mock.calls[0]!;
+	const url = new URL(String(target));
+	expect(init?.redirect).toBe('manual');
+	expect(url.protocol).toBe('https:');
+	expect(new Headers(init?.headers).get('x-api-key')).toBe(key);
+	expect(url.toString()).not.toContain(encodeURIComponent(key));
+});
+it.each([false, true])(
+	'isolates selected accounts with storage %s',
+	async (storage) => {
+		const db = storage ? createTestDatabase() : undefined;
+		try {
+			if (db) await createIntegrationAndAccount(db.db, 'creem');
+			const plugin = creem({ key: 'configured' });
+			const client = createCorsair({
+				plugins: [plugin],
+				multiTenancy: true,
+				multiAccount: true,
+				...(db
+					? { database: db.db, kek: Buffer.alloc(32, 7).toString('base64') }
+					: {}),
+			});
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json(fixture));
+			const account = client.withTenant('default', {
+				accounts: { creem: 'creem-account' },
+				connectLinks: false,
+			}).creem;
+			const api = account.api;
+			if (db) await account.keys.issue_new_dek();
+			await expect(
+				api.products.search({ page_number: 1, page_size: 10 }),
+			).rejects.toBeInstanceOf(AuthMissingError);
+			expect(wire).not.toHaveBeenCalled();
+			if (db) {
+				await account.keys.set_api_key(key);
+				await expect(
+					api.products.search({ page_number: 1, page_size: 10 }),
+				).resolves.toMatchObject(fixture);
+				const [target, init] = wire.mock.calls[0]!;
+				const url = new URL(String(target));
+				expect(init?.redirect).toBe('manual');
+				expect(url.protocol).toBe('https:');
+				expect(new Headers(init?.headers).get('x-api-key')).toBe(key);
+				expect(url.toString()).not.toContain(encodeURIComponent(key));
+			}
+		} finally {
+			db?.cleanup();
+		}
+	},
+);
+it.each([undefined, { get_api_key: async () => '' }])(
+	'fails closed on older SDKs and other tenants',
+	async (keys) => {
+		const scope = { tenantId: 'default', keys };
+		for (const ctx of [
+			scope,
+			{ ...scope, hasExplicitAccount: true },
+			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
+		]) {
+			await expect(resolveApiKey(ctx, key)).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+		}
+		await expect(
+			resolveApiKey({ ...scope, hasExplicitAccount: false }, key),
+		).resolves.toBe(key);
+	},
+);
+it.each(['123', '!?%', 'secret+/?&'])(
+	'keeps status and Retry-After without echoing the URL or location (%#)',
+	async (secret) => {
+		const api = createCorsair({ plugins: [creem({ key: secret })] }).creem.api;
+		const echo =
+			secret + ' ' + encodeURIComponent(secret) + ' 40.71281,-74.00602';
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ error: echo, message: 'Monthly quota exceeded ' + echo },
+					{ status: 429, headers: { 'Retry-After': '17' } },
+				),
+			);
+		const error = await api.products
+			.search({ page_number: 1, page_size: 10 })
+			.catch(rejection);
+		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
+		for (const value of [
+			secret,
+			encodeURIComponent(secret),
+			'40.71281',
+			'-74.00602',
+		])
+			expect(String(error) + JSON.stringify(error)).not.toContain(value);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+it('preserves a documented reason alongside empty fields', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ key: '', note: '', error: 'invalid request' },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api.products.search({ page_number: 1, page_size: 10 }),
+	).rejects.toThrow('Invalid request');
+});
+it('rejects empty and malformed successful responses', async () => {
+	for (const body of [null, '', '{}', '{', '{"error":"sensitive"}']) {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(body));
+		await expect(
+			api.products.search({ page_number: 1, page_size: 10 }),
+		).rejects.toThrow(/response/);
+	}
+});
+it('bounds diagnostics and hides transport exceptions', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new Error(key))
+		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+	await expect(
+		api.products.search({ page_number: 1, page_size: 10 }),
+	).rejects.toThrow('connection failed');
+	const start = performance.now();
+	await expect(
+		api.products.search({ page_number: 1, page_size: 10 }),
+	).rejects.toThrow('Invalid request');
+	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+});
+it('does not follow a redirect carrying account credentials', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 302,
+			headers: { location: 'https://example.org' },
+		}),
+	);
+	await expect(
+		api.products.search({ page_number: 1, page_size: 10 }),
+	).rejects.toMatchObject({ status: 302 });
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('prefers stored credentials in the default scope', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+
+	await expect(
+		resolveApiKey(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => 'stored' },
+			},
+			key,
+		),
+	).resolves.toBe('stored');
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('blocks writes before transport in readonly mode', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const readonly = createCorsair({
+		plugins: [creem({ key, permissions: { mode: 'readonly' } })],
+	}).creem.api;
+	await expect(
+		readonly.products.create({
+			'Idempotency-Key': 'example-request-42',
+			body: {
+				name: 'Guide',
+				description: 'Field guide',
+				price: 1200,
+				currency: 'USD',
+				billing_type: 'onetime',
+				tax_category: 'digital-goods-service',
+			},
+		}),
+	).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
+});
+it('rejects unexpected write fields before transport', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	const valid: Parameters<typeof api.products.create>[0] = {
+		'Idempotency-Key': 'example-request-42',
+		body: {
+			name: 'Guide',
+			description: 'Field guide',
+			price: 1200,
+			currency: 'USD',
+			billing_type: 'onetime',
+			tax_category: 'digital-goods-service',
+		},
+	};
+	const args = { ...valid, unexpectedField: true };
+	await expect(api.products.create(args)).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
+});
+it('rejects a malformed success and never replays an ambiguous write', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}))
+		.mockRejectedValueOnce(new Error(key));
+	await expect(
+		api.products.create({
+			'Idempotency-Key': 'example-request-42',
+			body: {
+				name: 'Guide',
+				description: 'Field guide',
+				price: 1200,
+				currency: 'USD',
+				billing_type: 'onetime',
+				tax_category: 'digital-goods-service',
+			},
+		}),
+	).rejects.toThrow(/response/);
+	await expect(
+		api.products.create({
+			'Idempotency-Key': 'example-request-42',
+			body: {
+				name: 'Guide',
+				description: 'Field guide',
+				price: 1200,
+				currency: 'USD',
+				billing_type: 'onetime',
+				tax_category: 'digital-goods-service',
+			},
+		}),
+	).rejects.toThrow(/connection failed/);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+
+it('retries a short throttle and stops on an exhausted quota', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('', { status: 429, headers: { 'Retry-After': '0' } }),
+		)
+		.mockResolvedValueOnce(Response.json(fixture))
+		.mockResolvedValueOnce(
+			new Response('quota exhausted', {
+				status: 429,
+				headers: { 'Retry-After': '0' },
+			}),
+		);
+	expect(await api.products.search({ page_number: 1, page_size: 10 })).toEqual(
+		fixture,
+	);
+	await expect(
+		api.products.search({ page_number: 1, page_size: 10 }),
+	).rejects.toMatchObject({ status: 429 });
+	expect(wire).toHaveBeenCalledTimes(3);
+});
+
+it('routes sandbox credentials to the test origin only', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(fixture));
+	const test = createCorsair({
+		plugins: [creem({ key: 'creem_test_' + key })],
+	});
+	await test.creem.api.products.search({});
+	expect(new URL(String(wire.mock.calls[0]?.[0])).origin).toBe(
+		'https://test-api.creem.io',
+	);
+});
+it('stores a signing secret only on request and never returns it', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'creem');
+		const account = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 2).toString('base64'),
+			plugins: [creem({ permissions: { mode: 'open' } })],
+		}).creem;
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+		const signing = Buffer.alloc(32, 4).toString('hex');
+		const expected = {
+			id: 'example_1',
+			mode: 'test',
+			object: 'object_1',
+			store_id: 'store_1',
+			name: 'Example',
+			url: 'https://example.com/updates',
+			delivery_mode: 'http',
+			status: 'enabled',
+			events: [],
+		};
+		const value = { ...expected, secret: signing };
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json(value))
+			.mockResolvedValueOnce(Response.json(value));
+		expect(
+			await account.api.webhooks.create({
+				body: {
+					url: 'https://example.com/hooks/creem',
+					events: ['checkout.completed'],
+					name: 'Checkouts',
+				},
+			}),
+		).toEqual(expected);
+		expect(await account.keys.get_webhook_signature()).toBeFalsy();
+		expect(
+			await account.api.webhooks.create({
+				...{
+					body: {
+						url: 'https://example.com/hooks/creem',
+						events: ['checkout.completed'],
+						name: 'Checkouts',
+					},
+				},
+				replaceSigningSecret: true,
+			}),
+		).toEqual(expected);
+		expect(await account.keys.get_webhook_signature()).toBe(signing);
+		expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body))).toEqual(
+			{
+				body: {
+					url: 'https://example.com/hooks/creem',
+					events: ['checkout.completed'],
+					name: 'Checkouts',
+				},
+			}.body,
+		);
+	} finally {
+		cleanup();
+	}
+});

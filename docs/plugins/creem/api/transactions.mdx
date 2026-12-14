@@ -1,0 +1,137 @@
+---
+title: "Creem API: Transactions"
+sidebarTitle: "Transactions"
+description: "Creem API reference for Transactions: 2 `creem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Creem API reference](/plugins/creem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Get a transaction by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.creem.api.transactions.get({ transaction_id: 'transaction_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `mode` | `test \| prod \| sandbox` | Yes | — |
+| `object` | `string` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `amount_paid` | `number \| null` | No | — |
+| `discount_amount` | `number \| null` | No | — |
+| `currency` | `string` | Yes | — |
+| `type` | `payment \| invoice` | Yes | — |
+| `tax_country` | `string \| null` | No | — |
+| `tax_amount` | `number \| null` | No | — |
+| `status` | `pending \| paid \| refunded \| partialRefund \| chargedBack \| uncollectible \| declined \| canceled \| void` | Yes | — |
+| `refunded_amount` | `number \| null` | No | — |
+| `order` | `string \| null` | No | — |
+| `subscription` | `string \| null` | No | — |
+| `customer` | `string \| null` | No | — |
+| `description` | `string` | No | — |
+| `period_start` | `number` | No | — |
+| `period_end` | `number` | No | — |
+| `created_at` | `number` | Yes | — |
+
+
+
+---
+
+## search
+
+`transactions.search`
+
+List all transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.creem.api.transactions.search({ page_number: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | — |
+| `order_id` | `string` | No | — |
+| `product_id` | `string` | No | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `status` | `pending \| paid \| refunded \| partialRefund \| chargedBack \| uncollectible \| declined \| canceled \| void \| chargeback` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  mode: test | prod | sandbox,
+  object: string,
+  amount: number,
+  amount_paid?: number | null,
+  discount_amount?: number | null,
+  currency: string,
+  type: payment | invoice,
+  tax_country?: string | null,
+  tax_amount?: number | null,
+  status: pending | paid | refunded | partialRefund | chargedBack | uncollectible | declined | canceled | void,
+  refunded_amount?: number | null,
+  order?: string | null,
+  subscription?: string | null,
+  customer?: string | null,
+  description?: string,
+  period_start?: number,
+  period_end?: number,
+  created_at: number
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records: number,
+  total_pages: number,
+  current_page: number,
+  next_page: number | null,
+  prev_page: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
