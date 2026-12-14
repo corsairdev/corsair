@@ -108,6 +108,7 @@ describe('webhook.subscribe tunnel', () => {
 		tenantId: string,
 		at: string,
 		integration = 'vendor',
+		ref = id,
 	) {
 		const integ = await env.db
 			.selectFrom('corsair_integrations')
@@ -123,7 +124,7 @@ describe('webhook.subscribe tunnel', () => {
 				updated_at: new Date(at),
 				tenant_id: tenantId,
 				integration_id: integ.id,
-				config: encryptConfig({ account_ref: id }, dek),
+				config: encryptConfig({ account_ref: ref }, dek),
 				dek: await encryptDEK(dek, KEK),
 			})
 			.execute();
@@ -343,4 +344,43 @@ describe('webhook.subscribe tunnel', () => {
 		expect(ok.status).toBe('ok');
 		expect(seen.map((s) => s.key)).toEqual(['key-of-acct-a']);
 	});
+
+	it.each([
+		['t1', 'webhook.subscribe'],
+		['t1', 'webhook.unsubscribe'],
+		['default', 'webhook.subscribe'],
+		['default', 'webhook.unsubscribe'],
+	])(
+		'tenant %s: %s refuses once a reconnect gives the row to another identity',
+		async (tenantId, type) => {
+			const client = tenantId === 't1' ? corsair : makeSingle();
+			getCorsairInternal(client).database!.isPg = false;
+			await env.db.deleteFrom('corsair_accounts').execute();
+			await addAccount('row-1', tenantId, '2026-01-01', 'vendor', 'org-a');
+			// What a single-account reconnect does: the same row, another identity, its tokens started clean.
+			beforeKey = async () => {
+				const dek = generateDEK();
+				await env.db
+					.updateTable('corsair_accounts')
+					.set({
+						config: encryptConfig({ account_ref: 'org-b' }, dek),
+						dek: await encryptDEK(dek, KEK),
+					})
+					.where('id', '=', 'row-1')
+					.execute();
+			};
+			const payload =
+				type === 'webhook.subscribe'
+					? sub('org-a', tenantId)
+					: {
+							plugin: 'vendor',
+							tenantId,
+							account: { id: 'org-a' },
+							subscription: { vendorId: 'v1', resource: '' },
+						};
+			const res = await run(client, type, payload);
+			expect(res.status).not.toBe('ok');
+			expect(seen).toEqual([]);
+		},
+	);
 });

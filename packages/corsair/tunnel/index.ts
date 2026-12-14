@@ -166,6 +166,7 @@ async function subscriptionClientFor(
 	);
 	if ('ack' in named) return named;
 	const { accountId } = named;
+	// Bound by the identity the hub named (ref), not the row: a reconnect can give the row to another identity.
 	let scoped = corsair as {
 		withTenant?: (
 			tenantId: string,
@@ -174,7 +175,7 @@ async function subscriptionClientFor(
 	};
 	if (multiTenant) {
 		scoped = scoped.withTenant!(payload.tenantId, {
-			accounts: { [payload.plugin]: accountId },
+			accounts: { [payload.plugin]: ref },
 		}) as typeof scoped;
 	} else if (accountId) {
 		const can = await clientCanRunAsOrThrow(
@@ -193,7 +194,7 @@ async function subscriptionClientFor(
 			);
 		}
 		// Held to the checked account: the client's own first account can change before the key is read.
-		const bound = internal.boundClient?.({ [payload.plugin]: accountId });
+		const bound = internal.boundClient?.({ [payload.plugin]: ref });
 		if (!bound) {
 			return noAccount('This client cannot be held to one account', false);
 		}
