@@ -189,13 +189,18 @@ function rows(body: unknown): Record<string, unknown>[] {
 	return [record(body) ?? invalidResponse()];
 }
 
+// Missing or null fields stay undefined; a present field of the wrong type
+// means the response is malformed.
 function text(value: unknown): string | undefined {
-	return typeof value === 'string' && value.trim() ? value : undefined;
+	if (value === undefined || value === null) return undefined;
+	if (typeof value !== 'string') invalidResponse();
+	return value.trim() ? value : undefined;
 }
 
 function idOf(value: unknown): string | undefined {
-	if (typeof value === 'number' && Number.isInteger(value))
-		return String(value);
+	if (typeof value === 'number') {
+		return Number.isInteger(value) ? String(value) : invalidResponse();
+	}
 	return text(value);
 }
 
@@ -240,7 +245,11 @@ export function projectSubscribers(body: unknown): {
 	return {
 		subscribers: rows(body).map((row) => ({
 			id: idOf(row.id),
-			status: text(record(row.subscription)?.status),
+			status: text(
+				row.subscription === undefined || row.subscription === null
+					? undefined
+					: (record(row.subscription) ?? invalidResponse()).status,
+			),
 		})),
 	};
 }

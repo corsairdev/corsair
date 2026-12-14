@@ -189,6 +189,32 @@ describe('getdpd endpoints', () => {
 		);
 	});
 
+	it('rejects wrong-typed fields and keeps missing ones', async () => {
+		mockRequest.mockResolvedValue([{ id: {}, status: 'ACT' }]);
+		await expect(calls().purchases.list(ctx(), {})).rejects.toThrow(
+			'DPD response is invalid',
+		);
+		mockRequest.mockResolvedValue([{ id: 7, name: 42 }]);
+		await expect(calls().storefronts.list(ctx(), {})).rejects.toThrow(
+			'DPD response is invalid',
+		);
+		mockRequest.mockResolvedValue([{ id: 1.5 }]);
+		await expect(calls().customers.list(ctx(), {})).rejects.toThrow(
+			'DPD response is invalid',
+		);
+		mockRequest.mockResolvedValue([{ id: 3, subscription: 'ACTIVE' }]);
+		await expect(
+			calls().subscribers.list(ctx(), { storefront_id: '5' }),
+		).rejects.toThrow('DPD response is invalid');
+		mockRequest.mockResolvedValue([
+			{ id: 3, subscription: null },
+			{ id: 4, status: null },
+		]);
+		await expect(
+			calls().subscribers.list(ctx(), { storefront_id: '5' }),
+		).resolves.toEqual({ subscribers: [{ id: '3' }, { id: '4' }] });
+	});
+
 	it('rejects a storefront id with a slash', async () => {
 		await expect(
 			calls().storefronts.get(ctx(), { storefront_id: '../2' }),
