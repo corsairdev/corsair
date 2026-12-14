@@ -24,6 +24,24 @@ function signed(
 	};
 	return { headers, rawBody, query: {}, url: 'https://example.test' };
 }
+const importCounts = {
+	import_id: 'import_123',
+	batch_id: 'batch_123',
+	status: 'completed',
+	total_rows: 100,
+	processed_count: 100,
+	added_count: 70,
+	updated_count: 20,
+	skipped_count: 8,
+	failed_count: 2,
+	duplicate_rows: 6,
+	total_chunks: 5,
+	completed_chunks: 5,
+	failed_chunks: 0,
+	skipped_reasons: { duplicate_csv_row: 6, already_unsubscribed: 2 },
+	failed_reasons: { invalid_email_domain: 2 },
+	completed_at: '2026-08-25T12:00:00.000Z',
+};
 const routes = [
 	[
 		'email.sent',
@@ -275,7 +293,7 @@ const routes = [
 			id: 'evt_123',
 			object: 'event',
 			created_at: '2026-11-18T12:00:00Z',
-			data: { subscriber_id: 'sub_123' },
+			data: importCounts,
 		},
 	],
 	[
@@ -386,7 +404,11 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 							sent: {
 								before(context, args) {
 									calls.push('before');
-									return { ctx: context, args, passToAfter: 'verified' };
+									return {
+										ctx: { ...context, key: 'hook-key' },
+										args,
+										passToAfter: 'verified',
+									};
 								},
 								after(_context, response, marker) {
 									expect(response.success).toBe(true);
@@ -432,4 +454,76 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 	} finally {
 		cleanup();
 	}
+});
+it('keeps import reconciliation in both hooks and excludes file names and personal data', async () => {
+	const calls: string[] = [];
+	const app = createCorsair({
+		plugins: [
+			sequenzy({
+				webhookHooks: {
+					subscriberImport: {
+						completed: {
+							before(ctx, args) {
+								expect(args.payload.data).toEqual(importCounts);
+								calls.push('before');
+								return { ctx, args };
+							},
+							after(_ctx, result) {
+								expect(result.data?.data).toEqual(importCounts);
+								calls.push('after');
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const event = {
+		type: 'subscriber_import.completed',
+		id: 'evt_123',
+		object: 'event',
+		created_at: importCounts.completed_at,
+		data: { ...importCounts, file_name: 'private', email: 'private' },
+	};
+	const req = signed(JSON.stringify(event));
+	expect(webhookContract.verify(req, secret)).toBe(true);
+	expect(
+		await processWebhook(app, {}, req.rawBody, undefined, {
+			plugin: 'sequenzy',
+			hubVerified: true,
+		}),
+	).toMatchObject({ response: { success: true } });
+	expect(calls).toEqual(['before', 'after']);
+	expect(
+		sequenzyWebhookSchemas['subscriberImport.completed'].payload.safeParse({
+			...event,
+			data: { ...importCounts, failed_count: -1 },
+		}).success,
+	).toBe(false);
+});
+it('revalidates a hook replacement payload after the verified handoff', async () => {
+	const app = createCorsair({
+		plugins: [
+			sequenzy({
+				webhookHooks: {
+					email: {
+						sent: {
+							before(ctx, args) {
+								return {
+									ctx: { ...ctx, key: 'working-key' },
+									args: { ...args, payload: { ...args.payload, id: '' } },
+								};
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	expect(
+		await processWebhook(app, {}, JSON.stringify(payload), undefined, {
+			plugin: 'sequenzy',
+			hubVerified: true,
+		}),
+	).toMatchObject({ response: { success: false, statusCode: 400 } });
 });

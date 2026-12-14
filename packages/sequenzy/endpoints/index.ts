@@ -583,13 +583,21 @@ const outputBulkSubscriberTagResponse = z.object({
 	triggeredAutomations: z.boolean().nullish(),
 	message: z.string().nullish(),
 });
-const inputBulkSubscriberTagRequest = z.strictObject({
-	tags: z.array(z.string().min(1)).min(1).max(25),
-	emails: z.array(z.email()).optional(),
-	externalIds: z.array(z.string()).optional(),
-	subscriberIds: z.array(z.string()).optional(),
-	triggerAutomations: z.boolean().optional(),
-});
+const inputBulkSubscriberTagRequest = z
+	.strictObject({
+		tags: z.array(z.string().min(1)).min(1).max(25),
+		emails: z.array(z.email()).optional(),
+		externalIds: z.array(z.string().trim().min(1)).optional(),
+		subscriberIds: z.array(z.string().trim().min(1)).optional(),
+		triggerAutomations: z.boolean().optional(),
+	})
+	.refine(({ emails, externalIds, subscriberIds }) => {
+		const total =
+			(emails?.length ?? 0) +
+			(externalIds?.length ?? 0) +
+			(subscriberIds?.length ?? 0);
+		return total >= 1 && total <= 500;
+	}, 'Provide 1 to 500 subscriber identifiers');
 const outputFilterLeaf = z.object({
 	kind: z.enum(['filter']).nullish(),
 	id: z.string(),
@@ -3438,6 +3446,31 @@ const outputOutboundWebhookDeliveryAttempt = z.object({
 	durationMs: z.int().nullable().optional(),
 	createdAt: z.string().nullish(),
 });
+function hasSubscriber({
+	email,
+	externalId,
+}: {
+	email?: string | null;
+	externalId?: string | null;
+}) {
+	return Boolean(email || externalId?.trim());
+}
+function hasSingleContentSource({
+	subject,
+	html,
+	prompt,
+	blocks,
+}: {
+	subject?: string;
+	html?: string;
+	prompt?: string;
+	blocks?: unknown[];
+}) {
+	const sources = [html, prompt, blocks].filter((v) => v !== undefined);
+	return (
+		sources.length === 1 && (prompt !== undefined || Boolean(subject?.trim()))
+	);
+}
 const operations = {
 	'emails.create': operation(
 		'emails.create',
@@ -4564,24 +4597,26 @@ const operations = {
 		'POST',
 		'/subscribers/events/bulk',
 		z.strictObject({
-			body: z.strictObject({
-				email: z.email().optional(),
-				externalId: z.string().optional(),
-				firstName: z.string().optional(),
-				lastName: z.string().optional(),
-				events: z
-					.array(
-						z.strictObject({
-							name: z.string().min(1),
-							properties: z.record(z.string(), z.json()).optional(),
-							occurredAt: z.iso.datetime({ offset: true }).optional(),
-							eventId: z.string().optional(),
-						}),
-					)
-					.min(1)
-					.max(500),
-				customAttributes: z.record(z.string(), z.json()).optional(),
-			}),
+			body: z
+				.strictObject({
+					email: z.email().optional(),
+					externalId: z.string().optional(),
+					firstName: z.string().optional(),
+					lastName: z.string().optional(),
+					events: z
+						.array(
+							z.strictObject({
+								name: z.string().min(1),
+								properties: z.record(z.string(), z.json()).optional(),
+								occurredAt: z.iso.datetime({ offset: true }).optional(),
+								eventId: z.string().optional(),
+							}),
+						)
+						.min(1)
+						.max(500),
+					customAttributes: z.record(z.string(), z.json()).optional(),
+				})
+				.refine(hasSubscriber, 'Provide an email or an existing externalId'),
 		}),
 		z.object({
 			success: z.boolean(),
@@ -4625,17 +4660,22 @@ const operations = {
 			body: z.strictObject({
 				events: z
 					.array(
-						z.strictObject({
-							email: z.email().nullable().optional(),
-							externalId: z.string().nullable().optional(),
-							name: z.string().min(1),
-							properties: z.record(z.string(), z.json()).optional(),
-							occurredAt: z.iso
-								.datetime({ offset: true })
-								.nullable()
-								.optional(),
-							eventId: z.string().min(1),
-						}),
+						z
+							.strictObject({
+								email: z.email().nullable().optional(),
+								externalId: z.string().nullable().optional(),
+								name: z.string().min(1),
+								properties: z.record(z.string(), z.json()).optional(),
+								occurredAt: z.iso
+									.datetime({ offset: true })
+									.nullable()
+									.optional(),
+								eventId: z.string().min(1),
+							})
+							.refine(
+								hasSubscriber,
+								'Provide an email or an existing externalId for each event',
+							),
 					)
 					.min(1)
 					.max(25),
@@ -4835,19 +4875,24 @@ const operations = {
 		'POST',
 		'/transactional',
 		z.strictObject({
-			body: z.strictObject({
-				html: z.string().optional(),
-				blocks: z.array(inputEmailBlock).optional(),
-				labels: z.array(z.string().min(1).max(255)).optional(),
-				name: z.string().min(1),
-				slug: z.string().optional(),
-				subject: z.string().optional(),
-				previewText: z.string().nullable().optional(),
-				prompt: z.string().min(1).optional(),
-				style: z.string().optional(),
-				tone: z.string().optional(),
-				enabled: z.boolean().optional(),
-			}),
+			body: z
+				.strictObject({
+					html: z.string().min(1).optional(),
+					blocks: z.array(inputEmailBlock).min(1).optional(),
+					labels: z.array(z.string().min(1).max(255)).optional(),
+					name: z.string().min(1),
+					slug: z.string().optional(),
+					subject: z.string().optional(),
+					previewText: z.string().nullable().optional(),
+					prompt: z.string().min(1).optional(),
+					style: z.string().optional(),
+					tone: z.string().optional(),
+					enabled: z.boolean().optional(),
+				})
+				.refine(
+					hasSingleContentSource,
+					'Choose exactly one of prompt, html or blocks. Include subject with html or blocks.',
+				),
 		}),
 		z.object({
 			success: z.boolean(),
@@ -5916,7 +5961,7 @@ const operations = {
 		}),
 		outputCheckEmailResponse,
 		'Check template.',
-		'destructive',
+		'read',
 	),
 	'templates.render': operation(
 		'templates.render',
@@ -7001,19 +7046,24 @@ const operations = {
 		'POST',
 		'/templates',
 		z.strictObject({
-			body: z.strictObject({
-				name: z.string().min(1),
-				subject: z.string().optional(),
-				previewText: z.string().nullable().optional(),
-				html: z.string().optional(),
-				blocks: z.array(z.record(z.string(), z.json())).optional(),
-				prompt: z.string().min(1).optional(),
-				style: z.string().optional(),
-				tone: z.string().optional(),
-				labels: z.array(z.string()).optional(),
-				label: z.array(z.string().min(1)).optional(),
-				isTemplate: z.boolean().optional(),
-			}),
+			body: z
+				.strictObject({
+					name: z.string().min(1),
+					subject: z.string().optional(),
+					previewText: z.string().nullable().optional(),
+					html: z.string().min(1).optional(),
+					blocks: z.array(z.record(z.string(), z.json())).min(1).optional(),
+					prompt: z.string().min(1).optional(),
+					style: z.string().optional(),
+					tone: z.string().optional(),
+					labels: z.array(z.string()).optional(),
+					label: z.array(z.string().min(1)).optional(),
+					isTemplate: z.boolean().optional(),
+				})
+				.refine(
+					hasSingleContentSource,
+					'Choose exactly one of prompt, html or blocks. Include subject with html or blocks.',
+				),
 		}),
 		z.object({
 			success: z.boolean(),

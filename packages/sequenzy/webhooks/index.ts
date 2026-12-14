@@ -33,6 +33,27 @@ function event<T extends string>(name: T) {
 		}),
 	});
 }
+// The filename and per-subscriber details are private. Retain aggregate outcomes only.
+const count = z.int().nonnegative();
+const reasonCounts = z.record(z.string().regex(/^[a-z0-9_]+$/i), count);
+const importSummary = z.object({
+	import_id: identifier,
+	batch_id: identifier.nullish(),
+	status: identifier,
+	total_rows: count,
+	processed_count: count.optional(),
+	added_count: count,
+	updated_count: count,
+	skipped_count: count,
+	failed_count: count,
+	duplicate_rows: count.optional(),
+	total_chunks: count.optional(),
+	completed_chunks: count.optional(),
+	failed_chunks: count.optional(),
+	skipped_reasons: reasonCounts.nullish(),
+	failed_reasons: reasonCounts.nullish(),
+	completed_at: identifier.nullish(),
+});
 function metadata<S extends z.ZodType>(schema: S, description: string) {
 	return { payload: schema, response: schema, description };
 }
@@ -123,7 +144,7 @@ export const sequenzyWebhookSchemas = {
 		'Receive the signed subscriber.list_unsubscribed event.',
 	),
 	'subscriberImport.completed': metadata(
-		event('subscriber_import.completed'),
+		event('subscriber_import.completed').extend({ data: importSummary }),
 		'Receive the signed subscriber_import.completed event.',
 	),
 	'sequence.finished': metadata(
@@ -456,7 +477,6 @@ function guard<T>(
 			// On failure, let the normal handler return its original 401 or 400.
 			const result = await receiver.handler(ctx, args);
 			if (!result.success || result.data === undefined) return { ctx, args };
-			const signingKey = ctx.key;
 			const next = await before(
 				{ ...ctx },
 				{
@@ -468,9 +488,8 @@ function guard<T>(
 			if (next.continue === false) return next;
 			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
 			const request = { ...args, payload: next.args.payload };
-			// Hub authentication does not depend on the provider signing key.
-			if (args.hubVerified === true || next.ctx.key === signingKey)
-				verified.add(request);
+			// Authentication belongs to this one-use request, independent of the hook context.
+			verified.add(request);
 			return { ...next, args: request };
 		},
 	};

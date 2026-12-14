@@ -123,7 +123,7 @@ pnpm add @corsair-dev/sequenzy
 | `tags.list` | `sequenzy.api.tags.list` | `read` | List tags. |
 | `tags.merge` | `sequenzy.api.tags.merge` | `destructive` | Merge tags. |
 | `tags.update` | `sequenzy.api.tags.update` | `write` | Update tag. |
-| `templates.check` | `sequenzy.api.templates.check` | `destructive` | Check template. |
+| `templates.check` | `sequenzy.api.templates.check` | `read` | Check template. |
 | `templates.create` | `sequenzy.api.templates.create` | `write` | Create template. |
 | `templates.delete` | `sequenzy.api.templates.delete` | `destructive` | Delete template. |
 | `templates.get` | `sequenzy.api.templates.get` | `read` | Get template. |

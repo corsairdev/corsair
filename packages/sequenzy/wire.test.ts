@@ -1050,7 +1050,7 @@ it('subscribers.bulkAddSubscriberTags sends the documented POST request', async 
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = sequenzyEndpointInputSchemas[
 		'subscribers.bulkAddSubscriberTags'
-	].parse({ body: { tags: ['example'] } });
+	].parse({ body: { tags: ['example'], emails: ['customer@example.com'] } });
 	expect(await api.subscribers.bulkAddSubscriberTags(input)).toEqual(fixture);
 	expect(
 		sequenzyEndpointMeta['subscribers.bulkAddSubscriberTags'].riskLevel,
@@ -1072,7 +1072,10 @@ it('subscribers.bulkAddSubscriberTags sends the documented POST request', async 
 	expect(init?.method).toBe('POST');
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
-	expect(JSON.parse(String(init?.body))).toEqual({ tags: ['example'] });
+	expect(JSON.parse(String(init?.body))).toEqual({
+		tags: ['example'],
+		emails: ['customer@example.com'],
+	});
 });
 
 it('subscribers.bulkRemoveSubscriberTags sends the documented POST request', async () => {
@@ -1082,7 +1085,7 @@ it('subscribers.bulkRemoveSubscriberTags sends the documented POST request', asy
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = sequenzyEndpointInputSchemas[
 		'subscribers.bulkRemoveSubscriberTags'
-	].parse({ body: { tags: ['example'] } });
+	].parse({ body: { tags: ['example'], emails: ['customer@example.com'] } });
 	expect(await api.subscribers.bulkRemoveSubscriberTags(input)).toEqual(
 		fixture,
 	);
@@ -1106,7 +1109,10 @@ it('subscribers.bulkRemoveSubscriberTags sends the documented POST request', asy
 	expect(init?.method).toBe('POST');
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
-	expect(JSON.parse(String(init?.body))).toEqual({ tags: ['example'] });
+	expect(JSON.parse(String(init?.body))).toEqual({
+		tags: ['example'],
+		emails: ['customer@example.com'],
+	});
 });
 
 it('subscribers.triggerEvent sends the documented POST request', async () => {
@@ -1151,7 +1157,12 @@ it('subscribers.triggerEventsBulk sends the documented POST request', async () =
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = sequenzyEndpointInputSchemas[
 		'subscribers.triggerEventsBulk'
-	].parse({ body: { events: [{ name: 'Weekly updates' }] } });
+	].parse({
+		body: {
+			email: 'customer@example.com',
+			events: [{ name: 'Weekly updates' }],
+		},
+	});
 	expect(await api.subscribers.triggerEventsBulk(input)).toEqual(fixture);
 	expect(sequenzyEndpointMeta['subscribers.triggerEventsBulk'].riskLevel).toBe(
 		'destructive',
@@ -1174,6 +1185,7 @@ it('subscribers.triggerEventsBulk sends the documented POST request', async () =
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(JSON.parse(String(init?.body))).toEqual({
+		email: 'customer@example.com',
 		events: [{ name: 'Weekly updates' }],
 	});
 });
@@ -1186,7 +1198,15 @@ it('subscribers.importSubscriberEvents sends the documented POST request', async
 	const input = sequenzyEndpointInputSchemas[
 		'subscribers.importSubscriberEvents'
 	].parse({
-		body: { events: [{ name: 'Weekly updates', eventId: 'example' }] },
+		body: {
+			events: [
+				{
+					name: 'Weekly updates',
+					eventId: 'example',
+					email: 'customer@example.com',
+				},
+			],
+		},
 	});
 	expect(await api.subscribers.importSubscriberEvents(input)).toEqual(fixture);
 	expect(
@@ -1210,7 +1230,13 @@ it('subscribers.importSubscriberEvents sends the documented POST request', async
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(JSON.parse(String(init?.body))).toEqual({
-		events: [{ name: 'Weekly updates', eventId: 'example' }],
+		events: [
+			{
+				name: 'Weekly updates',
+				eventId: 'example',
+				email: 'customer@example.com',
+			},
+		],
 	});
 });
 
@@ -1403,7 +1429,13 @@ it('transactional.createEmail sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture, { status: 201 }));
 	const input = sequenzyEndpointInputSchemas['transactional.createEmail'].parse(
-		{ body: { name: 'Weekly updates' } },
+		{
+			body: {
+				name: 'Weekly updates',
+				subject: 'Weekly updates',
+				html: '<p>Your weekly summary is ready.</p>',
+			},
+		},
 	);
 	expect(await api.transactional.createEmail(input)).toEqual(fixture);
 	expect(sequenzyEndpointMeta['transactional.createEmail'].riskLevel).toBe(
@@ -1426,7 +1458,11 @@ it('transactional.createEmail sends the documented POST request', async () => {
 	expect(init?.method).toBe('POST');
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
-	expect(JSON.parse(String(init?.body))).toEqual({ name: 'Weekly updates' });
+	expect(JSON.parse(String(init?.body))).toEqual({
+		name: 'Weekly updates',
+		subject: 'Weekly updates',
+		html: '<p>Your weekly summary is ready.</p>',
+	});
 });
 
 it('transactional.getEmail sends the documented GET request', async () => {
@@ -2527,7 +2563,7 @@ it('templates.check sends the documented POST request', async () => {
 		body: { subscriberId: 'example' },
 	});
 	expect(await api.templates.check(input)).toEqual(fixture);
-	expect(sequenzyEndpointMeta['templates.check'].riskLevel).toBe('destructive');
+	expect(sequenzyEndpointMeta['templates.check'].riskLevel).toBe('read');
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
@@ -3837,7 +3873,11 @@ it('templates.create sends the documented POST request', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = sequenzyEndpointInputSchemas['templates.create'].parse({
-		body: { name: 'Weekly updates' },
+		body: {
+			name: 'Weekly updates',
+			subject: 'Weekly updates',
+			html: '<p>Your weekly summary is ready.</p>',
+		},
 	});
 	expect(await api.templates.create(input)).toEqual(fixture);
 	expect(sequenzyEndpointMeta['templates.create'].riskLevel).toBe('write');
@@ -3858,7 +3898,11 @@ it('templates.create sends the documented POST request', async () => {
 	expect(init?.method).toBe('POST');
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
-	expect(JSON.parse(String(init?.body))).toEqual({ name: 'Weekly updates' });
+	expect(JSON.parse(String(init?.body))).toEqual({
+		name: 'Weekly updates',
+		subject: 'Weekly updates',
+		html: '<p>Your weekly summary is ready.</p>',
+	});
 });
 
 it('templates.get sends the documented GET request', async () => {
@@ -4431,4 +4475,66 @@ it('requires a subscriber identifier before contacting the API', () => {
 			body: { firstName: 'Alex' },
 		}).success,
 	).toBe(false);
+});
+it('permits a rules-only template check in readonly mode', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ success: true }));
+	const readonly = createCorsair({
+		plugins: [sequenzy({ key, permissions: { mode: 'readonly' } })],
+	});
+	expect(
+		await readonly.sequenzy.api.templates.check({
+			templateId: 'example',
+			body: { links: false },
+		}),
+	).toEqual({ success: true });
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it.each(['templates.create', 'transactional.createEmail'] as const)(
+	'checks content sources for %s',
+	(path) => {
+		const valid = (body: Record<string, unknown>) =>
+			sequenzyEndpointInputSchemas[path].safeParse({
+				body: { name: 'Order', ...body },
+			}).success;
+		const html = '<p>Hello</p>';
+		expect(valid({})).toBe(false);
+		expect(valid({ html })).toBe(false);
+		expect(valid({ html, subject: 'Order', prompt: 'Welcome' })).toBe(false);
+		expect(valid({ prompt: 'Welcome' })).toBe(true);
+		expect(valid({ html, subject: 'Order' })).toBe(true);
+	},
+);
+it.each([
+	'subscribers.bulkAddSubscriberTags',
+	'subscribers.bulkRemoveSubscriberTags',
+] as const)('requires 1 to 500 targets for %s', (path) => {
+	const valid = (body: Record<string, unknown>) =>
+		sequenzyEndpointInputSchemas[path].safeParse({
+			body: { tags: ['example'], ...body },
+		}).success;
+	expect(valid({})).toBe(false);
+	expect(valid({ emails: [] })).toBe(false);
+	expect(valid({ externalIds: [''] })).toBe(false);
+	const subscriberIds = Array.from({ length: 499 }, (_, i) => String(i));
+	expect(valid({ subscriberIds, externalIds: ['abc'] })).toBe(true);
+	expect(valid({ subscriberIds, externalIds: ['abc', 'xyz'] })).toBe(false);
+});
+it('checks each import row and the bulk event recipient', () => {
+	const event = { name: 'purchase', eventId: 'evt_1' };
+	const bulk = sequenzyEndpointInputSchemas['subscribers.triggerEventsBulk'];
+	const batch =
+		sequenzyEndpointInputSchemas['subscribers.importSubscriberEvents'];
+	expect(bulk.safeParse({ body: { events: [event] } }).success).toBe(false);
+	expect(
+		bulk.safeParse({ body: { events: [event], externalId: 'existing' } })
+			.success,
+	).toBe(true);
+	const existing = { ...event, externalId: 'existing' };
+	expect(
+		batch.safeParse({ body: { events: [existing, { ...event, email: null }] } })
+			.success,
+	).toBe(false);
+	expect(batch.safeParse({ body: { events: [existing] } }).success).toBe(true);
 });

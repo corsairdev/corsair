@@ -15,6 +15,14 @@ examples:
   write:
     path: tags.create
     args: {"body":{"name":"Weekly updates"}}
+apiNotes:
+  subscribers.importSubscriberEvents: Give each event a stable eventId and an email or externalId. An externalId alone must resolve to an existing subscriber.
+  subscribers.triggerEventsBulk: Identify the subscriber by email or an existing externalId. Use an email to create a new subscriber.
+  subscribers.bulkAddSubscriberTags: Supply 1 to 500 subscriber identifiers across emails, externalIds and subscriberIds.
+  subscribers.bulkRemoveSubscriberTags: Supply 1 to 500 subscriber identifiers across emails, externalIds and subscriberIds.
+  templates.create: Choose exactly one of html, blocks or prompt. Include subject with html or blocks.
+  transactional.createEmail: Choose exactly one of html, blocks or prompt. Include subject with html or blocks.
+  templates.check: Check a template without sending or changing it. Set links to false for a rules-only check.
 apiExamples:
   emails.create:
     args: {"body":{"name":"Weekly updates","subject":"example"}}
@@ -75,15 +83,15 @@ apiExamples:
   subscribers.bulkUpdate:
     args: {"body":{"subscribers":[{"email":"customer@example.com","firstName":"Alex"}]}}
   subscribers.bulkAddSubscriberTags:
-    args: {"body":{"tags":["example"]}}
+    args: {"body":{"tags":["example"],"emails":["customer@example.com"]}}
   subscribers.bulkRemoveSubscriberTags:
-    args: {"body":{"tags":["example"]}}
+    args: {"body":{"tags":["example"],"emails":["customer@example.com"]}}
   subscribers.triggerEvent:
     args: {"body":{"event":"example","email":"customer@example.com"}}
   subscribers.triggerEventsBulk:
-    args: {"body":{"events":[{"name":"Weekly updates"}]}}
+    args: {"body":{"events":[{"name":"Weekly updates"}],"email":"customer@example.com"}}
   subscribers.importSubscriberEvents:
-    args: {"body":{"events":[{"name":"Weekly updates","eventId":"example"}]}}
+    args: {"body":{"events":[{"name":"Weekly updates","eventId":"example","email":"customer@example.com"}]}}
   segments.list:
     args: {}
   segments.create:
@@ -97,7 +105,7 @@ apiExamples:
   transactional.listEmails:
     args: {}
   transactional.createEmail:
-    args: {"body":{"name":"Weekly updates"}}
+    args: {"body":{"name":"Weekly updates","subject":"Weekly updates","html":"<p>Your weekly summary is ready.</p>"}}
   transactional.getEmail:
     args: {"idOrSlug":"example"}
   transactional.updateEmail:
@@ -243,7 +251,7 @@ apiExamples:
   templates.list:
     args: {"limit":1,"page":1}
   templates.create:
-    args: {"body":{"name":"Weekly updates"}}
+    args: {"body":{"name":"Weekly updates","subject":"Weekly updates","html":"<p>Your weekly summary is ready.</p>"}}
   templates.get:
     args: {"templateId":"example"}
   templates.update:
