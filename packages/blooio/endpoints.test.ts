@@ -278,3 +278,95 @@ it('stores a signing secret only on request and never returns it', async () => {
 		cleanup();
 	}
 });
+
+it('distinguishes a broken response stream from malformed JSON without leaking details', async () => {
+	const broken = () =>
+		new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.error(new Error(key));
+			},
+		});
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(broken()))
+		.mockResolvedValueOnce(new Response('{'))
+		.mockResolvedValueOnce(new Response(broken(), { status: 401 }));
+	await expect(api.channels.list({})).rejects.toThrow(
+		/^Blooio connection failed or timed out$/,
+	);
+	await expect(api.channels.list({})).rejects.toThrow(
+		/Invalid Blooio .* response/,
+	);
+	await expect(api.channels.list({})).rejects.toMatchObject({ status: 401 });
+	expect(wire).toHaveBeenCalledTimes(3);
+});
+
+it('checks account encryption before registering a webhook that returns a secret once', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'blooio');
+		const account = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 2).toString('base64'),
+			plugins: [blooio({ key, permissions: { mode: 'open' } })],
+		}).blooio;
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}));
+		await expect(
+			account.api.webhooks.create({
+				body: { url: 'https://example.com/hook' },
+				replaceSigningSecret: true,
+			}),
+		).rejects.toThrow(/encryption/);
+		expect(wire).not.toHaveBeenCalled();
+	} finally {
+		cleanup();
+	}
+});
+it.each(['messages.send', 'channels.sendMessage'] as const)(
+	'keeps the per-recipient preview for %s',
+	async (method) => {
+		const preview = {
+			data: [
+				{ dry_run: true, would_send: true },
+				{ dry_run: true, would_send: false },
+			],
+			fan_out: true,
+			sent: 0,
+			failed: 0,
+			dry_run: true,
+		};
+		const body = {
+			to: ['+12025550122', '+12025550123'],
+			text: 'Welcome',
+			dry_run: true,
+		};
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(preview));
+		const result =
+			method === 'messages.send'
+				? await api.messages.send({ body })
+				: await api.channels.sendMessage({ channel: 'ch_example', body });
+		expect(result).toEqual(preview);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+it('keeps area code matching information for available numbers', async () => {
+	const available = {
+		data: [
+			{
+				area_code: '202',
+				matched: true,
+				custom_order: false,
+				auto_assigned: false,
+				zip_code: '20001',
+			},
+		],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(available));
+	expect(await api.channels.listAvailableBlooioNumbers({})).toEqual(available);
+});

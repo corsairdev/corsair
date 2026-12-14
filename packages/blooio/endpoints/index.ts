@@ -4,6 +4,8 @@ import { send } from '../client';
 import type { BlooioContext } from '../index';
 
 function operation<
+	// Only the endpoint's input schema knows its parameters. Keep those types
+	// on I and require a record here so the shared transport can enumerate it.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -29,10 +31,21 @@ function operation<
 					(parsed.error.issues[0]?.path.join('.') || 'root'),
 			);
 
+		// The validated shapes differ. Extract only the local storage flag and
+		// leave all operation-specific fields intact for the transport.
 		const args: Record<string, unknown> = parsed.data;
 		const { replaceSigningSecret, ...request } = args;
-		if (replaceSigningSecret && !ctx.keys?.set_webhook_signature)
-			throw new Error('Connect an account before storing a webhook secret');
+		if (replaceSigningSecret) {
+			// The provider returns this secret only once. Verify storage before creating anything.
+			if (
+				!ctx.keys?.set_webhook_signature ||
+				!(await ctx.keys.get_dek?.().catch(() => undefined))
+			) {
+				throw new Error(
+					'Set up account encryption before storing a webhook secret',
+				);
+			}
+		}
 		const response = await send(ctx.key, method, path, request);
 
 		const result = output.safeParse(response);
@@ -637,6 +650,12 @@ const outputFanOutResult = z.object({
 	dry_run: z.boolean().optional(),
 	routing: outputRoutingMetadata.optional(),
 });
+// A dry run can describe one or many recipients. A single preview must
+// never consume a fan-out response and strip its per-recipient outcomes.
+const sendResult = z.union([
+	outputFanOutResult,
+	outputMessageSendResult.safeExtend({ data: z.never().optional() }),
+]);
 const outputLocationContact = z
 	.object({
 		handle: z.string().optional(),
@@ -2214,32 +2233,22 @@ const operations = {
 		}),
 		z.object({
 			data: z.array(
-				z.union([
-					z
-						.object({
-							masked_national: z.string().nullable().optional(),
-							area_code: z.string().nullable().optional(),
-							country_code: z.string().nullable().optional(),
-							phone_number_country: z.string().nullable().optional(),
-							location: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
-					z
-						.object({
-							area_code: z.string().optional(),
-							matched: z.boolean().optional(),
-							custom_order: z.boolean().optional(),
-							auto_assigned: z.boolean().optional(),
-							zip_code: z.string().optional(),
-						})
-						.refine(
-							(value) => Object.keys(value).length > 0,
-							'Missing result fields',
-						),
-				]),
+				z
+					.object({
+						masked_national: z.string().nullish(),
+						area_code: z.string().nullish(),
+						country_code: z.string().nullish(),
+						phone_number_country: z.string().nullish(),
+						location: z.string().optional(),
+						matched: z.boolean().optional(),
+						custom_order: z.boolean().optional(),
+						auto_assigned: z.boolean().optional(),
+						zip_code: z.string().optional(),
+					})
+					.refine(
+						(value) => Object.keys(value).length > 0,
+						'Missing result fields',
+					),
 			),
 			matched_count: z.int().optional(),
 			custom_order_count: z.int().optional(),
@@ -2382,7 +2391,7 @@ const operations = {
 				'Provide message content',
 			),
 		}),
-		z.union([outputMessageSendResult, outputFanOutResult]),
+		sendResult,
 		'Send a message on a specific channel.',
 		'destructive',
 	),
@@ -3233,7 +3242,7 @@ const operations = {
 				'Provide message content',
 			),
 		}),
-		z.union([outputMessageSendResult, outputFanOutResult]),
+		sendResult,
 		'Send a message.',
 		'destructive',
 	),
