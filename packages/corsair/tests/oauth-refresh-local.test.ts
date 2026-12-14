@@ -1,4 +1,5 @@
 import { refreshOAuthTokensLocal } from '../core/auth/oauth-refresh-local';
+import { refreshFlight } from '../core/auth/single-flight';
 
 type Captured = { url: string; init: RequestInit };
 
@@ -153,5 +154,50 @@ describe('refreshOAuthTokensLocal', () => {
 				refreshToken: 'rt',
 			}),
 		).rejects.toThrow(/invalid_grant/);
+	});
+
+	const input = {
+		tokenUrl: 'https://example.test/oauth/token',
+		clientId: 'cid',
+		clientSecret: 'sec',
+		refreshToken: 'rt',
+		timeoutMs: 50,
+	};
+
+	it('aborts a token request that never answers and clears the refresh flight', async () => {
+		let signal: AbortSignal | undefined;
+		jest.spyOn(global, 'fetch').mockImplementation((_url, init) => {
+			signal = init?.signal ?? undefined;
+			return new Promise(() => {});
+		});
+		const keys = {};
+		const first = refreshFlight(keys, 'oauth', () =>
+			refreshOAuthTokensLocal(input),
+		);
+		// A second caller joins the same flight instead of starting its own.
+		const joined = refreshFlight(keys, 'oauth', () =>
+			Promise.resolve('unused'),
+		);
+		await expect(first).rejects.toThrow('timed out after 50 ms');
+		await expect(joined).rejects.toThrow('timed out after 50 ms');
+		expect(signal?.aborted).toBe(true);
+		// The next refresh runs again rather than joining the stuck one.
+		stubFetch({ access_token: 'at-2' });
+		await expect(
+			refreshFlight(keys, 'oauth', () => refreshOAuthTokensLocal(input)),
+		).resolves.toMatchObject({ access_token: 'at-2' });
+	});
+
+	it('bounds a response body that never finishes', async () => {
+		for (const status of [200, 400]) {
+			// A body stream that is never closed, so text() never settles.
+			const body = new ReadableStream({ start() {} });
+			jest
+				.spyOn(global, 'fetch')
+				.mockResolvedValue(new Response(body, { status }));
+			await expect(refreshOAuthTokensLocal(input)).rejects.toThrow(
+				'timed out after 50 ms',
+			);
+		}
 	});
 });
