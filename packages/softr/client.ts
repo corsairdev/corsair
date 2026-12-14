@@ -284,7 +284,6 @@ function scalarFields(
 	if (!source) return [];
 	const fields: { key: string; value: string }[] = [];
 	for (const [key, raw] of Object.entries(source)) {
-		if (fields.length >= 12) break;
 		if (
 			typeof raw !== 'string' &&
 			typeof raw !== 'number' &&
@@ -294,7 +293,7 @@ function scalarFields(
 		}
 		const shown = String(raw);
 		if (secret && shown.includes(secret)) continue;
-		fields.push({ key, value: shown.slice(0, 120) });
+		fields.push({ key, value: shown });
 	}
 	return fields;
 }

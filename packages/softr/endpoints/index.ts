@@ -15,12 +15,13 @@ import {
 	softrQuery,
 	softrRequest,
 } from '../client';
+import { EndpointInputSchemas, EndpointOutputSchemas } from './types';
 
 function keyOf(ctx: SoftrContext): string {
 	return ctx.key;
 }
 
-export const softrEndpointsNested = {
+const handlers = {
 	databases: {
 		list: async (ctx: SoftrContext) =>
 			projectDatabases(
@@ -361,3 +362,27 @@ export const softrEndpointsNested = {
 			),
 	},
 } as const;
+
+type Handler = (ctx: SoftrContext, input: unknown) => Promise<unknown>;
+
+// Handlers receive the caller's raw input and return a projection of the
+// provider's JSON, so both sides are parsed here against the declared schemas.
+function withSchemas<T extends Record<string, Record<string, unknown>>>(
+	nested: T,
+): T {
+	const checked: Record<string, Record<string, Handler>> = {};
+	for (const [group, operations] of Object.entries(nested)) {
+		const wrapped: Record<string, Handler> = {};
+		for (const [name, handler] of Object.entries(operations)) {
+			const id = `${group}.${name}` as keyof typeof EndpointInputSchemas;
+			const input = EndpointInputSchemas[id];
+			const output = EndpointOutputSchemas[id];
+			wrapped[name] = async (ctx, raw) =>
+				output.parse(await (handler as Handler)(ctx, input.parse(raw ?? {})));
+		}
+		checked[group] = wrapped;
+	}
+	return checked as T;
+}
+
+export const softrEndpointsNested = withSchemas(handlers);

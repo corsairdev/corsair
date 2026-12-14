@@ -311,6 +311,21 @@ describe('softr endpoints', () => {
 		});
 	});
 
+	it('returns full record values', async () => {
+		const long = 'x'.repeat(400);
+		const fields = Object.fromEntries(
+			Array.from({ length: 15 }, (_, index) => [`fd_${index}`, long]),
+		);
+		mockRequest.mockResolvedValue({ data: { id: 'rc_1', fields } });
+		const result = await calls().records.get(ctx(), {
+			database_id: 'db_1',
+			table_id: 'tb_1',
+			record_id: 'rc_1',
+		});
+		expect(result.records[0]?.fields).toHaveLength(15);
+		expect(result.records[0]?.fields[0]?.value).toBe(long);
+	});
+
 	it('rejects a malformed response', async () => {
 		mockRequest.mockResolvedValue({ data: [null] });
 		await expect(calls().databases.list(ctx())).rejects.toThrow(
