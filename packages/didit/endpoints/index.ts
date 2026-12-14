@@ -183,7 +183,24 @@ const sessionEvent = z.object({
 	device_info: record.nullish(),
 	file_url: z.string().nullish(),
 });
+const listSession = session.extend({
+	didit_internal_id: text.nullish(),
+	features: z
+		.array(z.object({ feature: text, status: z.string().nullish() }))
+		.nullish(),
+});
 const decision = session.extend({
+	status_override: z
+		.object({
+			overridden_at: z.string().nullish(),
+			automatic_status: z.string().nullish(),
+		})
+		.nullish(),
+	assignee: z
+		.object({ email: z.string().nullish(), assigned_at: z.string().nullish() })
+		.nullish(),
+	waiting_since: z.string().nullish(),
+	sla_due_at: z.string().nullish(),
 	...reports,
 	reviews: z.array(record).nullish(),
 	resubmissions: z.array(resubmission).optional(),
@@ -358,7 +375,7 @@ const operations = {
 			euuid: uuid.optional(),
 			organization_name: z.string().optional(),
 		}),
-		page(session),
+		page(listSession),
 		'read',
 		'Find verification sessions by workflow, time, status, identity and review filters.',
 	),
@@ -572,12 +589,15 @@ const operations = {
 				.optional(),
 		}),
 		session.extend({
+			session_token: z.string().nullish(),
+			metadata: z.json().optional(),
+			callback: z.string().nullish(),
 			url: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
 			workflow_version: z.int().nullish(),
 		}),
 		'destructive',
-		'Start a billable verification and return its private verification link.',
+		'Start a billable verification. Keep the returned session token and verification link private.',
 	),
 	'sessions.get': operation(
 		'sessions.get',
@@ -793,15 +813,18 @@ const operations = {
 		z
 			.strictObject({
 				idempotencyKey: token.optional(),
-				vendor_data_list: z.array(z.string()).min(1).optional(),
+				vendor_data_list: z
+					.array(z.string().refine((v) => v.trim().length > 0))
+					.min(1)
+					.optional(),
 				didit_internal_id_list: z.array(uuid).min(1).optional(),
 				retain_face_embeddings: z.boolean().optional(),
 				face_retention_days: z.int().min(1).max(3650).optional(),
 			})
 			.refine(
 				(v) =>
-					(v.vendor_data_list !== undefined) !==
-					(v.didit_internal_id_list !== undefined),
+					v.vendor_data_list !== undefined ||
+					v.didit_internal_id_list !== undefined,
 			),
 		deleted,
 		'destructive',

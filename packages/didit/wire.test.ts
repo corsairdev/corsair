@@ -2034,18 +2034,26 @@ it('rejects unexpected fields before transport', async () => {
 	await expect(api.sessions.create(input)).rejects.toThrow(/input/);
 	expect(wire).not.toHaveBeenCalled();
 });
-it('separates retry keys from request JSON and discards sensitive fields', async () => {
+it('returns the private creation fields to the caller and separates the retry key', async () => {
 	const id = 'aa000000-0000-4000-9000-000000000001';
 	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
 			session_id: id,
 			status: 'Not Started',
 			session_token: 'private',
+			metadata: { order: 1 },
+			callback: 'https://example.test/done',
 		}),
 	);
 	expect(
 		await api.sessions.create({ workflow_id: id, idempotencyKey: id }),
-	).toEqual({ session_id: id, status: 'Not Started' });
+	).toEqual({
+		session_id: id,
+		status: 'Not Started',
+		session_token: 'private',
+		metadata: { order: 1 },
+		callback: 'https://example.test/done',
+	});
 	const init = wire.mock.calls[0]![1];
 	expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(id);
 	expect(JSON.parse(String(init?.body))).toEqual({ workflow_id: id });
@@ -2190,4 +2198,59 @@ it.each([
 	await expect(
 		api.sessions.get({ sessionId, include: 'events,resubmissions' }),
 	).rejects.toThrow(/response/);
+});
+
+const sessionId = 'aa000000-0000-4000-9000-000000000001';
+it('retains manual and automatic outcomes and the reviewer clock', async () => {
+	const result = {
+		session_id: sessionId,
+		status: 'Approved',
+		status_override: {
+			overridden_at: '2026-12-14T14:00:00Z',
+			automatic_status: 'Declined',
+		},
+		assignee: { email: 'tester@example.org', assigned_at: null },
+		waiting_since: null,
+		sla_due_at: null,
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(result));
+	expect(await api.sessions.get({ sessionId })).toEqual(result);
+});
+it('lists verification step statuses separately from the decision feature list', async () => {
+	const page = {
+		count: 1,
+		results: [
+			{
+				session_id: sessionId,
+				status: 'Approved',
+				didit_internal_id: sessionId,
+				features: [{ feature: 'LIVENESS', status: 'Approved' }],
+			},
+		],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(page));
+	expect(await api.sessions.list({})).toEqual(page);
+});
+it('combines both explicit user selectors but rejects empty and unscoped requests', async () => {
+	const body = {
+		vendor_data_list: ['first'],
+		didit_internal_id_list: [sessionId],
+	};
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			deleted: 2,
+			deleted_verifications: 0,
+			deleted_transactions: 0,
+			retained_face_templates: [],
+		}),
+	);
+	for (const invalid of [
+		{},
+		{ vendor_data_list: [' '] },
+		{ ...body, delete_all: true },
+	])
+		await expect(api.users.delete(invalid)).rejects.toThrow(/input/);
+	await api.users.delete(body);
+	expect(wire).toHaveBeenCalledTimes(1);
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(body);
 });

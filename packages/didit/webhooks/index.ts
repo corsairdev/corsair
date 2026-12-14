@@ -10,10 +10,31 @@ import type {
 import { z } from 'zod';
 import type { DiditContext, DiditPluginOptions } from '../index';
 
+// Route only on the provider's operational identifiers. Bank reports, user
+// attributes and investigator comments must never appear in event hooks.
+const bankData = z.object({
+	link_id: z.string().nullish(),
+	status: z.string().nullish(),
+	connection_id: z.string().nullish(),
+	connection_ids: z.array(z.string()).nullish(),
+	renews_connection_id: z.string().nullish(),
+	check_id: z.string().nullish(),
+	error_code: z.string().nullish(),
+});
+const investigation = {
+	run_id: z.string().nullish(),
+	case_id: z.string().nullish(),
+	question_id: z.string().nullish(),
+	request_id: z.string().nullish(),
+	qa_id: z.string().nullish(),
+	item: z.object({ kind: z.string(), id: z.string() }).nullish(),
+};
 function event<T extends string>(name: T) {
 	return z
 		.object({
 			webhook_type: z.literal(name),
+			...(name.startsWith('bank.') ? { data: bankData.nullish() } : {}),
+			...(name.startsWith('investigator.') ? investigation : {}),
 			event_id: z.string().min(1),
 			timestamp: z.int().positive(),
 			created_at: z.int().optional(),
@@ -40,17 +61,46 @@ function event<T extends string>(name: T) {
 			return true;
 		});
 }
+// Didit V2 follows Python json.dumps after integral floats are shortened.
+// Reviver source preserves integer tokens above Number.MAX_SAFE_INTEGER.
+function parseForSignature(raw: string): unknown {
+	return JSON.parse(
+		raw,
+		(_key: string, value: unknown, context?: { source?: string }) => {
+			if (typeof value !== 'number') return value;
+			if (Number.isSafeInteger(value)) return value;
+			if (!context?.source && Number.isInteger(value))
+				throw new Error(
+					'Cannot verify a large integer without the JSON source',
+				);
+			if (context?.source && /^-?\d+$/.test(context.source))
+				return BigInt(context.source);
+			if (!Number.isFinite(value)) throw new Error('Invalid signature number');
+			return value;
+		},
+	);
+}
+// UTF-8 byte order is Unicode scalar order, including supplementary characters.
+function compareKeys(a: string, b: string) {
+	return Buffer.compare(Buffer.from(a), Buffer.from(b));
+}
 // Nested JSON may contain any scalar, array or object before event validation.
 // Serialize the parsed JSON tree in sorted order without assigning untrusted
 // keys into an ordinary object. Arrays retain the sender's order.
 function canonical(value: unknown): string {
+	if (typeof value === 'bigint') return value.toString();
+	if (typeof value === 'number') {
+		if (Number.isInteger(value)) return BigInt(value).toString();
+		if (Math.abs(value) < 1e-4)
+			return value.toExponential().replace(/e-(\d)$/, 'e-0$1');
+	}
 	if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
 	if (value === null || typeof value !== 'object') return JSON.stringify(value);
 	const fields = new Map(Object.entries(value));
 	return (
 		'{' +
 		[...fields.keys()]
-			.sort()
+			.sort(compareKeys)
 			.map((k) => JSON.stringify(k) + ':' + canonical(fields.get(k)))
 			.join(',') +
 		'}'
@@ -432,8 +482,8 @@ function verify(
 	}
 	try {
 		return (
-			check('x-signature-v2', canonical(value)) ||
-			check('x-signature', request.rawBody)
+			check('x-signature', request.rawBody) ||
+			check('x-signature-v2', canonical(parseForSignature(request.rawBody)))
 		);
 	} catch {
 		return false;
@@ -743,7 +793,7 @@ function guard<T>(
 			// On failure, let the normal handler return its original 401 or 400.
 			const result = await receiver.handler(ctx, args);
 			if (!result.success || result.data === undefined) return { ctx, args };
-			const signingKey = ctx.key;
+
 			const next = await before(
 				{ ...ctx },
 				{
@@ -755,9 +805,9 @@ function guard<T>(
 			if (next.continue === false) return next;
 			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
 			const request = { ...args, payload: next.args.payload };
-			// Hub authentication does not depend on the provider signing key.
-			if (args.hubVerified === true || next.ctx.key === signingKey)
-				verified.add(request);
+			// A working key returned by the hook cannot invalidate this verified request.
+
+			verified.add(request);
 			return { ...next, args: request };
 		},
 	};

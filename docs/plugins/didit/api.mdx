@@ -1358,7 +1358,7 @@ await corsair.didit.api.lists.update({ name: 'Reviewed', description: 'Manual re
 
 `sessions.create`
 
-Start a billable verification and return its private verification link.
+Start a billable verification. Keep the returned session token and verification link private.
 
 **Risk:** `destructive`
 
@@ -1485,6 +1485,9 @@ await corsair.didit.api.sessions.create({ workflow_id: 'aa000000-0000-4000-9000-
 | `created_at` | `string \| null` | No | — |
 | `expires_at` | `string \| null` | No | — |
 | `environment` | `string \| null` | No | — |
+| `session_token` | `string \| null` | No | — |
+| `metadata` | `JsonValue` | No | — |
+| `callback` | `string \| null` | No | — |
 | `url` | `string \| null` | No | — |
 | `tags` | `string[] \| null` | No | — |
 | `workflow_version` | `number \| null` | No | — |
@@ -1566,6 +1569,10 @@ await corsair.didit.api.sessions.get({ sessionId: 'aa000000-0000-4000-9000-00000
 | `created_at` | `string \| null` | No | — |
 | `expires_at` | `string \| null` | No | — |
 | `environment` | `string \| null` | No | — |
+| `status_override` | `object \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `waiting_since` | `string \| null` | No | — |
+| `sla_due_at` | `string \| null` | No | — |
 | `id_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
 | `nfc_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
 | `liveness_checks` | `Record<string, JsonValue>[] \| null` | No | — |
@@ -1603,6 +1610,26 @@ await corsair.didit.api.sessions.get({ sessionId: 'aa000000-0000-4000-9000-00000
 | `fraud_check` | `Record<string, JsonValue> \| null` | No | — |
 
 <AccordionGroup>
+<Accordion title="status_override full type">
+
+```text
+{
+  overridden_at?: string | null,
+  automatic_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  email?: string | null,
+  assigned_at?: string | null
+} | null
+```
+</Accordion>
+
 <Accordion title="resubmissions full type">
 
 ```text
@@ -1757,7 +1784,12 @@ await corsair.didit.api.sessions.list({ limit: 10, offset: 0 });
   workflow_id?: string | null,
   created_at?: string | null,
   expires_at?: string | null,
-  environment?: string | null
+  environment?: string | null,
+  didit_internal_id?: string | null,
+  features?: {
+    feature: string,
+    status?: string | null
+  }[] | null
 }[]
 ```
 </Accordion>

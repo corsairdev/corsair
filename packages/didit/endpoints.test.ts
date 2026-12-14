@@ -139,18 +139,36 @@ it('rejects empty and malformed successful responses', async () => {
 	}
 });
 it('bounds diagnostics and hides transport exceptions', async () => {
-	const wire = jest
+	const cancel = jest.fn();
+	const stream = new ReadableStream<Uint8Array>({
+		start(c) {
+			c.enqueue(new Uint8Array(16385));
+		},
+		cancel,
+	});
+	jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error(key))
-		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+		.mockResolvedValueOnce(new Response(stream, { status: 400 }));
 	await expect(api.sessions.list({ limit: 10, offset: 0 })).rejects.toThrow(
 		'connection failed',
 	);
-	const start = performance.now();
-	await expect(api.sessions.list({ limit: 10, offset: 0 })).rejects.toThrow(
-		'Invalid request',
-	);
-	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+	await expect(
+		api.sessions.list({ limit: 10, offset: 0 }),
+	).rejects.toMatchObject({ status: 400 });
+	expect(cancel).toHaveBeenCalledTimes(1);
+});
+it('distinguishes a response over the 25 MiB limit from a malformed page', async () => {
+	const cancel = jest.fn();
+	const stream = new ReadableStream<Uint8Array>({
+		start(c) {
+			c.enqueue(new Uint8Array(25 * 1024 * 1024 + 1));
+		},
+		cancel,
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(stream));
+	await expect(api.sessions.list({})).rejects.toThrow(/exceeds 25 MiB/);
+	expect(cancel).toHaveBeenCalledTimes(1);
 });
 
 it('retries a temporary throttle but respects a long backoff', async () => {

@@ -230,7 +230,11 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 							statusUpdated: {
 								before(context, args) {
 									calls.push('before');
-									return { ctx: context, args, passToAfter: 'verified' };
+									return {
+										ctx: { ...context, key: 'hook-working-key' },
+										args,
+										passToAfter: 'verified',
+									};
 								},
 								after(_context, response, marker) {
 									expect(response.success).toBe(true);
@@ -363,4 +367,103 @@ it('rejects stale deliveries and relabelled timestamps', () => {
 			),
 		).toBe(false);
 	}
+});
+
+it.each([
+	['{"large":9007199254740993}', '{"large":9007199254740993}'],
+	[
+		'{"fraction":0.00001,"negative":-1.5e-7,"whole":87.0}',
+		'{"fraction":1e-05,"negative":-1.5e-07,"whole":87}',
+	],
+	['{"😀":1,"ﬀ":2,"2":1,"10":0}', '{"10":0,"2":1,"ﬀ":2,"😀":1}'],
+])('verifies the V2 encoding for %s', (source, canonical) => {
+	const rawBody = `{"timestamp":${now},"metadata":${source}}`;
+	const bytes = `{"metadata":${canonical},"timestamp":${now}}`;
+	const mac = createHmac('sha256', secret).update(bytes).digest('hex');
+	const req = {
+		...signed(rawBody),
+		headers: { 'x-timestamp': String(now), 'x-signature-v2': mac },
+	};
+	expect(webhookContract.verify(req, secret)).toBe(true);
+	expect(
+		webhookContract.verify(
+			{ ...req, rawBody: rawBody.replace('metadata', 'changed') },
+			secret,
+		),
+	).toBe(false);
+});
+it('never accepts a rounded integer in place of the signed one', () => {
+	const rawBody = `{"timestamp":${now},"metadata":9007199254740993}`;
+	const bytes = `{"metadata":9007199254740992,"timestamp":${now}}`;
+	const mac = createHmac('sha256', secret).update(bytes).digest('hex');
+	expect(
+		webhookContract.verify(
+			{
+				...signed(rawBody),
+				headers: { 'x-timestamp': String(now), 'x-signature-v2': mac },
+			},
+			secret,
+		),
+	).toBe(false);
+});
+it('passes bank and investigator routing data to hooks without private reports', async () => {
+	const seen: unknown[] = [];
+	const app = createCorsair({
+		plugins: [
+			didit({
+				webhookHooks: {
+					bank: {
+						linkCompleted: {
+							before(ctx, args) {
+								seen.push(args.payload);
+								return { ctx, args };
+							},
+							after(_ctx, res) {
+								seen.push(res.data);
+							},
+						},
+					},
+					investigator: {
+						reportReady: {
+							before(ctx, args) {
+								seen.push(args.payload);
+								return { ctx, args };
+							},
+							after(_ctx, res) {
+								seen.push(res.data);
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const bank = {
+		...fixture('bank.link.completed').expected,
+		data: {
+			link_id: 'link',
+			connection_id: null,
+			connection_ids: ['a', 'b'],
+			status: 'completed',
+		},
+	};
+	const report = {
+		...fixture('investigator.report.ready').expected,
+		run_id: 'r',
+		item: { id: 's', kind: 'session' },
+	};
+	for (const body of [
+		{ ...bank, data: { ...bank.data, report: 'private' }, run_id: 'ignore' },
+		{
+			...report,
+			item: { ...report.item, email: 'private' },
+			data: { link_id: 'ignore' },
+		},
+	]) {
+		await processWebhook(app, {}, JSON.stringify(body), undefined, {
+			plugin: 'didit',
+			hubVerified: true,
+		});
+	}
+	expect(seen).toEqual([bank, bank, report, report]);
 });

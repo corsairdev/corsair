@@ -15,6 +15,7 @@ function diagnosis(status: number) {
 	return reasons[status] ?? 'Unexpected HTTP response';
 }
 // Keep transport errors distinct from invalid JSON and preserve provider error statuses.
+class ResponseLimitError extends Error {}
 async function readText(response: Response): Promise<string | undefined> {
 	const reader = response.body?.getReader();
 	if (!reader) return response.ok ? undefined : '';
@@ -26,7 +27,11 @@ async function readText(response: Response): Promise<string | undefined> {
 		if (done) break;
 		size += value.length;
 		if (size > limit) {
-			await reader.cancel();
+			await reader.cancel().catch(() => undefined);
+			if (response.ok)
+				throw new ResponseLimitError(
+					'Didit response exceeds 25 MiB. Request a smaller page.',
+				);
 			return;
 		}
 		chunks.push(value);
@@ -39,7 +44,8 @@ async function read(response: Response): Promise<unknown> {
 	let text: string | undefined;
 	try {
 		text = await readText(response);
-	} catch {
+	} catch (error) {
+		if (error instanceof ResponseLimitError) throw error;
 		if (response.ok) throw new Error('Didit connection failed or timed out');
 		return;
 	}

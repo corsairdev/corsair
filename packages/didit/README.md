@@ -41,7 +41,7 @@ pnpm add @corsair-dev/didit
 | `lists.get` | `didit.api.lists.get` | `read` | Read list details and entry count. |
 | `lists.list` | `didit.api.lists.list` | `read` | Find lists by type and entry type. |
 | `lists.update` | `didit.api.lists.update` | `write` | Rename a list and edit its description. |
-| `sessions.create` | `didit.api.sessions.create` | `destructive` | Start a billable verification and return its private verification link. |
+| `sessions.create` | `didit.api.sessions.create` | `destructive` | Start a billable verification. Keep the returned session token and verification link private. |
 | `sessions.delete` | `didit.api.sessions.delete` | `destructive` | Permanently delete the session with explicit retention settings. |
 | `sessions.get` | `didit.api.sessions.get` | `read` | Read verification reports and optionally include events, prior submissions or both. |
 | `sessions.list` | `didit.api.sessions.list` | `read` | Find verification sessions by workflow, time, status, identity and review filters. |
