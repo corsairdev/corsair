@@ -8,7 +8,12 @@ overviewNote: |
   Use a [Blooio v4](https://docs.blooio.com/) API key scoped to the required channels. Pass next_cursor as cursor on cursor-based lists. Send request fields inside body. Use dry_run for message previews and a unique Idempotency-Key per intended send. Number purchases, calls and messages can incur charges.
   Register a v4 [webhook](https://docs.blooio.com/webhooks) with an HTTPS endpoint. Save the signing secret from the dashboard using set_webhook_signature. Forward X-Blooio-Signature and the exact raw body. Deduplicate deliveries by event ID. Handlers return routing information without message bodies or phone numbers. Legacy v2 payloads are unsupported.
   When calling webhooks.create, set replaceSigningSecret to true to save the one-time secret on this account. This replaces the previous signing key. Otherwise provision signing separately. The result never exposes the secret.
-  Use stored credentials for each account. The key option is limited to the default tenant without an explicit account. If a call throws PermissionRequiredError, send its message to the approver and wait for a decision before continuing.
+  Use stored credentials for each account. The key option is limited to the default tenant without an explicit account.
+  If a call throws `PermissionRequiredError`, check its `reason` before continuing.
+  - `pending` means approval is open. Send the error message to the approver and wait for a decision.
+  - `policy` means the configuration blocks the action. Ask the administrator to review the Corsair permission policy. The action can run only if the policy allows it.
+  - `denied` means the approver rejected the action. Stop and await further instructions without retrying.
+  - `timeout` means the approval window closed without a decision. Stop waiting for that request.
 examples:
   read:
     path: channels.list
