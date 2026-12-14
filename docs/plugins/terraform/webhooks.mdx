@@ -1,0 +1,417 @@
+---
+title: "HCP Terraform webhooks"
+sidebarTitle: "Webhooks"
+description: "HCP Terraform incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The HCP Terraform plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/terraform/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `notification`
+  - `verification` (`notification.verification`)
+- `run`
+  - `changed` (`run.changed`)
+- `workspace`
+  - `assessment` (`workspace.assessment`)
+  - `destroyReminder` (`workspace.destroyReminder`)
+  - `destroyResults` (`workspace.destroyResults`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Notification
+
+### Verification
+
+`notification.verification`
+
+HCP Terraform verified the generic notification URL.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload_version` | `1 \| 1` | Yes | — |
+| `notification_configuration_id` | `string` | Yes | — |
+| `run_id` | `null` | No | — |
+| `notifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  trigger: verification
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  payload_version: 1 | 1,
+  notification_configuration_id: string,
+  run_id?: null,
+  notifications: {
+    trigger: verification
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+terraform({
+    webhookHooks: {
+        notification: {
+            verification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Run
+
+### Changed
+
+`run.changed`
+
+A workspace or project delivered one or more run transitions.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload_version` | `1 \| 1` | Yes | — |
+| `notification_configuration_id` | `string` | Yes | — |
+| `run_id` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `run_created_at` | `string` | No | — |
+| `notifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  trigger: run:created | run:planning | run:needs_attention | run:pending_apply_approval | run:cost_estimated | run:policy_override_required | run:policies_checked | run:applying | run:completed | run:errored | run:run_errored | run:run_canceled | run:policy_soft_failed,
+  trigger_type?: run:created | run:planning | run:needs_attention | run:pending_apply_approval | run:cost_estimated | run:policy_override_required | run:policies_checked | run:applying | run:completed | run:errored | run:run_errored | run:run_canceled | run:policy_soft_failed | null,
+  run_status: string,
+  run_updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  payload_version: 1 | 1,
+  notification_configuration_id: string,
+  run_id: string,
+  workspace_id: string,
+  run_created_at?: string,
+  notifications: {
+    trigger: run:created | run:planning | run:needs_attention | run:pending_apply_approval | run:cost_estimated | run:policy_override_required | run:policies_checked | run:applying | run:completed | run:errored | run:run_errored | run:run_canceled | run:policy_soft_failed,
+    trigger_type?: run:created | run:planning | run:needs_attention | run:pending_apply_approval | run:cost_estimated | run:policy_override_required | run:policies_checked | run:applying | run:completed | run:errored | run:run_errored | run:run_canceled | run:policy_soft_failed | null,
+    run_status: string,
+    run_updated_at?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+terraform({
+    webhookHooks: {
+        run: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Workspace
+
+### Assessment
+
+`workspace.assessment`
+
+A health assessment detected drift, failed checks or failed to run.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload_version` | `2 \| 2` | Yes | — |
+| `notification_configuration_id` | `string` | Yes | — |
+| `trigger_scope` | `assessment` | Yes | — |
+| `trigger` | `assessment:drifted \| assessment:check_failure \| assessment:failed` | Yes | — |
+| `details` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  workspace_id: string,
+  new_assessment_result?: {
+    id: string,
+    succeeded?: boolean,
+    drifted?: boolean,
+    checks_failed?: number,
+    resources_drifted?: number,
+    created_at?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  payload_version: 2 | 2,
+  notification_configuration_id: string,
+  trigger_scope: assessment,
+  trigger: assessment:drifted | assessment:check_failure | assessment:failed,
+  details: {
+    workspace_id: string,
+    new_assessment_result?: {
+      id: string,
+      succeeded?: boolean,
+      drifted?: boolean,
+      checks_failed?: number,
+      resources_drifted?: number,
+      created_at?: string
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+terraform({
+    webhookHooks: {
+        workspace: {
+            assessment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Destroy Reminder
+
+`workspace.destroyReminder`
+
+HCP Terraform scheduled a workspace destroy run.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload_version` | `2 \| 2` | Yes | — |
+| `notification_configuration_id` | `string` | Yes | — |
+| `trigger_scope` | `workspace` | Yes | — |
+| `trigger` | `workspace:auto_destroy_reminder` | Yes | — |
+| `details` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  trigger_type: reminder,
+  auto_destroy_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  payload_version: 2 | 2,
+  notification_configuration_id: string,
+  trigger_scope: workspace,
+  trigger: workspace:auto_destroy_reminder,
+  details: {
+    trigger_type: reminder,
+    auto_destroy_at: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+terraform({
+    webhookHooks: {
+        workspace: {
+            destroyReminder: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Destroy Results
+
+`workspace.destroyResults`
+
+An automatic destroy run was created or failed to start.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload_version` | `2 \| 2` | Yes | — |
+| `notification_configuration_id` | `string` | Yes | — |
+| `trigger_scope` | `workspace` | Yes | — |
+| `trigger` | `workspace:auto_destroy_results` | Yes | — |
+| `details` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  trigger_type: results,
+  run_created_at: string | null,
+  run_status: string | null,
+  run_external_id: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  payload_version: 2 | 2,
+  notification_configuration_id: string,
+  trigger_scope: workspace,
+  trigger: workspace:auto_destroy_results,
+  details: {
+    trigger_type: results,
+    run_created_at: string | null,
+    run_status: string | null,
+    run_external_id: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+terraform({
+    webhookHooks: {
+        workspace: {
+            destroyResults: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
