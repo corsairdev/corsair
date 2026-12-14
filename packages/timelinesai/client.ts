@@ -36,6 +36,14 @@ export function timelinesFileUid(value: string): string {
 	return uid;
 }
 
+export function timelinesMessageUid(value: string): string {
+	const uid = value.trim();
+	if (!/^[A-Za-z0-9-]{8,80}$/.test(uid)) {
+		throw new Error('before_message is invalid');
+	}
+	return uid;
+}
+
 export function timelinesPhone(value: string): string {
 	const phone = value.trim();
 	if (!/^[+]?\d{8,15}$/.test(phone)) throw new Error('phone is invalid');
@@ -164,20 +172,39 @@ function record(value: unknown): Record<string, unknown> | undefined {
 		: undefined;
 }
 
+function malformed(): Error {
+	return new Error('TimelinesAI returned an unexpected response');
+}
+
+/** Documented success bodies are `{ status: "ok", data }`. */
 function dataOf(body: unknown): unknown {
-	return record(body)?.data;
+	const root = record(body);
+	if (!root || root.status !== 'ok' || !('data' in root)) throw malformed();
+	return root.data;
+}
+
+function listOf(value: unknown): unknown[] {
+	if (!Array.isArray(value)) throw malformed();
+	return value;
+}
+
+function morePages(data: unknown): { has_more_pages?: boolean } {
+	const more = record(data)?.has_more_pages;
+	return typeof more === 'boolean' ? { has_more_pages: more } : {};
 }
 
 export function projectChats(body: unknown): {
 	chats: { id: string; name?: string; is_group?: boolean }[];
+	has_more_pages?: boolean;
 } {
-	const rows = record(dataOf(body))?.chats;
-	if (!Array.isArray(rows)) return { chats: [] };
+	const data = dataOf(body);
+	const rows = listOf(record(data)?.chats);
 	return {
+		...morePages(data),
 		chats: rows.flatMap((item) => {
 			const row = record(item);
 			if (!row || (typeof row.id !== 'number' && typeof row.id !== 'string')) {
-				return [];
+				throw malformed();
 			}
 			return [
 				{
@@ -194,13 +221,15 @@ export function projectChats(body: unknown): {
 
 export function projectMessages(body: unknown): {
 	messages: { uid: string; from_me?: boolean; timestamp?: string }[];
+	has_more_pages?: boolean;
 } {
-	const rows = record(dataOf(body))?.messages;
-	if (!Array.isArray(rows)) return { messages: [] };
+	const data = dataOf(body);
+	const rows = listOf(record(data)?.messages);
 	return {
+		...morePages(data),
 		messages: rows.flatMap((item) => {
 			const row = record(item);
-			if (!row || typeof row.uid !== 'string') return [];
+			if (!row || typeof row.uid !== 'string') throw malformed();
 			return [
 				{
 					uid: row.uid,
@@ -222,12 +251,11 @@ export function projectFiles(body: unknown): {
 		mime_type?: string;
 	}[];
 } {
-	const data = dataOf(body);
-	const rows = Array.isArray(data) ? data : [];
+	const rows = listOf(dataOf(body));
 	return {
 		files: rows.flatMap((item) => {
 			const row = record(item);
-			if (!row || typeof row.uid !== 'string') return [];
+			if (!row || typeof row.uid !== 'string') throw malformed();
 			return [
 				{
 					uid: row.uid,
@@ -251,7 +279,7 @@ export function projectFile(body: unknown): {
 	mime_type?: string;
 } {
 	const row = record(dataOf(body));
-	if (!row || typeof row.uid !== 'string') return {};
+	if (!row || typeof row.uid !== 'string') throw malformed();
 	return {
 		uid: row.uid,
 		...(typeof row.filename === 'string' ? { filename: row.filename } : {}),
@@ -263,12 +291,11 @@ export function projectFile(body: unknown): {
 export function projectAccounts(body: unknown): {
 	accounts: { status?: string; account_name?: string }[];
 } {
-	const rows = record(dataOf(body))?.whatsapp_accounts;
-	if (!Array.isArray(rows)) return { accounts: [] };
+	const rows = listOf(record(dataOf(body))?.whatsapp_accounts);
 	return {
 		accounts: rows.flatMap((item) => {
 			const row = record(item);
-			if (!row) return [];
+			if (!row) throw malformed();
 			return [
 				{
 					...(typeof row.status === 'string' ? { status: row.status } : {}),
@@ -284,8 +311,7 @@ export function projectAccounts(body: unknown): {
 export function projectWebhooks(body: unknown): {
 	webhooks: { id: string; event_type?: string; enabled?: boolean }[];
 } {
-	const data = dataOf(body);
-	const rows = Array.isArray(data) ? data : [];
+	const rows = listOf(dataOf(body));
 	return { webhooks: rows.flatMap(projectWebhookRow) };
 }
 
@@ -294,9 +320,9 @@ export function projectWebhook(body: unknown): {
 	event_type?: string;
 	enabled?: boolean;
 } {
-	const row = record(dataOf(body));
-	const projected = row ? projectWebhookRow(row) : [];
-	return projected[0] ?? {};
+	const [row] = projectWebhookRow(dataOf(body));
+	if (!row) throw malformed();
+	return row;
 }
 
 function projectWebhookRow(item: unknown): {
@@ -306,7 +332,7 @@ function projectWebhookRow(item: unknown): {
 }[] {
 	const row = record(item);
 	if (!row || (typeof row.id !== 'number' && typeof row.id !== 'string')) {
-		return [];
+		throw malformed();
 	}
 	return [
 		{
@@ -321,5 +347,6 @@ function projectWebhookRow(item: unknown): {
 
 export function projectMessageUid(body: unknown): { message_uid?: string } {
 	const uid = record(dataOf(body))?.message_uid;
-	return typeof uid === 'string' ? { message_uid: uid } : {};
+	if (typeof uid !== 'string') throw malformed();
+	return { message_uid: uid };
 }

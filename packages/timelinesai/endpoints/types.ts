@@ -3,6 +3,11 @@ import { z } from 'zod';
 export const EmptyInput = z.object({});
 export const PageInput = z.object({ page: z.number().optional() });
 export const ChatInput = z.object({ chat_id: z.string() });
+export const MessagesInput = z.object({
+	chat_id: z.string(),
+	/** Uid of the oldest message already read; returns older messages. */
+	before_message: z.string().optional(),
+});
 export const FileInput = z.object({ file_uid: z.string() });
 export const WebhookIdInput = z.object({ webhook_id: z.string() });
 export const CreateWebhookInput = z.object({
@@ -48,8 +53,14 @@ const Hook = z.object({
 	enabled: z.boolean().optional(),
 });
 
-export const ChatsOutput = z.object({ chats: z.array(Chat) });
-export const MessagesOutput = z.object({ messages: z.array(Message) });
+export const ChatsOutput = z.object({
+	chats: z.array(Chat),
+	has_more_pages: z.boolean().optional(),
+});
+export const MessagesOutput = z.object({
+	messages: z.array(Message),
+	has_more_pages: z.boolean().optional(),
+});
 export const FilesOutput = z.object({ files: z.array(File) });
 export const FileOutput = z.object({
 	uid: z.string().optional(),
@@ -70,7 +81,7 @@ export const OkOutput = z.object({ ok: z.literal(true) });
 export const EndpointInputSchemas = {
 	'accounts.list': EmptyInput,
 	'chats.list': PageInput,
-	'chats.messages': ChatInput,
+	'chats.messages': MessagesInput,
 	'chats.send': ChatMessageInput,
 	'messages.send': PhoneMessageInput,
 	'files.list': EmptyInput,

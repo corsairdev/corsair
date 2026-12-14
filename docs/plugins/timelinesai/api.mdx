@@ -69,7 +69,7 @@ await corsair.timelinesai.api.chats.list({ page: 1 });
 |------|------|----------|-------------|
 | `page` | `number` | No | — |
 
-Returns chat id, name, and whether it is a group. Phone numbers are not returned.
+Returns chat id, name, and whether it is a group. Phone numbers are not returned. When has_more_pages is true, request the next page.
 
 
 
@@ -78,6 +78,7 @@ Returns chat id, name, and whether it is a group. Phone numbers are not returned
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `chats` | `object[]` | Yes | — |
+| `has_more_pages` | `boolean` | No | — |
 
 <AccordionGroup>
 <Accordion title="chats full type">
@@ -113,8 +114,9 @@ await corsair.timelinesai.api.chats.messages({ chat_id: '1000001' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `chat_id` | `string` | Yes | — |
+| `before_message` | `string` | No | — |
 
-Returns message uid, direction, and timestamp. Message text and phone numbers are not returned.
+Returns message uid, direction, and timestamp, newest first. Message text and phone numbers are not returned. When has_more_pages is true, pass the last uid as before_message for older messages.
 
 
 
@@ -123,6 +125,7 @@ Returns message uid, direction, and timestamp. Message text and phone numbers ar
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `messages` | `object[]` | Yes | — |
+| `has_more_pages` | `boolean` | No | — |
 
 <AccordionGroup>
 <Accordion title="messages full type">
@@ -147,7 +150,7 @@ Returns message uid, direction, and timestamp. Message text and phone numbers ar
 
 Send a text message into an existing chat
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.timelinesai.api.chats.send({ chat_id: '1000001', text: 'Hello' });
@@ -292,7 +295,7 @@ Returns file uid, name, size, and mime type. Uploader emails are not returned.
 
 Send a text message to a phone number
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.timelinesai.api.messages.send({ phone: '+14840000000', text: 'Hello' });

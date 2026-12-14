@@ -81,8 +81,8 @@ export const timelinesaiEndpointMeta = {
 	'accounts.list': read('List connected WhatsApp account status'),
 	'chats.list': read('List chats by id and name'),
 	'chats.messages': read('List message ids and timestamps for a chat'),
-	'chats.send': write('Send a text message into an existing chat'),
-	'messages.send': write('Send a text message to a phone number'),
+	'chats.send': destructive('Send a text message into an existing chat'),
+	'messages.send': destructive('Send a text message to a phone number'),
 	'files.list': read('List uploaded files'),
 	'files.get': read('Read one uploaded file'),
 	'files.delete': destructive('Delete an uploaded file'),
@@ -142,7 +142,10 @@ export function timelinesai<const T extends TimelinesaiPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: TimelinesaiKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
+			// A selected account must use its own stored key, never the configured default.
+			if (!ctx.hasExplicitAccount && options.key?.trim()) {
+				return options.key.trim();
+			}
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('timelinesai', 'api_key');

@@ -133,6 +133,161 @@ describe('timelinesai endpoints', () => {
 		});
 	});
 
+	it('pages chats past page 20 and returns has_more_pages', async () => {
+		mockRequest.mockResolvedValue({
+			status: 'ok',
+			data: {
+				has_more_pages: true,
+				chats: [{ id: 1000001, name: 'Team', is_group: true, phone: '+1' }],
+			},
+		});
+		await expect(calls().chats.list(ctx(), { page: 21 })).resolves.toEqual({
+			chats: [{ id: '1000001', name: 'Team', is_group: true }],
+			has_more_pages: true,
+		});
+		expect(sent().options).toMatchObject({
+			method: 'GET',
+			url: '/chats',
+			query: { page: '21' },
+		});
+	});
+
+	it('pages messages with before_message', async () => {
+		mockRequest.mockResolvedValue({
+			status: 'ok',
+			data: { has_more_pages: false, messages: [] },
+		});
+		await expect(
+			calls().chats.messages(ctx(), {
+				chat_id: '1000001',
+				before_message: 'de919486-0c93-409d-ae66-c2bbb544faca',
+			}),
+		).resolves.toEqual({ messages: [], has_more_pages: false });
+		expect(sent().options).toMatchObject({
+			url: '/chats/1000001/messages',
+			query: { before_message: 'de919486-0c93-409d-ae66-c2bbb544faca' },
+		});
+	});
+
+	it('lists and reads files without uploader emails or download urls', async () => {
+		const file = {
+			uid: 'a1b2c3d4-e5f6-7890-abcd-ef0123456789',
+			filename: 'menu.pdf',
+			size: 2048,
+			mimetype: 'application/pdf',
+			uploaded_by_email: 'owner@example.com',
+		};
+		mockRequest.mockResolvedValue({ status: 'ok', data: [file] });
+		await expect(calls().files.list(ctx(), {})).resolves.toEqual({
+			files: [
+				{
+					uid: file.uid,
+					filename: 'menu.pdf',
+					size: 2048,
+					mime_type: 'application/pdf',
+				},
+			],
+		});
+		expect(sent().options).toMatchObject({ method: 'GET', url: '/files' });
+		mockRequest.mockResolvedValue({
+			status: 'ok',
+			data: { ...file, temporary_download_url: 'https://files.example/x' },
+		});
+		const one = await calls().files.get(ctx(), { file_uid: file.uid });
+		expect(one).toEqual({
+			uid: file.uid,
+			filename: 'menu.pdf',
+			size: 2048,
+			mime_type: 'application/pdf',
+		});
+		expect(mockRequest.mock.calls[1]?.[1]).toMatchObject({
+			url: `/files/${file.uid}`,
+		});
+	});
+
+	it('deletes a file and a webhook on a bodyless success', async () => {
+		mockRequest.mockResolvedValue(undefined);
+		await expect(
+			calls().files.delete(ctx(), {
+				file_uid: 'a1b2c3d4-e5f6-7890-abcd-ef0123456789',
+			}),
+		).resolves.toEqual({ ok: true });
+		expect(sent().options).toMatchObject({
+			method: 'DELETE',
+			url: '/files/a1b2c3d4-e5f6-7890-abcd-ef0123456789',
+		});
+		await expect(
+			calls().webhooks.delete(ctx(), { webhook_id: '12' }),
+		).resolves.toEqual({ ok: true });
+		expect(mockRequest.mock.calls[1]?.[1]).toMatchObject({
+			method: 'DELETE',
+			url: '/webhooks/12',
+		});
+	});
+
+	it('lists, reads and updates webhooks', async () => {
+		const hook = {
+			id: 12,
+			event_type: 'message:received:new',
+			enabled: false,
+			url: 'https://example.com/hooks/secret',
+		};
+		const expected = {
+			id: '12',
+			event_type: 'message:received:new',
+			enabled: false,
+		};
+		mockRequest.mockResolvedValue({ status: 'ok', data: [hook] });
+		await expect(calls().webhooks.list(ctx(), {})).resolves.toEqual({
+			webhooks: [expected],
+		});
+		mockRequest.mockResolvedValue({ status: 'ok', data: hook });
+		await expect(
+			calls().webhooks.get(ctx(), { webhook_id: '12' }),
+		).resolves.toEqual(expected);
+		await expect(
+			calls().webhooks.update(ctx(), { webhook_id: '12', enabled: false }),
+		).resolves.toEqual(expected);
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			method: 'GET',
+			url: '/webhooks',
+		});
+		expect(mockRequest.mock.calls[1]?.[1]).toMatchObject({
+			method: 'GET',
+			url: '/webhooks/12',
+		});
+		expect(mockRequest.mock.calls[2]?.[1]).toMatchObject({
+			method: 'PUT',
+			url: '/webhooks/12',
+			body: { enabled: false },
+		});
+	});
+
+	it('rejects malformed bodies instead of returning empty results', async () => {
+		mockRequest.mockResolvedValue('<html>gateway</html>');
+		await expect(calls().chats.list(ctx(), {})).rejects.toThrow(
+			'unexpected response',
+		);
+		mockRequest.mockResolvedValue({});
+		await expect(calls().webhooks.list(ctx(), {})).rejects.toThrow(
+			'unexpected response',
+		);
+		mockRequest.mockResolvedValue({ status: 'ok', data: [{ uid: 7 }] });
+		await expect(calls().files.list(ctx(), {})).rejects.toThrow(
+			'unexpected response',
+		);
+		mockRequest.mockResolvedValue({ status: 'ok', data: {} });
+		await expect(
+			calls().messages.send(ctx(), { phone: '+14840000000', text: 'Hi' }),
+		).rejects.toThrow('unexpected response');
+	});
+
+	it('marks both message sends destructive', () => {
+		const meta = timelinesai().endpointMeta;
+		expect(meta?.['chats.send']?.riskLevel).toBe('destructive');
+		expect(meta?.['messages.send']?.riskLevel).toBe('destructive');
+	});
+
 	it('rejects a chat id with a slash', async () => {
 		await expect(
 			calls().chats.send(ctx(), { chat_id: '../x', text: 'Hi' }),

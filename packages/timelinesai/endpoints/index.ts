@@ -14,13 +14,13 @@ import {
 	timelinesEvent,
 	timelinesFileUid,
 	timelinesHttpsUrl,
+	timelinesMessageUid,
 	timelinesPhone,
 	timelinesRequest,
 	timelinesText,
 } from '../client';
 import {
 	AccountsOutput,
-	ChatInput,
 	ChatMessageInput,
 	ChatsOutput,
 	CreateWebhookInput,
@@ -28,6 +28,7 @@ import {
 	FileInput,
 	FileOutput,
 	FilesOutput,
+	MessagesInput,
 	MessagesOutput,
 	OkOutput,
 	PageInput,
@@ -65,7 +66,7 @@ const chats: Endpoint<typeof PageInput, typeof ChatsOutput> = async (
 	const input = PageInput.parse(raw);
 	if (
 		input.page !== undefined &&
-		(!Number.isInteger(input.page) || input.page < 1 || input.page > 20)
+		(!Number.isInteger(input.page) || input.page < 1)
 	) {
 		throw new Error('page is invalid');
 	}
@@ -78,15 +79,22 @@ const chats: Endpoint<typeof PageInput, typeof ChatsOutput> = async (
 	return ChatsOutput.parse(projectChats(body));
 };
 
-const messages: Endpoint<typeof ChatInput, typeof MessagesOutput> = async (
+const messages: Endpoint<typeof MessagesInput, typeof MessagesOutput> = async (
 	ctx,
 	raw,
 ) => {
-	const input = ChatInput.parse(raw);
+	const input = MessagesInput.parse(raw);
 	const body = await timelinesRequest<unknown>({
 		method: 'GET',
 		path: `/chats/${timelinesDigits(input.chat_id, 'chat_id')}/messages`,
 		key: ctx.key,
+		...(input.before_message !== undefined
+			? {
+					query: {
+						before_message: timelinesMessageUid(input.before_message),
+					},
+				}
+			: {}),
 	});
 	return MessagesOutput.parse(projectMessages(body));
 };
