@@ -5,6 +5,8 @@ import { send } from '../client';
 import type { FrigadeContext } from '../index';
 
 function operation<
+	// Resource-specific fields vary across operations. Keep the caller's
+	// concrete input type in I and validate it with that operation's schema.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -108,11 +110,13 @@ const state = z.object({
 	ineligibleFlows: z.array(text),
 });
 const tracking = {
+	// Frigade lets each customer define their own JSON property names and values.
 	properties: z.record(z.string(), z.json()).optional(),
 	events: z
 		.array(
 			z.strictObject({
 				event: text,
+				// Frigade lets each customer define their own JSON property names and values.
 				properties: z.record(z.string(), z.json()).optional(),
 			}),
 		)

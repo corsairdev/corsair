@@ -77,6 +77,8 @@ export const frigadeWebhookSchemas = {
 };
 type Action = keyof typeof frigadeWebhookSchemas;
 
+// Both raw and pre-parsed deliveries arrive here. Narrow the untrusted
+// body with a schema before selecting a route.
 function actionOf(body: unknown): Action | null {
 	const result = z
 		.object({ type: z.string(), data: z.object({ actionType: z.string() }) })
