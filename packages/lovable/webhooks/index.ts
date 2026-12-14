@@ -216,13 +216,20 @@ const messageEventSchema = z.object({
 	}),
 });
 
+/**
+ * The 4 second budget counts from when the delivery arrived, so time spent
+ * in a before hook comes out of it.
+ */
 async function decideWithin(
 	decider: LovableMessageDecider,
 	submission: LovableMessageSubmission,
+	arrivedAt: number,
 ): Promise<LovableMessageDecision | 'timeout'> {
+	const remaining = arrivedAt + LOVABLE_DECISION_TIMEOUT_MS - Date.now();
+	if (remaining <= 0) return 'timeout';
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<'timeout'>((resolve) => {
-		timer = setTimeout(() => resolve('timeout'), LOVABLE_DECISION_TIMEOUT_MS);
+		timer = setTimeout(() => resolve('timeout'), remaining);
 	});
 	try {
 		return await Promise.race([
@@ -263,7 +270,11 @@ function messageWebhook(
 			if (decider) {
 				let decided: LovableMessageDecision | 'timeout';
 				try {
-					decided = await decideWithin(decider, submission);
+					decided = await decideWithin(
+						decider,
+						submission,
+						receivedAt.get(request) ?? Date.now(),
+					);
 				} catch {
 					return refuse(500, 'decideMessage failed');
 				}
@@ -365,12 +376,18 @@ function guardHook<T extends { before?: Before }>(hook: T | undefined) {
 	if (!before) return hook;
 	return {
 		...hook,
-		before(ctx: LovableContext, request: WebhookRequest) {
-			if (!receivedAt.has(request)) receivedAt.set(request, Date.now());
-			if (isVerified(ctx, request)) {
-				return before(ctx, request);
+		async before(ctx: LovableContext, request: WebhookRequest) {
+			const arrived = receivedAt.get(request) ?? Date.now();
+			receivedAt.set(request, arrived);
+			if (!isVerified(ctx, request)) {
+				return { ctx, args: request, continue: true as const };
 			}
-			return { ctx, args: request, continue: true as const };
+			const result = await before(ctx, request);
+			// A hook may hand core a copy of the request; keep its arrival time.
+			if (result.args && typeof result.args === 'object') {
+				receivedAt.set(result.args, arrived);
+			}
+			return result;
 		},
 	};
 }

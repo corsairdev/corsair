@@ -437,15 +437,21 @@ export function lovable<const T extends LovablePluginOptions>(
 		pluginWebhookMatcher: matchLovableWebhook,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: LovableKeyBuilderContext, source) => {
+			// `key` and `webhookSecret` belong to the default account. A call
+			// scoped to another tenant or to a named account uses that account's
+			// stored credentials only, so it never sends the default key.
+			const defaultScope =
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount !== true;
+
 			if (source === 'webhook') {
 				return (
-					clean(options.webhookSecret) ??
+					(defaultScope ? clean(options.webhookSecret) : undefined) ??
 					(await readStoredKey(() => ctx.keys?.get_webhook_signature?.())) ??
 					''
 				);
 			}
 
-			const inline = clean(options.key);
+			const inline = defaultScope ? clean(options.key) : undefined;
 			if (inline) return inline;
 
 			if (ctx.authType === 'api_key') {

@@ -239,6 +239,37 @@ describe('Lovable webhooks', () => {
 		}
 	});
 
+	it('keeps the arrival time when a before hook returns a copy of the request', async () => {
+		const realNow = Date.now();
+		const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(realNow);
+		const corsair = createCorsair({
+			plugins: [
+				lovable({
+					webhookSecret: secret,
+					webhookHooks: {
+						projects: {
+							created: {
+								before: async (ctx, request) => {
+									nowSpy.mockReturnValue(realNow + 10_000);
+									return { ctx, args: { ...request }, continue: true };
+								},
+							},
+						},
+					},
+				}),
+			],
+		});
+		try {
+			const raw = JSON.stringify(events[0]?.body);
+			const headers = sign(raw, secret, Math.floor(realNow / 1000) - 299);
+			await expect(
+				processWebhook(corsair, headers, raw),
+			).resolves.toMatchObject({ response: { success: true } });
+		} finally {
+			nowSpy.mockRestore();
+		}
+	});
+
 	it('does not run a before hook for a forged delivery', async () => {
 		const before = jest.fn();
 		const corsair = createCorsair({
@@ -457,6 +488,43 @@ describe('Lovable message.before_submit.v1 hook', () => {
 			});
 		} finally {
 			jest.useRealTimers();
+		}
+	});
+
+	it('counts time spent in a before hook against the 4 second budget', async () => {
+		const realNow = Date.now();
+		const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(realNow);
+		const decideMessage = jest.fn(() => ({ decision: 'allow' as const }));
+		const corsair = createCorsair({
+			plugins: [
+				lovable({
+					webhookSecret: secret,
+					decideMessage,
+					webhookHooks: {
+						messages: {
+							beforeSubmit: {
+								before: async (ctx, request) => {
+									nowSpy.mockReturnValue(
+										realNow + LOVABLE_DECISION_TIMEOUT_MS + 1,
+									);
+									return { ctx, args: request, continue: true };
+								},
+							},
+						},
+					},
+				}),
+			],
+		});
+		try {
+			const headers = sign(raw, secret, Math.floor(realNow / 1000));
+			await expect(
+				processWebhook(corsair, headers, raw),
+			).resolves.toMatchObject({
+				response: { success: false, statusCode: 503 },
+			});
+			expect(decideMessage).not.toHaveBeenCalled();
+		} finally {
+			nowSpy.mockRestore();
 		}
 	});
 

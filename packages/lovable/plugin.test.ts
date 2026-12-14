@@ -50,6 +50,7 @@ function keyContext(apiKey: string | null, webhook: string | null = null) {
 		authType: 'api_key' as const,
 		options: {},
 		tenantId: 'default',
+		hasExplicitAccount: false,
 		keys: {
 			get_api_key: jest.fn().mockResolvedValue(apiKey),
 			get_webhook_signature: jest.fn().mockResolvedValue(webhook),
@@ -157,5 +158,27 @@ describe('lovable key builder', () => {
 		await expect(
 			buildKey(lovable(), keyContext(null, null), 'webhook'),
 		).resolves.toBe('');
+	});
+
+	it('uses only the selected account for a named account or another tenant', async () => {
+		const plugin = lovable({
+			key: 'lov_default',
+			webhookSecret: 'whsec_default',
+		});
+		const named = {
+			...keyContext('lov_named', 'whsec_named'),
+			hasExplicitAccount: true,
+		};
+		await expect(buildKey(plugin, named, 'endpoint')).resolves.toBe(
+			'lov_named',
+		);
+		await expect(buildKey(plugin, named, 'webhook')).resolves.toBe(
+			'whsec_named',
+		);
+		const tenant = { ...keyContext(null, null), tenantId: 'acme' };
+		await expect(buildKey(plugin, tenant, 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+		await expect(buildKey(plugin, tenant, 'webhook')).resolves.toBe('');
 	});
 });
