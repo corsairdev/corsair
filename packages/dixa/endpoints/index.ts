@@ -72,7 +72,173 @@ const meta = z
 	.object({ next: z.string().nullish(), previous: z.string().nullish() })
 	.nullish();
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		DixaContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid Dixa ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid Dixa ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = Object.keys(fields).length ? fields : undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success) throw new Error('Invalid Dixa ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const label = z.string().trim().min(1);
+const agentFields = {
+	displayName: label,
+	firstName: label.optional(),
+	lastName: label.optional(),
+};
+const agentResult = z.object({ data: agent });
+const members = z
+	.array(id)
+	.min(1)
+	.refine((ids) => new Set(ids).size === ids.length);
+const teamAssignment = z.strictObject({ teamId: id, agentIds: members });
+const queueAssignment = z.strictObject({ queueId: id, agentIds: members });
+const queueFields = z.strictObject({
+	name: label,
+	callFunctionality: z.boolean(),
+	isDefault: z.literal(false),
+	isDoNotOfferEnabled: z.boolean(),
+});
+const queueChanges = z.object({
+	data: z.array(
+		z.union([
+			z.object({ data: id }),
+			z.object({ error: z.object({ type: z.string().optional() }) }),
+		]),
+	),
+});
+
 const operations = {
+	'agents.create': mutation(
+		'agents.create',
+		'POST',
+		'/v1/agents',
+		z.strictObject({ ...agentFields, email: z.email() }),
+		agentResult,
+		'destructive',
+		'Create an agent with access to the organization.',
+	),
+	'agents.update': mutation(
+		'agents.update',
+		'PATCH',
+		'/v1/agents/{agentId}',
+		z
+			.strictObject(agentFields)
+			.partial()
+			.extend({ agentId: id })
+			.refine(
+				(v) =>
+					v.displayName !== undefined ||
+					v.firstName !== undefined ||
+					v.lastName !== undefined,
+			),
+		agentResult,
+		'write',
+		'Change the name of an agent or admin.',
+	),
+	'agents.downgrade': mutation(
+		'agents.downgrade',
+		'DELETE',
+		'/v1/agents/{agentId}',
+		z.strictObject({ agentId: id }),
+		z.object({ status: z.literal(204) }),
+		'destructive',
+		'Downgrade an agent or admin to an end user.',
+	),
+	'teams.create': mutation(
+		'teams.create',
+		'POST',
+		'/v1/teams',
+		z.strictObject({ name: label }),
+		z.object({ data: team }),
+		'write',
+		'Create a team.',
+	),
+	'teams.delete': mutation(
+		'teams.delete',
+		'DELETE',
+		'/v1/teams/{teamId}',
+		z.strictObject({ teamId: id }),
+		z.object({ status: z.literal(204) }),
+		'destructive',
+		'Delete a team.',
+	),
+	'teams.addAgents': mutation(
+		'teams.addAgents',
+		'PATCH',
+		'/v1/teams/{teamId}/agents',
+		teamAssignment,
+		z.object({ status: z.literal(200) }),
+		'write',
+		'Add agents to a team.',
+	),
+	'teams.removeAgents': mutation(
+		'teams.removeAgents',
+		'DELETE',
+		'/v1/teams/{teamId}/agents',
+		teamAssignment,
+		z.object({ status: z.literal(204) }),
+		'destructive',
+		'Remove agents from a team.',
+	),
+	'queues.create': mutation(
+		'queues.create',
+		'POST',
+		'/v1/queues',
+		z.strictObject({ request: queueFields }),
+		z.object({ data: queue }),
+		'write',
+		'Create a non-default queue.',
+	),
+	'queues.addMembers': mutation(
+		'queues.addMembers',
+		'PATCH',
+		'/v1/queues/{queueId}/members',
+		queueAssignment,
+		queueChanges,
+		'write',
+		'Add agents to a queue and inspect individual outcomes.',
+	),
+	'queues.removeMembers': mutation(
+		'queues.removeMembers',
+		'DELETE',
+		'/v1/queues/{queueId}/members',
+		queueAssignment,
+		z.object({ status: z.literal(204) }),
+		'destructive',
+		'Remove agents from a queue.',
+	),
+
 	'teams.list': operation(
 		'teams.list',
 		'GET',
@@ -194,18 +360,28 @@ const operations = {
 };
 export const dixaEndpoints = {
 	teams: {
+		create: operations['teams.create'].endpoint,
+		delete: operations['teams.delete'].endpoint,
+		addAgents: operations['teams.addAgents'].endpoint,
+		removeAgents: operations['teams.removeAgents'].endpoint,
 		list: operations['teams.list'].endpoint,
 		get: operations['teams.get'].endpoint,
 		members: operations['teams.members'].endpoint,
 		presence: operations['teams.presence'].endpoint,
 	},
 	agents: {
+		create: operations['agents.create'].endpoint,
+		update: operations['agents.update'].endpoint,
+		downgrade: operations['agents.downgrade'].endpoint,
 		list: operations['agents.list'].endpoint,
 		get: operations['agents.get'].endpoint,
 		teams: operations['agents.teams'].endpoint,
 		presence: operations['agents.presence'].endpoint,
 	},
 	queues: {
+		create: operations['queues.create'].endpoint,
+		addMembers: operations['queues.addMembers'].endpoint,
+		removeMembers: operations['queues.removeMembers'].endpoint,
 		list: operations['queues.list'].endpoint,
 		get: operations['queues.get'].endpoint,
 		members: operations['queues.members'].endpoint,

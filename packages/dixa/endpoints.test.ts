@@ -99,7 +99,7 @@ it.each(['123', '!?%', 'secret+/?&'])(
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				Response.json(
-					{ error: echo, message: echo },
+					{ error: echo, message: 'Monthly quota exceeded ' + echo },
 					{ status: 429, headers: { 'Retry-After': '17' } },
 				),
 			);

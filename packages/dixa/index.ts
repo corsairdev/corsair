@@ -8,8 +8,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
-
 import {
 	dixaEndpointMeta,
 	dixaEndpointSchemas,
@@ -17,6 +17,12 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { DixaSchema } from './schema';
+import {
+	dixaWebhookSchemas,
+	dixaWebhooks,
+	matchWebhook,
+	webhookContract,
+} from './webhooks';
 
 export const dixaAuthConfig = {
 	api_key: {},
@@ -25,6 +31,7 @@ export const dixaAuthConfig = {
 export type DixaPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: DixaPlugin<DixaPluginOptions>['webhookHooks'];
 	hooks?: DixaPlugin<DixaPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof dixaEndpoints>;
@@ -42,7 +49,7 @@ export type DixaPlugin<T extends DixaPluginOptions> = CorsairPlugin<
 	'dixa',
 	typeof DixaSchema,
 	typeof dixaEndpoints,
-	{},
+	typeof dixaWebhooks,
 	T,
 	'api_key',
 	typeof dixaAuthConfig
@@ -64,12 +71,15 @@ export function dixa<const T extends DixaPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: dixaEndpoints,
-		webhooks: {},
+		webhooks: dixaWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: dixaWebhookSchemas,
 		endpointMeta: dixaEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof dixaEndpoints
 		>,
 		endpointSchemas: dixaEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
+		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -83,6 +93,12 @@ export function dixa<const T extends DixaPluginOptions>(
 			ctx: KeyBuilderContext<DixaPluginOptions, typeof dixaAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await ctx.keys?.get_webhook_signature?.();
+				if (!secret?.trim())
+					throw new AuthMissingError('dixa', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			return resolveApiKey(ctx, options.key);
 		},

@@ -1,17 +1,21 @@
 ---
 title: "Dixa plugin"
 sidebarTitle: "Overview"
-description: "Check support coverage in Dixa by matching queue assignments to teams, agent presence and business hours."
+description: "Manage Dixa teams and agents and check queue coverage."
 ---
 
-Use **Dixa** through Corsair: one client, typed API calls.
+Use **Dixa** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Ask a Dixa administrator for a [Dixa API token](https://docs.dixa.io/docs/tutorial-create-an-api-token) with the relevant read permissions. Paste the token without a Bearer prefix. For agent lists and team presence, copy the decoded pageKey query value from meta.next into the next call. Respect the limits in your plan.
+Grant organization.member for agent changes, organization.team for teams, settings.queue:w for queue creation and settings.queue.members for queue members. [Dixa API](https://docs.dixa.io/) agent removal downgrades the agent or admin to an end user. Team and queue membership changes may affect routing. Inspect each queue membership result for a failure.
+Configure [Dixa conversation webhooks](https://docs.dixa.io/docs/webhooks/webhooks-events) in Integrations → Webhooks. Select conversation lifecycle, queue, assignment, message or note events and set the Corsair HTTPS endpoint. Store the [hex subscription secret](https://docs.dixa.io/docs/webhooks/webhooks-security) unchanged using the account’s set_webhook_signature method. Forward X-Dixa-Signature and the original body within five minutes of the signed timestamp. Deduplicate by event_id. The receiver returns conversation references and available queue and agent IDs. It strips message content, notes and personal details.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+Ask a Dixa administrator for a [Dixa API token](https://docs.dixa.io/docs/tutorial-create-an-api-token) with the relevant permissions. Paste the token without a Bearer prefix. For agent lists and team presence, copy the decoded pageKey query value from meta.next into the next call. Respect the limits in your plan.
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 **What you get:**
 
-- 13 typed API operations
+- 23 typed API operations
+- 11 incoming webhook event types
 
 ## Setup
 
@@ -93,18 +97,30 @@ await tenant.dixa.api.teams.list({});
 ```
 
 
-**Write**
+**`agents.create`**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/dixa/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dixa.api.agents.create({});
+```
 
 
 See the full list on the [API](/plugins/dixa/api) page.
+
+## Webhooks
+
+This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/dixa/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/dixa/api">
     Every `dixa.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/dixa/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

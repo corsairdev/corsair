@@ -10,6 +10,83 @@ description: "API reference for the Dixa plugin in Corsair: every `dixa.api.*` o
 
 ## Agents
 
+### create
+
+`agents.create`
+
+Create an agent with access to the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dixa.api.agents.create({ displayName: 'Demo', email: 'agent@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  displayName: string,
+  createdAt: string,
+  roles?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### downgrade
+
+`agents.downgrade`
+
+Downgrade an agent or admin to an end user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dixa.api.agents.downgrade({ agentId: '5270f181-dd42-49b7-9f69-6de3de88e4bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
 ### get
 
 `agents.get`
@@ -197,6 +274,53 @@ await corsair.dixa.api.agents.teams({ agentId: '93b885ad-fe0d-3089-8df6-34904fd5
 
 ---
 
+### update
+
+`agents.update`
+
+Change the name of an agent or admin.
+
+**Risk:** `write`
+
+```ts
+await corsair.dixa.api.agents.update({ agentId: '5270f181-dd42-49b7-9f69-6de3de88e4bc', displayName: 'Demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `agentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  displayName: string,
+  createdAt: string,
+  roles?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Hours
 
 ### list
@@ -284,6 +408,128 @@ await corsair.dixa.api.hours.status({ scheduleId: '99b461a6-89c1-4d4b-8b71-34ba9
 ---
 
 ## Queues
+
+### addMembers
+
+`queues.addMembers`
+
+Add agents to a queue and inspect individual outcomes.
+
+**Risk:** `write`
+
+```ts
+await corsair.dixa.api.queues.addMembers({
+	queueId: '5270f181-dd42-49b7-9f69-6de3de88e4bc',
+	agentIds: ['f13e562a-24a7-4ea0-b186-1adc1e26ff24'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueId` | `string` | Yes | — |
+| `agentIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    data: string
+  } | {
+    error: {
+      type?: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`queues.create`
+
+Create a non-default queue.
+
+**Risk:** `write`
+
+```ts
+await corsair.dixa.api.queues.create({
+	request: {
+		name: 'Demo',
+		callFunctionality: false,
+		isDefault: false,
+		isDoNotOfferEnabled: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  name: string,
+  callFunctionality: boolean,
+  isDefault: false,
+  isDoNotOfferEnabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  isDefault: boolean,
+  organizationId: string,
+  slaCalculationMethod: string,
+  offeringAlgorithm?: string | null,
+  memberListType?: string | null,
+  priority?: number | null,
+  offerTimeout?: number | null,
+  isRestricted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ### get
 
@@ -422,7 +668,147 @@ await corsair.dixa.api.queues.members({ queueId: '0bf82493-ae46-4c49-aa29-042213
 
 ---
 
+### removeMembers
+
+`queues.removeMembers`
+
+Remove agents from a queue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dixa.api.queues.removeMembers({
+	queueId: '5270f181-dd42-49b7-9f69-6de3de88e4bc',
+	agentIds: ['f13e562a-24a7-4ea0-b186-1adc1e26ff24'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueId` | `string` | Yes | — |
+| `agentIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
 ## Teams
+
+### addAgents
+
+`teams.addAgents`
+
+Add agents to a team.
+
+**Risk:** `write`
+
+```ts
+await corsair.dixa.api.teams.addAgents({
+	teamId: '5270f181-dd42-49b7-9f69-6de3de88e4bc',
+	agentIds: ['f13e562a-24a7-4ea0-b186-1adc1e26ff24'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `agentIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+### create
+
+`teams.create`
+
+Create a team.
+
+**Risk:** `write`
+
+```ts
+await corsair.dixa.api.teams.create({ name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`teams.delete`
+
+Delete a team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dixa.api.teams.delete({ teamId: '5270f181-dd42-49b7-9f69-6de3de88e4bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
 
 ### get
 
@@ -599,6 +985,40 @@ await corsair.dixa.api.teams.presence({ teamId: '005e7108-c85c-41d1-a945-4a8dc58
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### removeAgents
+
+`teams.removeAgents`
+
+Remove agents from a team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dixa.api.teams.removeAgents({
+	teamId: '5270f181-dd42-49b7-9f69-6de3de88e4bc',
+	agentIds: ['f13e562a-24a7-4ea0-b186-1adc1e26ff24'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `agentIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
 
 
 

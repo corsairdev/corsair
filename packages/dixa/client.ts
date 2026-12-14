@@ -17,7 +17,7 @@ function diagnosis(status: number) {
 // Only the endpoint schema can establish the shape of untrusted vendor JSON.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
-	if (!reader) return;
+	if (!reader) return response.ok ? undefined : '';
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	const limit = response.ok ? 25 * 1024 * 1024 : 16384;
@@ -31,7 +31,8 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+	const text = Buffer.concat(chunks).toString('utf8');
+	return response.ok ? JSON.parse(text) : text;
 }
 type KeyScope = {
 	tenantId: string;
@@ -66,12 +67,13 @@ export type RequestArgs = Record<
 >;
 export async function send(
 	key: string,
-	method: 'GET',
+	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 	path: string,
 	args: RequestArgs,
+	payload?: object,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('dixa', 'api_key');
-	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
+	const resource = path.replace(/[{]([a-zA-Z_0-9]+)[}]/g, (_, field: string) =>
 		encodeURIComponent(String(args[field])),
 	);
 	const url = new URL('https://dev.dixa.io' + resource);
@@ -83,31 +85,60 @@ export async function send(
 	}
 
 	headers.set('Authorization', key);
-	let response: Response;
-	try {
-		response = await fetch(url, {
-			method,
-			headers,
-			redirect: 'manual',
-			signal: AbortSignal.timeout(30000),
-		});
-	} catch {
-		throw new Error('Dixa connection failed or timed out');
-	}
-	const body = await read(response).catch(() => undefined);
-	const failed =
-		body !== null &&
-		typeof body === 'object' &&
-		('error' in body || ('success' in body && body.success === false));
-	if (response.ok && failed)
-		throw new Error('Dixa API response: ' + diagnosis(response.status));
-	if (!response.ok) {
+	if (payload !== undefined) headers.set('Content-Type', 'application/json');
+	let remainingWait = 30000;
+	for (let attempt = 0; ; attempt++) {
+		let response: Response;
+		try {
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(30000),
+				body: JSON.stringify(payload),
+			});
+		} catch {
+			throw new Error('Dixa connection failed or timed out');
+		}
+		if (response.status === 204) return { status: 204 };
+		if (
+			response.status === 200 &&
+			method === 'PATCH' &&
+			path === '/v1/teams/{teamId}/agents'
+		) {
+			await response.body?.cancel();
+			return { status: 200 };
+		}
+		const body = await read(response).catch(() => undefined);
+		const failed =
+			body !== null &&
+			typeof body === 'object' &&
+			('error' in body || ('success' in body && body.success === false));
+		if (response.ok && failed)
+			throw new Error('Dixa API response: ' + diagnosis(response.status));
+		if (response.ok) return body;
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
 			? /^\d+$/.test(retry)
 				? Number(retry) * 1000
 				: Date.parse(retry) - Date.now()
 			: NaN;
+		const retryAfter = Number.isFinite(delay) ? Math.max(0, delay) : undefined;
+		const wait = retryAfter ?? 1000 * 2 ** attempt;
+		// Only inspect complete, bounded error bodies. Never retry an exhausted quota.
+		if (
+			response.status === 429 &&
+			attempt < 3 &&
+			wait <= remainingWait &&
+			typeof body === 'string' &&
+			!/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota|insufficient[ _-]?credits/i.test(
+				body,
+			)
+		) {
+			remainingWait -= wait;
+			await new Promise((resolve) => setTimeout(resolve, wait));
+			continue;
+		}
 		const reason = diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
@@ -119,8 +150,7 @@ export async function send(
 				body: { error: reason },
 			},
 			`Dixa ${response.status}: ${reason}`,
-			{ retryAfter: Number.isFinite(delay) ? Math.max(0, delay) : undefined },
+			{ retryAfter },
 		);
 	}
-	return body;
 }
