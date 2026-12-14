@@ -1,0 +1,606 @@
+---
+title: "Planly API reference"
+sidebarTitle: "API"
+description: "API reference for the Planly plugin in Corsair: every `planly.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Channels
+
+### list
+
+`channels.list`
+
+List connected channels for a team
+
+**Risk:** `read`
+
+```ts
+await corsair.planly.api.channels.list({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+Returns channel id, name, and network. Profile URLs are not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  network?: string,
+  mime_type?: string,
+  status?: number,
+  role?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Credits
+
+### get
+
+`credits.get`
+
+Read remaining AI credits for a team
+
+**Risk:** `read`
+
+```ts
+await corsair.planly.api.credits.get({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+Returns the remaining AI credit count.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+
+
+
+---
+
+## Groups
+
+### list
+
+`groups.list`
+
+List schedule groups for a team
+
+**Risk:** `read`
+
+```ts
+await corsair.planly.api.groups.list({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `page_size` | `number` | No | — |
+
+Returns schedule group ids.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  network?: string,
+  mime_type?: string,
+  status?: number,
+  role?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Media
+
+### delete
+
+`media.delete`
+
+Delete media files by id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planly.api.media.delete({
+	ids: ['1ede9882-1d09-6fc1-8c32-20e1401dc7b6'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+Deletes media by id.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### import
+
+`media.import`
+
+Import media from an HTTPS URL
+
+**Risk:** `write`
+
+```ts
+await corsair.planly.api.media.import({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f', url: 'https://example.com/photo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+
+Imports an HTTPS image or video and returns the media id.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`media.list`
+
+List media files for a team
+
+**Risk:** `read`
+
+```ts
+await corsair.planly.api.media.list({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f', page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `page_size` | `number` | No | — |
+
+Returns media ids and mime types. File URLs are not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  network?: string,
+  mime_type?: string,
+  status?: number,
+  role?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`media.start`
+
+Start a media upload and return its id
+
+**Risk:** `write`
+
+```ts
+await corsair.planly.api.media.start({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f', content_length: 1024, content_type: 'image/png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `content_length` | `number` | Yes | — |
+| `content_type` | `string` | No | — |
+| `file_name` | `string` | No | — |
+
+Returns the media id. The signed upload URL is not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string` | No | — |
+
+
+
+---
+
+## Prompts
+
+### complete
+
+`prompts.complete`
+
+Complete a text prompt with team AI credits
+
+**Risk:** `write`
+
+```ts
+await corsair.planly.api.prompts.complete({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f', prompt: 'Write a short caption', n: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `n` | `number` | Yes | — |
+
+Returns generated text. The prompt is not stored.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `texts` | `string[]` | Yes | — |
+
+
+
+---
+
+## Schedules
+
+### list
+
+`schedules.list`
+
+List schedules for a team
+
+**Risk:** `read`
+
+```ts
+await corsair.planly.api.schedules.list({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `page_size` | `number` | No | — |
+
+Returns schedule ids and status. Post text is not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  network?: string,
+  mime_type?: string,
+  status?: number,
+  role?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### create
+
+`teams.create`
+
+Create a team
+
+**Risk:** `write`
+
+```ts
+await corsair.planly.api.teams.create({ name: 'New Team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+Creates a team and returns its id.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`teams.delete`
+
+Delete a team
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planly.api.teams.delete({ id: '874d98cd-34e4-4865-85f4-e9f16172a26f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+Deletes a team.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### edit
+
+`teams.edit`
+
+Rename a team
+
+**Risk:** `write`
+
+```ts
+await corsair.planly.api.teams.edit({ team_id: '874d98cd-34e4-4865-85f4-e9f16172a26f', name: 'Updated Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+Renames a team.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`teams.get`
+
+Read one team
+
+**Risk:** `read`
+
+```ts
+await corsair.planly.api.teams.get({ id: '874d98cd-34e4-4865-85f4-e9f16172a26f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+Returns team id, name, and role.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `role` | `number` | No | — |
+
+
+
+---
+
+### list
+
+`teams.list`
+
+List teams on the account
+
+**Risk:** `read`
+
+```ts
+await corsair.planly.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+Returns team id, name, and role.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  network?: string,
+  mime_type?: string,
+  status?: number,
+  role?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### users
+
+`teams.users`
+
+List members of a team
+
+**Risk:** `read`
+
+```ts
+await corsair.planly.api.teams.users({ id: '874d98cd-34e4-4865-85f4-e9f16172a26f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+Returns member id, name, and role. Email addresses are not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  role?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
