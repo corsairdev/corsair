@@ -338,12 +338,10 @@ const inputAccountParams = z.strictObject({
 	organization: inputOrganizationParams.optional(),
 	time_zone: z.string().optional(),
 });
-const outputPagination = z
-	.object({
-		next_cursor: z.string().nullable().optional(),
-		previous_cursor: z.string().nullable().optional(),
-	})
-	.refine((value) => Object.keys(value).length > 0, 'Missing result fields');
+const outputPagination = z.object({
+	next_cursor: z.string().nullable().optional(),
+	previous_cursor: z.string().nullable().optional(),
+});
 const outputAccountList = z.object({
 	data: z.array(outputAccount),
 	pagination: outputPagination,

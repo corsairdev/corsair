@@ -3,7 +3,20 @@ import { ApiError } from 'corsair/http';
 
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
-function diagnosis(status: number) {
+function diagnosis(status: number, body: unknown) {
+	if (status === 403 && typeof body === 'string') {
+		try {
+			const code: unknown = JSON.parse(body)?.error?.type;
+			if (
+				code === 'monthly_outbound_message_limit' ||
+				code === 'monthly_outbound_verification_limit'
+			)
+				return code;
+		} catch {
+			/* Non-JSON permission failures use the same safe fallback. */
+		}
+	}
+
 	const reasons: Partial<Record<number, string>> = {
 		400: 'Invalid request',
 		401: 'Invalid credentials',
@@ -138,7 +151,7 @@ export async function send(
 			await new Promise((resolve) => setTimeout(resolve, wait));
 			continue;
 		}
-		const reason = diagnosis(response.status);
+		const reason = diagnosis(response.status, body);
 		throw new ApiError(
 			{ method, url: path },
 			{

@@ -7,6 +7,7 @@ import { matchWebhook, surgeWebhookSchemas, webhookContract } from './webhooks';
 
 function fixture(event: string) {
 	const expected = {
+		id: 'event_1',
 		type: event,
 		account_id: 'acct_1',
 		timestamp: '2026-12-14T00:00:00Z',
@@ -136,6 +137,7 @@ it('uses the account signing secret and never trusts a flag inside a delivery', 
 		});
 		await app.surge.keys.issue_new_dek();
 		await app.surge.keys.set_webhook_signature(secret);
+		await app.surge.keys.set_webhook_account_id('acct_1');
 		const req = signed(
 			JSON.stringify({ ...payload, hubVerified: true }, null, 2),
 		);
@@ -213,6 +215,7 @@ it('validates signed events before caller hooks and validates edited payloads ag
 		});
 		await app.surge.keys.issue_new_dek();
 		await app.surge.keys.set_webhook_signature(secret);
+		await app.surge.keys.set_webhook_account_id('acct_1');
 		const req = signed(JSON.stringify(payload));
 		expect(
 			(await processWebhook(app, req.headers, req.rawBody + ' ')).response,
@@ -223,6 +226,107 @@ it('validates signed events before caller hooks and validates edited payloads ag
 		).toMatchObject({ statusCode: 400 });
 		expect(before).toHaveBeenCalledTimes(1);
 		expect(after).not.toHaveBeenCalled();
+	} finally {
+		cleanup();
+	}
+});
+
+it('keeps event and resource IDs separate in after hooks', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [surge({ webhookHooks: { call: { ended: { after } } } })],
+	});
+	await processWebhook(app, {}, JSON.stringify(payload), undefined, {
+		plugin: 'surge',
+		hubVerified: true,
+	});
+	expect(after.mock.calls[0]?.[1]?.data).toEqual({
+		id: 'event_1',
+		type: 'call.ended',
+		account_id: 'acct_1',
+		timestamp: payload.timestamp,
+		data: { id: 'resource_1' },
+	});
+});
+
+it('routes by the signed Surge account, rejecting missing, conflicting and ambiguous links before hooks', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'surge');
+		const original = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		await db
+			.insertInto('corsair_accounts')
+			.values({ ...original, id: 'second-row', tenant_id: 'second' })
+			.execute();
+		const after = jest.fn(),
+			before = jest.fn();
+		const make = (resolveWebhookAccount?: (id: string) => string | null) =>
+			createCorsair({
+				database: db,
+				multiTenancy: true,
+				multiAccount: true,
+				kek: Buffer.alloc(32, 7).toString('base64'),
+				plugins: [
+					surge({
+						resolveWebhookAccount,
+						webhookHooks: {
+							call: {
+								ended: {
+									before(ctx, args) {
+										before(ctx.tenantId);
+										return { ctx, args };
+									},
+									after,
+								},
+							},
+						},
+					}),
+				],
+			});
+		const app = make((id) => (id === 'acct_1' ? 'second-row' : null));
+		for (const [tenant, id] of [
+			['default', 'other'],
+			['second', 'acct_1'],
+		] as const) {
+			const keys = app.withTenant(tenant).surge.keys;
+			await keys.issue_new_dek();
+			await keys.set_webhook_signature(secret);
+			await keys.set_webhook_account_id(id);
+		}
+		const req = signed(JSON.stringify(payload));
+		expect(
+			(await processWebhook(app, req.headers, req.rawBody)).response?.success,
+		).toBe(true);
+		expect(before).toHaveBeenCalledWith('second');
+		const unknown = signed(
+			JSON.stringify({ ...payload, account_id: 'missing' }),
+		);
+		for (const result of [
+			await processWebhook(app, unknown.headers, unknown.rawBody),
+			await processWebhook(app, req.headers, req.rawBody, {
+				tenantId: 'default',
+			}),
+			await processWebhook(make(), req.headers, req.rawBody),
+			await processWebhook(
+				make(() => null),
+				req.headers,
+				req.rawBody,
+			),
+		])
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 403,
+			});
+		await app.withTenant('default').surge.keys.set_webhook_account_id('acct_1');
+		expect(
+			(await processWebhook(make(), req.headers, req.rawBody)).response
+				?.statusCode,
+		).toBe(403);
+		expect(before).toHaveBeenCalledTimes(1);
+		expect(after).toHaveBeenCalledTimes(1);
 	} finally {
 		cleanup();
 	}

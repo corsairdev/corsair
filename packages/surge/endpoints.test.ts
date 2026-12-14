@@ -136,14 +136,21 @@ it('rejects empty and malformed successful responses', async () => {
 	}
 });
 it('bounds diagnostics and hides transport exceptions', async () => {
-	const wire = jest
+	const cancel = jest.fn();
+	const stream = new ReadableStream<Uint8Array>({
+		start(c) {
+			c.enqueue(new Uint8Array(16385));
+		},
+		cancel,
+	});
+	jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error(key))
-		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+		.mockResolvedValueOnce(new Response(stream, { status: 400 }));
 	await expect(api.accounts.list({})).rejects.toThrow('connection failed');
-	const start = performance.now();
+
 	await expect(api.accounts.list({})).rejects.toThrow('Invalid request');
-	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+	expect(cancel).toHaveBeenCalledTimes(1);
 });
 it('does not follow a redirect carrying account credentials', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -318,4 +325,31 @@ it('accepts mobile numbers after purchase and in message conversations', async (
 		},
 	});
 	expect(message.conversation?.phone_number?.type).toBe('mobile');
+});
+
+it('accepts a last page with no cursors', async () => {
+	const page = { data: [], pagination: {} };
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(page));
+	await expect(api.accounts.list({})).resolves.toEqual(page);
+});
+it.each([
+	'monthly_outbound_message_limit',
+	'monthly_outbound_verification_limit',
+	'unknown_code',
+])('only exposes allowlisted Surge quota codes: %s', async (type) => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: { type, message: 'sensitive' } },
+				{ status: 403, headers: { 'Retry-After': '12' } },
+			),
+		);
+	const result = await api.accounts.list({}).catch(rejection);
+	expect(result).toMatchObject({ status: 403, retryAfter: 12000 });
+	expect(String(result)).toContain(
+		type === 'unknown_code' ? 'Access denied' : type,
+	);
+	expect(JSON.stringify(result)).not.toMatch(/sensitive|unknown_code/);
+	expect(fetch).toHaveBeenCalledTimes(1);
 });

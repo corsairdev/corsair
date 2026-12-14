@@ -15,6 +15,7 @@ const identifier = z.string().min(1);
 function event<T extends string>(kind: T) {
 	return z.object({
 		type: z.literal(kind),
+		id: identifier.optional(),
 		account_id: identifier,
 		timestamp: identifier,
 		data: z
@@ -237,6 +238,32 @@ export function matchWebhook(request: RawWebhookRequest) {
 		actionOf(request.body) !== null
 	);
 }
+const account = z.object({ account_id: identifier });
+export function matchTenant({ body }: RawWebhookRequest) {
+	const parsed = account.safeParse(parseBody(body));
+	return parsed.success
+		? { linkType: 'webhook_account_id', externalId: parsed.data.account_id }
+		: null;
+}
+
+// Core can fall back to default, or select the first of several matches.
+// A shared project secret alone never establishes account ownership.
+async function ownsDelivery(ctx: SurgeContext, id: string) {
+	if (!ctx.database || (await ctx.keys?.get_webhook_account_id()) !== id)
+		return false;
+	const local = await ctx.$getAccountId();
+	if (ctx.options.resolveWebhookAccount)
+		return (await ctx.options.resolveWebhookAccount(id)) === local;
+	// A single connection is unambiguous. Otherwise require an authoritative mapping.
+	const rows = await ctx.database.db
+		.selectFrom('corsair_accounts as a')
+		.innerJoin('corsair_integrations as i', 'i.id', 'a.integration_id')
+		.select('a.id')
+		.where('i.name', '=', 'surge')
+		.limit(2)
+		.execute();
+	return rows.length === 1 && rows[0]?.id === local;
+}
 export const webhookContract = {
 	verify,
 	eventName(request) {
@@ -279,6 +306,21 @@ function receiver<T>(
 					statusCode: 400,
 					error: 'Invalid webhook payload',
 				};
+			if (!request.hubVerified) {
+				const signed = account.safeParse(parseBody(request.rawBody));
+				const received = account.safeParse(parsed.data);
+				if (
+					!signed.success ||
+					!received.success ||
+					signed.data.account_id !== received.data.account_id ||
+					!(await ownsDelivery(ctx, signed.data.account_id))
+				)
+					return {
+						success: false,
+						statusCode: 403,
+						error: 'Surge webhook account mismatch or ambiguous routing',
+					};
+			}
 			return { success: true, data: parsed.data };
 		},
 	};

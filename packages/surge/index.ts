@@ -20,6 +20,7 @@ import { errorHandlers } from './error-handlers';
 import { SurgeSchema } from './schema';
 import {
 	authenticatedHooks,
+	matchTenant,
 	matchWebhook,
 	surgeWebhookSchemas,
 	surgeWebhooks,
@@ -27,12 +28,16 @@ import {
 } from './webhooks';
 
 export const surgeAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_account_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type SurgePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	/** For direct delivery with multiple connections, identify the unique Corsair account row for a Surge account. Return null if ambiguous. */
+	resolveWebhookAccount?: (
+		surgeAccountId: string,
+	) => string | null | Promise<string | null>;
 	webhookHooks?: SurgePlugin<SurgePluginOptions>['webhookHooks'];
 	hooks?: SurgePlugin<SurgePluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -81,6 +86,7 @@ export function surge<const T extends SurgePluginOptions>(
 		>,
 		endpointSchemas: surgeEndpointSchemas,
 		pluginWebhookMatcher: matchWebhook,
+		pluginTenantWebhookMatcher: matchTenant,
 		webhookContract,
 		errorHandlers: {
 			...caller,
