@@ -29,7 +29,7 @@ pnpm add @corsair-dev/miru
 | `deployments.deploy` | `miru.api.deployments.deploy` | `destructive` | Queue a staged deployment for delivery to the device. |
 | `deployments.get` | `miru.api.deployments.get` | `read` | Get deployment. |
 | `deployments.list` | `miru.api.deployments.list` | `read` | List deployments. |
-| `deployments.listDrifts` | `miru.api.deployments.listDrifts` | `read` | List deployments that drifted from the target configuration. |
+| `deployments.listDrifts` | `miru.api.deployments.listDrifts` | `read` | List deployment drifts. Miru returns list metadata but this route does not accept offset or limit. |
 | `devices.archive` | `miru.api.devices.archive` | `destructive` | Archive device. |
 | `devices.create` | `miru.api.devices.create` | `write` | Create device. |
 | `devices.delete` | `miru.api.devices.delete` | `destructive` | Delete device. |

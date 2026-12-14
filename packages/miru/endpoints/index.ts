@@ -123,6 +123,7 @@ const configInstanceResult = z.object({
 });
 const configSchemaResult = z.object({
 	object: z.literal('config_schema'),
+	instance_slots: z.array(slot.strip()),
 	id: text,
 	digest: z.string().nullish(),
 	os: z.string().nullish(),
@@ -625,7 +626,7 @@ const operations = {
 		'/deployments/{deployment_id}/drifts',
 		z.strictObject({ deployment_id: identifier }),
 		page(deploymentResult),
-		'List deployments that drifted from the target configuration.',
+		'List deployment drifts. Miru returns list metadata but this route does not accept offset or limit.',
 		'read',
 	),
 	'devices.get': operation(

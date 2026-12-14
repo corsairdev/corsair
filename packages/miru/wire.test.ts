@@ -317,7 +317,19 @@ it('configInstances.create rejects malformed success data', async () => {
 });
 
 it('configSchemas.get sends GET and enforces the read risk level', async () => {
-	const fixture = { object: 'config_schema', id: 'cfg_sch_123' };
+	const fixture = {
+		object: 'config_schema',
+		id: 'cfg_sch_123',
+		instance_slots: [
+			{
+				key: 'controller_2',
+				name: 'Controller 2',
+				filepath: '/var/config/controller_2.json',
+				required: true,
+				description: 'Motor configuration',
+			},
+		],
+	};
 	const args: Parameters<typeof api.configSchemas.get>[0] = {
 		config_schema_id: 'cfg_sch_123',
 	};
@@ -351,7 +363,21 @@ it('configSchemas.list sends GET and enforces the read risk level', async () => 
 		limit: 10,
 		offset: 0,
 		has_more: false,
-		data: [{ object: 'config_schema', id: 'cfg_sch_123' }],
+		data: [
+			{
+				object: 'config_schema',
+				id: 'cfg_sch_123',
+				instance_slots: [
+					{
+						key: 'controller_2',
+						name: 'Controller 2',
+						filepath: '/var/config/controller_2.json',
+						required: true,
+						description: 'Motor configuration',
+					},
+				],
+			},
+		],
 	};
 	const args: Parameters<typeof api.configSchemas.list>[0] = {
 		offset: 0,
@@ -382,7 +408,19 @@ it('configSchemas.list rejects malformed success data', async () => {
 });
 
 it('configSchemas.create sends POST and enforces the write risk level', async () => {
-	const fixture = { object: 'config_schema', id: 'cfg_sch_123' };
+	const fixture = {
+		object: 'config_schema',
+		id: 'cfg_sch_123',
+		instance_slots: [
+			{
+				key: 'controller_2',
+				name: 'Controller 2',
+				filepath: '/var/config/controller_2.json',
+				required: true,
+				description: 'Motor configuration',
+			},
+		],
+	};
 	const args: Parameters<typeof api.configSchemas.create>[0] = {
 		body: {
 			config_type_ref: { slug: 'display' },
@@ -1768,4 +1806,73 @@ it('carries an empty parent check without retrying a conflict', async () => {
 		'parent_id',
 		null,
 	);
+});
+
+it('rejects an escaped quota error without retrying or exposing the body', async () => {
+	const body = String.raw`{"error":{"message":"\u004donthly \u0071uota exceeded private-account"}}`;
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(body, { status: 429, headers: { 'Retry-After': '0' } }),
+		);
+	const result = api.groups.create({ body: { name: 'Test fleet' } });
+	await expect(result).rejects.toMatchObject({ status: 429, retryAfter: 0 });
+	await expect(result).rejects.not.toThrow(/private-account/);
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('rejects invalid UTF-8 but accepts an encoded replacement character', async () => {
+	const name = '�';
+	const device = { object: 'device', id: 'dvc_123', name };
+	const bytes = Buffer.from(JSON.stringify(device));
+	bytes[bytes.indexOf(name)] = 255;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(bytes))
+		.mockResolvedValueOnce(Response.json(device));
+	await expect(api.devices.get({ device_id: device.id })).rejects.toThrow(
+		/response/,
+	);
+	await expect(api.devices.get({ device_id: device.id })).resolves.toEqual(
+		device,
+	);
+});
+it('retains slot metadata without exposing raw schema documents', async () => {
+	const schema = {
+		object: 'config_schema',
+		id: 'cfg_sch_123',
+		instance_slots: [
+			{
+				key: 'default',
+				name: 'Default',
+				filepath: '/srv/config.yaml',
+				required: false,
+			},
+		],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...schema, content: 'private' }));
+	await expect(
+		api.configSchemas.get({ config_schema_id: schema.id }),
+	).resolves.toEqual(schema);
+});
+it('preserves the drift envelope without accepting unsupported pagination inputs', async () => {
+	const response = {
+		object: 'list',
+		limit: 10,
+		offset: 0,
+		has_more: true,
+		data: [],
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(response));
+	const args = { deployment_id: 'dpl_123' };
+	await expect(api.deployments.listDrifts(args)).resolves.toEqual(response);
+	const unsupported = { ...args, offset: 10 };
+	await expect(api.deployments.listDrifts(unsupported)).rejects.toThrow(
+		/input/,
+	);
+	expect(wire).toHaveBeenCalledTimes(1);
 });

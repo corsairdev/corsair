@@ -1,6 +1,19 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
+// Decode JSON escapes only within the bounded diagnostic body. Never
+// expose the decoded values on an exception or log them.
+function reportsQuota(body: string) {
+	const exhausted =
+		/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota|insufficient[ _-]?credits/i;
+	if (exhausted.test(body)) return true;
+	try {
+		return exhausted.test(JSON.stringify(JSON.parse(body)));
+	} catch {
+		// Plain-text diagnostics were already checked above.
+		return false;
+	}
+}
 // Return documented diagnostics only. Arbitrary vendor text can echo a
 // credential, the full URL or private search parameters.
 function diagnosis(status: number) {
@@ -31,12 +44,12 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	const text = Buffer.concat(chunks).toString('utf8');
-	if (!response.ok) return text;
+	const bytes = Buffer.concat(chunks);
+	if (!response.ok) return bytes.toString('utf8');
 	// Malformed JSON reaches the endpoint's response validation. Failures
 	// while reading the stream instead propagate to the transport handler.
 	try {
-		return JSON.parse(text);
+		return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 	} catch {
 		return undefined;
 	}
@@ -144,9 +157,7 @@ export async function send(
 			attempt < 3 &&
 			wait <= remainingWait &&
 			typeof result === 'string' &&
-			!/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota|insufficient[ _-]?credits/i.test(
-				result,
-			)
+			!reportsQuota(result)
 		) {
 			remainingWait -= wait;
 			await new Promise((resolve) => setTimeout(resolve, wait));
