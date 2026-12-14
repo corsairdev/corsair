@@ -1,4 +1,4 @@
-import { resolveApiKey } from './client';
+import { resolveApiKey } from './client.js';
 
 // JavaScript allows non-Error rejections. Only inspect an error after this check.
 function rejection(reason: unknown) {
@@ -8,8 +8,8 @@ function rejection(reason: unknown) {
 
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import { qwilr } from './index';
-import { smoke } from './smoke';
+import { qwilr } from './index.js';
+import { smoke } from './smoke.js';
 
 const key = 'stored+/?&';
 const fixture = { data: [], nextCursor: null };
@@ -157,10 +157,22 @@ it('rejects empty and malformed successful responses', async () => {
 	}
 });
 it('bounds diagnostics and hides transport exceptions', async () => {
+	const cancel = jest.fn();
+	let reads = 0;
+	const body = new ReadableStream<Uint8Array>(
+		{
+			pull(controller) {
+				if (++reads > 1) throw new Error('Read past the diagnostic limit');
+				controller.enqueue(new Uint8Array(16385));
+			},
+			cancel,
+		},
+		{ highWaterMark: 0 },
+	);
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error(key))
-		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+		.mockResolvedValueOnce(new Response(body, { status: 400 }));
 	await expect(
 		api.pages.list({
 			limit: 10,
@@ -168,7 +180,7 @@ it('bounds diagnostics and hides transport exceptions', async () => {
 			expand: ['metadata'],
 		}),
 	).rejects.toThrow('connection failed');
-	const start = performance.now();
+
 	await expect(
 		api.pages.list({
 			limit: 10,
@@ -176,7 +188,9 @@ it('bounds diagnostics and hides transport exceptions', async () => {
 			expand: ['metadata'],
 		}),
 	).rejects.toThrow('Invalid request');
-	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+	expect(cancel).toHaveBeenCalledTimes(1);
+	expect(reads).toBe(1);
+	expect(wire).toHaveBeenCalledTimes(2);
 });
 
 it('retries a temporary throttle but respects a long backoff', async () => {

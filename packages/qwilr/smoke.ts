@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
-import { qwilr } from './index';
+import { qwilr } from './index.js';
 export async function smoke(key: string) {
 	const { db, cleanup } = createTestDatabase();
 	try {

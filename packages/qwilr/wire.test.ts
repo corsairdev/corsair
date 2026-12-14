@@ -1,6 +1,6 @@
 import { createCorsair } from 'corsair/core';
-import { qwilrEndpointMeta } from './endpoints';
-import { qwilr } from './index';
+import { qwilrEndpointMeta } from './endpoints/index.js';
+import { qwilr } from './index.js';
 
 const key = 'mock +/?&';
 const api = createCorsair({
@@ -519,3 +519,60 @@ it('rejects conflicting creation sources, empty updates and insecure callbacks',
 	await expect(api.taxes.delete({ taxId: '..' })).rejects.toThrow(/path/);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it.each([{ templateId: 'a'.repeat(24) }, { blocks: [{ id: 'b'.repeat(30) }] }])(
+	'passes case-sensitive tags for either page creation source (%#)',
+	async (source) => {
+		const args = { ...source, tags: ['Alpha', 'alpha'] };
+		const link = 'https://example.org/pilot';
+		const page = {
+			id: 'a'.repeat(24),
+			name: 'Pilot',
+			status: 'draft',
+			tags: args.tags,
+			folderId: null,
+			ownerId: 'b'.repeat(24),
+			links: {
+				publicUrl: link,
+				editorUrl: link,
+				collaboratorUrl: link,
+				pdfUrl: link,
+			},
+			expiry: { enabled: false },
+		};
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(page));
+		await expect(api.pages.create(args)).resolves.toEqual(page);
+		expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(args);
+	},
+);
+it.each([
+	['PAGE_USES_TEMPLATE_DEFAULT_FOLDER', 'PAGE_USES_TEMPLATE_DEFAULT_FOLDER'],
+	['ConflictError', 'Unexpected HTTP response'],
+	['other', 'Unexpected HTTP response'],
+])(
+	'distinguishes template folder conflicts safely (%s)',
+	async (type, reason) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ type, message: 'do-not-echo' },
+					{ status: 409, headers: { 'Retry-After': '9' } },
+				),
+			);
+		const action = api.pages.update({
+			pageId: 'a'.repeat(24),
+			folderId: 'b'.repeat(24),
+			skipIfTemplateDefaultFolder: true,
+		});
+		await expect(action).rejects.toMatchObject({
+			status: 409,
+			retryAfter: 9000,
+		});
+		await expect(action).rejects.toThrow(reason);
+		await expect(action).rejects.not.toThrow(/do-not-echo/);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);

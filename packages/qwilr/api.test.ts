@@ -1,4 +1,4 @@
-import { smoke } from './smoke';
+import { smoke } from './smoke.js';
 
 const key = process.env.QWILR_API_KEY;
 if (!key)

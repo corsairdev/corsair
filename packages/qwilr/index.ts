@@ -9,15 +9,19 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { resolveApiKey } from './client';
+import { resolveApiKey } from './client.js';
 
 import {
 	qwilrEndpointMeta,
 	qwilrEndpointSchemas,
 	qwilrEndpoints,
-} from './endpoints';
-import { errorHandlers } from './error-handlers';
+} from './endpoints/index.js';
+import { errorHandlers } from './error-handlers.js';
 import { QwilrSchema } from './schema';
+
+// The plugin validator requires the schema directory import at runtime.
+// Published declarations use an explicit file extension for NodeNext.
+type QwilrDatabaseSchema = typeof import('./schema/index.js').QwilrSchema;
 
 export const qwilrAuthConfig = {
 	api_key: {},
@@ -32,7 +36,7 @@ export type QwilrPluginOptions = {
 };
 
 export type QwilrContext = CorsairPluginContext<
-	typeof QwilrSchema,
+	QwilrDatabaseSchema,
 	QwilrPluginOptions,
 	undefined,
 	typeof qwilrAuthConfig
@@ -41,7 +45,7 @@ export type QwilrBoundEndpoints = BindEndpoints<typeof qwilrEndpoints>;
 
 export type QwilrPlugin<T extends QwilrPluginOptions> = CorsairPlugin<
 	'qwilr',
-	typeof QwilrSchema,
+	QwilrDatabaseSchema,
 	typeof qwilrEndpoints,
 	{},
 	T,
@@ -93,4 +97,4 @@ export function qwilr<const T extends QwilrPluginOptions>(
 export {
 	qwilrEndpointInputSchemas,
 	qwilrEndpointOutputSchemas,
-} from './endpoints/types';
+} from './endpoints/types.js';

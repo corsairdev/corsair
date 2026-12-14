@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
-import { send } from '../client';
-import type { QwilrContext } from '../index';
+import { send } from '../client.js';
+import type { QwilrContext } from '../index.js';
 
 function operation<
 	// The generic constraint covers unrelated input shapes. The caller keeps each exact schema.
@@ -322,6 +322,7 @@ const page = z.object({
 const createPage = z.union([
 	z.strictObject({
 		name: z.string().min(1).optional(),
+		tags: z.array(z.string()).optional(),
 		published: z.boolean().optional(),
 		substitutions: z
 			.record(
@@ -632,6 +633,7 @@ const createPage = z.union([
 	}),
 	z.strictObject({
 		name: z.string().min(1).optional(),
+		tags: z.array(z.string()).optional(),
 		published: z.boolean().optional(),
 		substitutions: z
 			.record(
