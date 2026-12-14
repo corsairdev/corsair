@@ -14,10 +14,10 @@ pnpm add @corsair-dev/callerapi
 |-----------|--------------|------|-------------|
 | `account.get` | `callerapi.api.account.get` | `read` | Read the account email and status |
 | `phones.lookup` | `callerapi.api.phones.lookup` | `read` | Look up reputation for one phone number |
-| `reports.dispatch` | `callerapi.api.reports.dispatch` | `write` | Dispatch todays spam report webhooks |
+| `reports.dispatch` | `callerapi.api.reports.dispatch` | `destructive` | Dispatch todays spam report webhooks |
 | `reports.list` | `callerapi.api.reports.list` | `read` | List complaint report webhook subscriptions |
 | `reports.subscribe` | `callerapi.api.reports.subscribe` | `write` | Subscribe an HTTPS URL to daily spam reports |
-| `reports.test` | `callerapi.api.reports.test` | `write` | Send a sample complaint list to an HTTPS URL |
+| `reports.test` | `callerapi.api.reports.test` | `destructive` | Send a sample complaint list to an HTTPS URL |
 | `reports.unsubscribe` | `callerapi.api.reports.unsubscribe` | `destructive` | Remove a daily spam report webhook subscription |
 
 ## Auth
