@@ -1103,6 +1103,7 @@ export const BaseProviders = [
 	'prisma',
 	'processstreet',
 	'procore',
+	'procfu',
 	'productboard',
 	'productlane',
 	'promptlayer',
@@ -2650,6 +2651,7 @@ export const ProviderDisplayNames = {
 	prisma: 'Prisma',
 	processstreet: 'Process Street',
 	procore: 'Procore',
+	procfu: 'ProcFu',
 	productboard: 'Productboard',
 	productlane: 'Productlane',
 	promptlayer: 'PromptLayer',
@@ -4204,6 +4206,7 @@ export type AllProviders =
 	| 'prisma'
 	| 'processstreet'
 	| 'procore'
+	| 'procfu'
 	| 'productboard'
 	| 'productlane'
 	| 'promptlayer'

@@ -1,0 +1,438 @@
+---
+title: "ProcFu API reference"
+sidebarTitle: "API"
+description: "API reference for the ProcFu plugin in Corsair: every `procfu.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Arrays
+
+### diffNew
+
+`arrays.diffNew`
+
+Return values added between two arrays
+
+**Risk:** `read`
+
+```ts
+await corsair.procfu.api.arrays.diffNew({
+	left: ['1', '3'],
+	right: ['3', '6'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `left` | `(string \| number)[]` | Yes | — |
+| `right` | `(string \| number)[]` | Yes | — |
+
+Return values present in the second array only.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `string[]` | Yes | — |
+
+
+
+---
+
+### diffRemoved
+
+`arrays.diffRemoved`
+
+Return values removed between two arrays
+
+**Risk:** `read`
+
+```ts
+await corsair.procfu.api.arrays.diffRemoved({
+	left: ['1', '3', '4'],
+	right: ['1', '3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `left` | `(string \| number)[]` | Yes | — |
+| `right` | `(string \| number)[]` | Yes | — |
+
+Return values removed from the first array.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `string[]` | Yes | — |
+
+
+
+---
+
+### diffSame
+
+`arrays.diffSame`
+
+Return values shared by two arrays
+
+**Risk:** `read`
+
+```ts
+await corsair.procfu.api.arrays.diffSame({
+	left: ['1', '3'],
+	right: ['3', '6'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `left` | `(string \| number)[]` | Yes | — |
+| `right` | `(string \| number)[]` | Yes | — |
+
+Return values present in both arrays.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `string[]` | Yes | — |
+
+
+
+---
+
+### sort
+
+`arrays.sort`
+
+Sort an array
+
+**Risk:** `read`
+
+```ts
+await corsair.procfu.api.arrays.sort({
+	values: ['3', '1', '2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `(string \| number)[]` | Yes | — |
+| `descending` | `boolean` | No | — |
+
+Sort an array.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `string[]` | Yes | — |
+
+
+
+---
+
+## Data
+
+### dummy
+
+`data.dummy`
+
+Generate one dummy value
+
+**Risk:** `read`
+
+```ts
+await corsair.procfu.api.data.dummy({ type: 'word' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+
+Generate one dummy value.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+
+
+---
+
+## Drive
+
+### delete
+
+`drive.delete`
+
+Delete a Google Drive file
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procfu.api.drive.delete({ file_id: 'file123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+Delete a Google Drive file.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## Files
+
+### toFtp
+
+`files.toFtp`
+
+Copy Podio files to an FTP directory
+
+**Risk:** `write`
+
+```ts
+await corsair.procfu.api.files.toFtp({
+	item_id: '42',
+	pattern: '*.pdf',
+	connection: 'office',
+	directory: '/inbox',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | — |
+| `pattern` | `string` | Yes | — |
+| `connection` | `string` | Yes | — |
+| `directory` | `string` | Yes | — |
+
+Copy matching Podio files to FTP.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## Gpt
+
+### ask
+
+`gpt.ask`
+
+Ask ProcFu to query a language model
+
+**Risk:** `write`
+
+```ts
+await corsair.procfu.api.gpt.ask({ prompt: 'Summarize the status', model: 'gpt-4o-mini' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `model` | `string` | No | — |
+
+Ask for a short text answer.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+
+
+
+---
+
+### image
+
+`gpt.image`
+
+Ask ProcFu to generate an image
+
+**Risk:** `write`
+
+```ts
+await corsair.procfu.api.gpt.image({ prompt: 'a red square', orientation: 'square' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `orientation` | `string` | Yes | — |
+
+Generate an image and confirm it was returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## Podio
+
+### uploadImage
+
+`podio.uploadImage`
+
+Upload an image URL to a Podio field
+
+**Risk:** `write`
+
+```ts
+await corsair.procfu.api.podio.uploadImage({ item_id: '42', field_id: 'image', file_url: 'https://example.com/photo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | — |
+| `field_id` | `string` | Yes | — |
+| `file_url` | `string` | Yes | — |
+
+Upload an image URL into a Podio image field.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## Sheets
+
+### get
+
+`sheets.get`
+
+Count rows and list column names in a sheet
+
+**Risk:** `read`
+
+```ts
+await corsair.procfu.api.sheets.get({ sheet_id: 'sheet1234', tab: 'People' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheet_id` | `string` | Yes | — |
+| `tab` | `string` | Yes | — |
+
+Count rows and list column names.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `number` | Yes | — |
+| `columns` | `string[]` | Yes | — |
+
+
+
+---
+
+### headers
+
+`sheets.headers`
+
+Read the header row of a sheet
+
+**Risk:** `read`
+
+```ts
+await corsair.procfu.api.sheets.headers({ sheet_id: 'sheet1234', tab: 'People' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheet_id` | `string` | Yes | — |
+| `tab` | `string` | Yes | — |
+
+Read the header row of a sheet tab.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `headers` | `string[]` | Yes | — |
+
+
+
+---
+
