@@ -72,6 +72,30 @@ describe('planly key builder', () => {
 		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
+	it('uses a tenant key instead of the configured key', async () => {
+		const plugin = planly({ key: 'default-key' });
+		await expect(
+			builder(plugin)(
+				{
+					authType: 'api_key',
+					tenantId: 'acme',
+					keys: { get_api_key: async () => 'tenant-key' },
+				} as never,
+				'endpoint',
+			),
+		).resolves.toBe('tenant-key');
+		await expect(
+			builder(plugin)(
+				{
+					authType: 'api_key',
+					tenantId: 'acme',
+					keys: { get_api_key: async () => null },
+				} as never,
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
 	it('returns an empty key outside an endpoint', async () => {
 		const plugin = planly();
 		await expect(

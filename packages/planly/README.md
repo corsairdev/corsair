@@ -19,7 +19,7 @@ pnpm add @corsair-dev/planly
 | `media.import` | `planly.api.media.import` | `write` | Import media from an HTTPS URL |
 | `media.list` | `planly.api.media.list` | `read` | List media files for a team |
 | `media.start` | `planly.api.media.start` | `write` | Start a media upload and return its id |
-| `prompts.complete` | `planly.api.prompts.complete` | `write` | Complete a text prompt with team AI credits |
+| `prompts.complete` | `planly.api.prompts.complete` | `destructive` | Complete a text prompt with team AI credits |
 | `schedules.list` | `planly.api.schedules.list` | `read` | List schedules for a team |
 | `teams.create` | `planly.api.teams.create` | `write` | Create a team |
 | `teams.delete` | `planly.api.teams.delete` | `destructive` | Delete a team |
