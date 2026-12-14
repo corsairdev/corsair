@@ -1357,6 +1357,7 @@ export const BaseProviders = [
 	'thrivecart',
 	'ticketmaster',
 	'ticktick',
+	'tidycal',
 	'tiingo',
 	'tikhub',
 	'tiktok',
@@ -2881,6 +2882,7 @@ export const ProviderDisplayNames = {
 	thrivecart: 'ThriveCart',
 	ticketmaster: 'Ticketmaster',
 	ticktick: 'TickTick',
+	tidycal: 'TidyCal',
 	tiingo: 'Tiingo',
 	tikhub: 'TikHub',
 	tiktokads: 'TikTok Ads',
@@ -4412,6 +4414,7 @@ export type AllProviders =
 	| 'thrivecart'
 	| 'ticketmaster'
 	| 'ticktick'
+	| 'tidycal'
 	| 'tiingo'
 	| 'tikhub'
 	| 'tiktok'
