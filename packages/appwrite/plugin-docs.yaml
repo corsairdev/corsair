@@ -1,0 +1,249 @@
+displayName: Appwrite
+description: "Manage Appwrite Cloud databases, tables, rows, storage, functions, users, teams and webhooks."
+category: developer
+domain: appwrite.io
+recommendedAuth: api_key
+factory:
+  note: "Appwrite also requires the project ID and Cloud region. When using the CLI, include project_id and region alongside api_key. With direct options, supply projectId and region alongside key."
+overviewNote: |
+  Use a [server API key](https://appwrite.io/docs/advanced/platform/api-keys) scoped to the services you need. Store api_key, project_id and region together on the account. For example, use region fra for fra.cloud.appwrite.io. For the default account, pass key, projectId and region together. This plugin targets Appwrite Cloud and the [2.8 REST API](https://github.com/appwrite/specs/tree/main/specs/2.8.x).
+  Supply serialized Appwrite query strings in queries for pagination and filtering. Row results preserve application columns. User and execution results omit credentials, request and response bodies, and logs. Review bulk operations and execution permissions before allowing changes.
+  Configure [signed webhooks](https://appwrite.io/docs/apis/webhooks) in the Appwrite console and store the signing key with set_webhook_signature. For programmatic setup, webhooks.create requires that signing key to be stored first and reuses it when registering the endpoint. Subscribe only to supported resources. Preserve raw bytes and the delivery ID, timestamp and Signature-256 headers. The signature covers the body and delivery metadata. Event name headers are unsigned, so the plugin groups deliveries by signed resource shape and returns resource identifiers. Deduplicate on delivery ID and retrieve current state before acting.
+  Store credentials on each account. Direct options apply only to an unselected account on the default tenant. Set `permissions: { mode: "readonly" }` to disable changes.
+examples:
+  read:
+    path: databases.list
+    title: List databases
+    args: {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  write:
+    path: databases.create
+    args: {"body": {"databaseId": "main", "name": "Sample"}}
+apiExamples:
+  databases.list:
+    args: {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  databases.create:
+    args: {"body": {"databaseId": "main", "name": "Sample"}}
+  functions.list:
+    args: {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  functions.create:
+    args: {"body": {"functionId": "worker", "name": "Sample", "runtime": "node-22"}}
+  functions.listRuntimes:
+    args: {}
+  functions.get:
+    args: {"functionId": "worker"}
+  functions.update:
+    args: {"functionId": "worker", "body": {"name": "Sample"}}
+  functions.delete:
+    args: {"functionId": "worker"}
+  functions.updateFunctionDeployment:
+    args: {"functionId": "worker", "body": {"deploymentId": "build_1"}}
+  functions.listDeployments:
+    args: {"functionId": "worker", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  functions.getDeployment:
+    args: {"functionId": "worker", "deploymentId": "build_1"}
+  functions.deleteDeployment:
+    args: {"functionId": "worker", "deploymentId": "build_1"}
+  executions.list:
+    args: {"functionId": "worker", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  executions.create:
+    args: {"functionId": "worker", "body": {"async": true}}
+  executions.get:
+    args: {"functionId": "worker", "executionId": "item_1"}
+  executions.delete:
+    args: {"functionId": "worker", "executionId": "item_1"}
+  buckets.list:
+    args: {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  buckets.create:
+    args: {"body": {"bucketId": "assets", "name": "Sample"}}
+  buckets.get:
+    args: {"bucketId": "assets"}
+  buckets.update:
+    args: {"bucketId": "assets", "body": {"name": "Sample"}}
+  buckets.delete:
+    args: {"bucketId": "assets"}
+  files.list:
+    args: {"bucketId": "assets", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  files.get:
+    args: {"bucketId": "assets", "fileId": "item_1"}
+  files.update:
+    args: {"bucketId": "assets", "fileId": "item_1", "body": {"name": "logo.png"}}
+  files.delete:
+    args: {"bucketId": "assets", "fileId": "item_1"}
+  transactions.list:
+    args: {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  transactions.create:
+    args: {"body": {}}
+  transactions.get:
+    args: {"transactionId": "item_1"}
+  transactions.update:
+    args: {"transactionId": "item_1", "body": {"commit": true}}
+  transactions.delete:
+    args: {"transactionId": "item_1"}
+  databases.get:
+    args: {"databaseId": "main"}
+  databases.update:
+    args: {"databaseId": "main", "body": {"name": "Sample"}}
+  databases.delete:
+    args: {"databaseId": "main"}
+  tables.list:
+    args: {"databaseId": "main", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  tables.create:
+    args: {"databaseId": "main", "body": {"tableId": "tasks", "name": "Sample"}}
+  tables.get:
+    args: {"databaseId": "main", "tableId": "tasks"}
+  tables.update:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"name": "Sample"}}
+  tables.delete:
+    args: {"databaseId": "main", "tableId": "tasks"}
+  columns.list:
+    args: {"databaseId": "main", "tableId": "tasks", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  columns.createBigInt:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateBigInt:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createBoolean:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateBoolean:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createDatetime:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateDatetime:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createEmail:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateEmail:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createEnum:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "elements": ["low", "high"], "required": false}}
+  columns.updateEnum:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"elements": ["low", "high"], "required": false, "default": null}}
+  columns.createFloat:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateFloat:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createInteger:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateInteger:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createIp:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateIp:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createLine:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateLine:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false}}
+  columns.createLongtext:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateLongtext:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createMediumtext:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateMediumtext:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createPoint:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updatePoint:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false}}
+  columns.createPolygon:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updatePolygon:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false}}
+  columns.createRelationship:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"relatedTableId": "projects", "type": "manyToOne"}}
+  columns.updateRelationship:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"newKey": "owner"}}
+  columns.createText:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateText:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createUrl:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "required": false}}
+  columns.updateUrl:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.createVarchar:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "size": 120, "required": false}}
+  columns.updateVarchar:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title", "body": {"required": false, "default": null}}
+  columns.get:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title"}
+  columns.delete:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title"}
+  indexes.list:
+    args: {"databaseId": "main", "tableId": "tasks", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  indexes.create:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"key": "title", "type": "key", "columns": ["title"]}}
+  indexes.get:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title"}
+  indexes.delete:
+    args: {"databaseId": "main", "tableId": "tasks", "key": "title"}
+  rows.list:
+    args: {"databaseId": "main", "tableId": "tasks", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  rows.create:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"rowId": "task_1", "data": {"title": "Welcome"}}}
+  rows.upsertMany:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"rows": [{"$id": "task_1", "title": "Welcome"}]}}
+  rows.updateMany:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"data": {"title": "Welcome"}, "queries": ["{\"method\":\"equal\",\"attribute\":\"title\",\"values\":[\"Old\"]}"]}}
+  rows.deleteMany:
+    args: {"databaseId": "main", "tableId": "tasks", "queries": ["{\"method\":\"equal\",\"attribute\":\"title\",\"values\":[\"Welcome\"]}"]}
+  rows.query:
+    args: {"databaseId": "main", "tableId": "tasks", "body": {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}}
+  rows.get:
+    args: {"databaseId": "main", "tableId": "tasks", "rowId": "task_1"}
+  rows.upsert:
+    args: {"databaseId": "main", "tableId": "tasks", "rowId": "task_1", "body": {"data": {"title": "Welcome"}}}
+  rows.update:
+    args: {"databaseId": "main", "tableId": "tasks", "rowId": "task_1", "body": {"data": {"title": "Welcome"}}}
+  rows.delete:
+    args: {"databaseId": "main", "tableId": "tasks", "rowId": "task_1"}
+  rows.decrement:
+    args: {"databaseId": "main", "tableId": "tasks", "rowId": "task_1", "column": "count", "body": {}}
+  rows.increment:
+    args: {"databaseId": "main", "tableId": "tasks", "rowId": "task_1", "column": "count", "body": {}}
+  teams.list:
+    args: {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  teams.create:
+    args: {"body": {"teamId": "editors", "name": "Sample"}}
+  teams.get:
+    args: {"teamId": "editors"}
+  teams.updateName:
+    args: {"teamId": "editors", "body": {"name": "Sample"}}
+  teams.delete:
+    args: {"teamId": "editors"}
+  memberships.list:
+    args: {"teamId": "editors", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  memberships.create:
+    args: {"teamId": "editors", "body": {"userId": "user_1", "roles": ["editor"]}}
+  memberships.get:
+    args: {"teamId": "editors", "membershipId": "member_1"}
+  memberships.update:
+    args: {"teamId": "editors", "membershipId": "member_1", "body": {"roles": ["editor"]}}
+  memberships.delete:
+    args: {"teamId": "editors", "membershipId": "member_1"}
+  users.list:
+    args: {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  users.create:
+    args: {"body": {"userId": "user_1", "name": "Sample"}}
+  users.get:
+    args: {"userId": "user_1"}
+  users.delete:
+    args: {"userId": "user_1"}
+  users.updateLabels:
+    args: {"userId": "user_1", "body": {"labels": ["member"]}}
+  users.listMemberships:
+    args: {"userId": "user_1", "queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  users.updateName:
+    args: {"userId": "user_1", "body": {"name": "Sample"}}
+  users.updateStatus:
+    args: {"userId": "user_1", "body": {"status": true}}
+  webhooks.list:
+    args: {"queries": ["{\"method\":\"limit\",\"values\":[10]}"]}
+  webhooks.create:
+    args: {"body": {"webhookId": "events", "url": "https://example.org/events", "name": "Sample", "events": ["users.*.update"]}}
+  webhooks.get:
+    args: {"webhookId": "events"}
+  webhooks.update:
+    args: {"webhookId": "events", "body": {"name": "Sample", "url": "https://example.org/events", "events": ["users.*.update"]}}
+  webhooks.delete:
+    args: {"webhookId": "events"}

@@ -98,6 +98,7 @@ export const BaseProviders = [
 	'apollo',
 	'appointo',
 	'appveyor',
+	'appwrite',
 	'artificialanalysis',
 	'aryn',
 	'asana',
@@ -1623,6 +1624,7 @@ export const ProviderDisplayNames = {
 	apollo: 'Apollo',
 	appointo: 'Appointo',
 	appveyor: 'AppVeyor',
+	appwrite: 'Appwrite',
 	artificialanalysis: 'Artificial Analysis',
 	aryn: 'Aryn',
 	asana: 'Asana',
@@ -3155,6 +3157,7 @@ export type AllProviders =
 	| 'apollo'
 	| 'appointo'
 	| 'appveyor'
+	| 'appwrite'
 	| 'artificialanalysis'
 	| 'aryn'
 	| 'asana'
