@@ -1,0 +1,156 @@
+---
+title: "Linq webhooks"
+sidebarTitle: "Webhooks"
+description: "Linq incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Linq plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/linq/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `apiToken`
+  - [`activated`](/plugins/linq/webhooks/api-token#activated) (`apiToken.activated`)
+  - [`created`](/plugins/linq/webhooks/api-token#created) (`apiToken.created`)
+  - [`deleted`](/plugins/linq/webhooks/api-token#deleted) (`apiToken.deleted`)
+  - [`expired`](/plugins/linq/webhooks/api-token#expired) (`apiToken.expired`)
+  - [`expiryScheduled`](/plugins/linq/webhooks/api-token#expiry-scheduled) (`apiToken.expiryScheduled`)
+  - [`renamed`](/plugins/linq/webhooks/api-token#renamed) (`apiToken.renamed`)
+- `callVoice`
+  - [`answered`](/plugins/linq/webhooks/call-voice#answered) (`callVoice.answered`)
+  - [`declined`](/plugins/linq/webhooks/call-voice#declined) (`callVoice.declined`)
+  - [`ended`](/plugins/linq/webhooks/call-voice#ended) (`callVoice.ended`)
+  - [`failed`](/plugins/linq/webhooks/call-voice#failed) (`callVoice.failed`)
+  - [`initiated`](/plugins/linq/webhooks/call-voice#initiated) (`callVoice.initiated`)
+  - [`noAnswer`](/plugins/linq/webhooks/call-voice#no-answer) (`callVoice.noAnswer`)
+  - [`ringing`](/plugins/linq/webhooks/call-voice#ringing) (`callVoice.ringing`)
+- `chat`
+  - [`backgroundUpdated`](/plugins/linq/webhooks/chat#background-updated) (`chat.backgroundUpdated`)
+  - [`backgroundUpdateFailed`](/plugins/linq/webhooks/chat#background-update-failed) (`chat.backgroundUpdateFailed`)
+  - [`created`](/plugins/linq/webhooks/chat#created) (`chat.created`)
+  - [`groupIconUpdated`](/plugins/linq/webhooks/chat#group-icon-updated) (`chat.groupIconUpdated`)
+  - [`groupIconUpdateFailed`](/plugins/linq/webhooks/chat#group-icon-update-failed) (`chat.groupIconUpdateFailed`)
+  - [`groupNameUpdated`](/plugins/linq/webhooks/chat#group-name-updated) (`chat.groupNameUpdated`)
+  - [`groupNameUpdateFailed`](/plugins/linq/webhooks/chat#group-name-update-failed) (`chat.groupNameUpdateFailed`)
+  - [`typingIndicatorStarted`](/plugins/linq/webhooks/chat#typing-indicator-started) (`chat.typingIndicatorStarted`)
+  - [`typingIndicatorStopped`](/plugins/linq/webhooks/chat#typing-indicator-stopped) (`chat.typingIndicatorStopped`)
+- `connection`
+  - [`created`](/plugins/linq/webhooks/connection#created) (`connection.created`)
+  - [`revoked`](/plugins/linq/webhooks/connection#revoked) (`connection.revoked`)
+- `contactCard`
+  - [`created`](/plugins/linq/webhooks/contact-card#created) (`contactCard.created`)
+  - [`deleted`](/plugins/linq/webhooks/contact-card#deleted) (`contactCard.deleted`)
+  - [`received`](/plugins/linq/webhooks/contact-card#received) (`contactCard.received`)
+  - [`updated`](/plugins/linq/webhooks/contact-card#updated) (`contactCard.updated`)
+- `environment`
+  - [`created`](/plugins/linq/webhooks/environment#created) (`environment.created`)
+  - [`deleted`](/plugins/linq/webhooks/environment#deleted) (`environment.deleted`)
+  - [`lineMoved`](/plugins/linq/webhooks/environment#line-moved) (`environment.lineMoved`)
+  - [`renamed`](/plugins/linq/webhooks/environment#renamed) (`environment.renamed`)
+- `location`
+  - [`sharingStarted`](/plugins/linq/webhooks/location#sharing-started) (`location.sharingStarted`)
+  - [`sharingStopped`](/plugins/linq/webhooks/location#sharing-stopped) (`location.sharingStopped`)
+- `message`
+  - [`delivered`](/plugins/linq/webhooks/message#delivered) (`message.delivered`)
+  - [`edited`](/plugins/linq/webhooks/message#edited) (`message.edited`)
+  - [`failed`](/plugins/linq/webhooks/message#failed) (`message.failed`)
+  - [`read`](/plugins/linq/webhooks/message#read) (`message.read`)
+  - [`received`](/plugins/linq/webhooks/message#received) (`message.received`)
+  - [`sent`](/plugins/linq/webhooks/message#sent) (`message.sent`)
+- `participant`
+  - [`added`](/plugins/linq/webhooks/participant#added) (`participant.added`)
+  - [`removed`](/plugins/linq/webhooks/participant#removed) (`participant.removed`)
+- `payment`
+  - [`authorized`](/plugins/linq/webhooks/payment#authorized) (`payment.authorized`)
+  - [`canceled`](/plugins/linq/webhooks/payment#canceled) (`payment.canceled`)
+  - [`declined`](/plugins/linq/webhooks/payment#declined) (`payment.declined`)
+  - [`expired`](/plugins/linq/webhooks/payment#expired) (`payment.expired`)
+  - [`succeeded`](/plugins/linq/webhooks/payment#succeeded) (`payment.succeeded`)
+- `phoneNumber`
+  - [`assigned`](/plugins/linq/webhooks/phone-number#assigned) (`phoneNumber.assigned`)
+  - [`forwardingUpdated`](/plugins/linq/webhooks/phone-number#forwarding-updated) (`phoneNumber.forwardingUpdated`)
+  - [`lineTypeUpdated`](/plugins/linq/webhooks/phone-number#line-type-updated) (`phoneNumber.lineTypeUpdated`)
+  - [`released`](/plugins/linq/webhooks/phone-number#released) (`phoneNumber.released`)
+  - [`statusUpdated`](/plugins/linq/webhooks/phone-number#status-updated) (`phoneNumber.statusUpdated`)
+- `poll`
+  - [`delivered`](/plugins/linq/webhooks/poll#delivered) (`poll.delivered`)
+  - [`failed`](/plugins/linq/webhooks/poll#failed) (`poll.failed`)
+  - [`reactionAdded`](/plugins/linq/webhooks/poll#reaction-added) (`poll.reactionAdded`)
+  - [`read`](/plugins/linq/webhooks/poll#read) (`poll.read`)
+  - [`received`](/plugins/linq/webhooks/poll#received) (`poll.received`)
+  - [`sent`](/plugins/linq/webhooks/poll#sent) (`poll.sent`)
+  - [`updated`](/plugins/linq/webhooks/poll#updated) (`poll.updated`)
+  - [`voteAdded`](/plugins/linq/webhooks/poll#vote-added) (`poll.voteAdded`)
+  - [`voteRemoved`](/plugins/linq/webhooks/poll#vote-removed) (`poll.voteRemoved`)
+- `reaction`
+  - [`added`](/plugins/linq/webhooks/reaction#added) (`reaction.added`)
+  - [`removed`](/plugins/linq/webhooks/reaction#removed) (`reaction.removed`)
+- `teamMember`
+  - [`added`](/plugins/linq/webhooks/team-member#added) (`teamMember.added`)
+  - [`signedIn`](/plugins/linq/webhooks/team-member#signed-in) (`teamMember.signedIn`)
+  - [`signedOut`](/plugins/linq/webhooks/team-member#signed-out) (`teamMember.signedOut`)
+- `webhookSubscription`
+  - [`created`](/plugins/linq/webhooks/webhook-subscription#created) (`webhookSubscription.created`)
+  - [`deleted`](/plugins/linq/webhooks/webhook-subscription#deleted) (`webhookSubscription.deleted`)
+  - [`disabled`](/plugins/linq/webhooks/webhook-subscription#disabled) (`webhookSubscription.disabled`)
+  - [`enabled`](/plugins/linq/webhooks/webhook-subscription#enabled) (`webhookSubscription.enabled`)
+  - [`eventsUpdated`](/plugins/linq/webhooks/webhook-subscription#events-updated) (`webhookSubscription.eventsUpdated`)
+  - [`phoneNumbersUpdated`](/plugins/linq/webhooks/webhook-subscription#phone-numbers-updated) (`webhookSubscription.phoneNumbersUpdated`)
+  - [`routingHeadersCleared`](/plugins/linq/webhooks/webhook-subscription#routing-headers-cleared) (`webhookSubscription.routingHeadersCleared`)
+  - [`routingHeadersSet`](/plugins/linq/webhooks/webhook-subscription#routing-headers-set) (`webhookSubscription.routingHeadersSet`)
+  - [`targetUrlChanged`](/plugins/linq/webhooks/webhook-subscription#target-url-changed) (`webhookSubscription.targetUrlChanged`)
+- `zeroDayRetention`
+  - [`updated`](/plugins/linq/webhooks/zero-day-retention#updated) (`zeroDayRetention.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Linq has 76 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Api Token | 6 | [Api Token](/plugins/linq/webhooks/api-token) |
+| Call Voice | 7 | [Call Voice](/plugins/linq/webhooks/call-voice) |
+| Chat | 9 | [Chat](/plugins/linq/webhooks/chat) |
+| Connection | 2 | [Connection](/plugins/linq/webhooks/connection) |
+| Contact Card | 4 | [Contact Card](/plugins/linq/webhooks/contact-card) |
+| Environment | 4 | [Environment](/plugins/linq/webhooks/environment) |
+| Location | 2 | [Location](/plugins/linq/webhooks/location) |
+| Message | 6 | [Message](/plugins/linq/webhooks/message) |
+| Participant | 2 | [Participant](/plugins/linq/webhooks/participant) |
+| Payment | 5 | [Payment](/plugins/linq/webhooks/payment) |
+| Phone Number | 5 | [Phone Number](/plugins/linq/webhooks/phone-number) |
+| Poll | 9 | [Poll](/plugins/linq/webhooks/poll) |
+| Reaction | 2 | [Reaction](/plugins/linq/webhooks/reaction) |
+| Team Member | 3 | [Team Member](/plugins/linq/webhooks/team-member) |
+| Webhook Subscription | 9 | [Webhook Subscription](/plugins/linq/webhooks/webhook-subscription) |
+| Zero Day Retention | 1 | [Zero Day Retention](/plugins/linq/webhooks/zero-day-retention) |

@@ -17,6 +17,8 @@ export type TunnelType =
 	| 'integration.credentials'
 	| 'connect.create_link'
 	| 'connections.sync'
+	| 'webhook.subscribe'
+	| 'webhook.unsubscribe'
 	| 'run'
 	| 'probe';
 
@@ -31,6 +33,8 @@ export const INBOUND_TUNNEL_TYPES = new Set<TunnelType>([
 	'integration.credentials',
 	'connect.create_link',
 	'connections.sync',
+	'webhook.subscribe',
+	'webhook.unsubscribe',
 	// Workflow execution. Only handled when the app opts in via
 	// processCorsair({ allowWorkflowExecution: true }); off by default.
 	'run',

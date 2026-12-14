@@ -1,0 +1,428 @@
+---
+title: "Kapso API: Setup"
+sidebarTitle: "Setup"
+description: "Kapso API reference for Setup: 4 `kapso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kapso API reference](/plugins/kapso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomerSetupLink
+
+`setup.createCustomerSetupLink`
+
+Create setup link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.setup.createCustomerSetupLink({
+	customer_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		setup_link: { success_redirect_url: 'https://example.com/success' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  setup_link: {
+    success_redirect_url?: string | null,
+    failure_redirect_url?: string | null,
+    allowed_origins?: string[],
+    provision_phone_number?: boolean,
+    phone_number_area_code?: string | null,
+    allowed_connection_types?: (coexistence | dedicated)[],
+    meta_billing_mode?: customer_managed | partner_managed,
+    theme_config?: {
+      primary_color?: string,
+      primary_foreground_color?: string,
+      background_color?: string,
+      text_color?: string,
+      muted_text_color?: string,
+      card_color?: string,
+      muted_color?: string,
+      border_color?: string,
+      secondary_color?: string,
+      secondary_foreground_color?: string,
+      destructive_color?: string,
+      destructive_foreground_color?: string
+    } | null,
+    phone_number_country_isos?: string[],
+    reconnect_phone_number?: string | null,
+    language?: en | es | pt | hi | id | ar | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | used | expired | revoked,
+  created_at: string,
+  expires_at?: string | null,
+  url: string,
+  success_redirect_url?: string | null,
+  failure_redirect_url?: string | null,
+  allowed_origins?: string[] | null,
+  allowed_connection_types?: (coexistence | dedicated)[] | null,
+  meta_billing_mode: customer_managed | partner_managed,
+  theme_config?: {
+    primary_color?: string | null,
+    primary_foreground_color?: string | null,
+    background_color?: string | null,
+    text_color?: string | null,
+    muted_text_color?: string | null,
+    card_color?: string | null,
+    muted_color?: string | null,
+    border_color?: string | null,
+    secondary_color?: string | null,
+    secondary_foreground_color?: string | null,
+    destructive_color?: string | null,
+    destructive_foreground_color?: string | null
+  } | null,
+  provision_phone_number?: boolean | null,
+  phone_number_area_code?: string | null,
+  phone_number_country_isos?: string[] | null,
+  reconnect_phone_number?: string | null,
+  language?: en | es | pt | hi | id | ar | null,
+  whatsapp_setup_status?: pending | processing | completed | failed | null,
+  whatsapp_setup_error?: string | null,
+  provisioned_phone_number?: {
+    id: string,
+    phone_number: string,
+    status: string,
+    area_code?: string | null,
+    country_iso: string,
+    country_dial_code: string,
+    display_number?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomerSetupAttempts
+
+`setup.listCustomerSetupAttempts`
+
+List setup attempts.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.setup.listCustomerSetupAttempts({ customer_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `setup_link_id` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  customer_setup_link_id?: string | null,
+  status: created | awaiting_meta | awaiting_selection | queued | processing | completed | completed_with_recovery | failed | cancelled | expired,
+  current_step: string,
+  connection_type?: coexistence | dedicated | null,
+  created_at: string,
+  oauth_callback_at?: string | null,
+  queued_at?: string | null,
+  completed_at?: string | null,
+  waba_id?: string | null,
+  phone_number_id?: string | null,
+  meta_session_id?: string | null,
+  failure_code?: string | null,
+  failure_message?: string | null,
+  blocker_codes: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors: {
+    before?: string | null,
+    after?: string | null
+  },
+  next: string | null,
+  previous: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomerSetupLinks
+
+`setup.listCustomerSetupLinks`
+
+List setup links.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.setup.listCustomerSetupLinks({ customer_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa', per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `status` | `active \| used \| expired \| revoked` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | used | expired | revoked,
+  created_at: string,
+  expires_at?: string | null,
+  url: string,
+  success_redirect_url?: string | null,
+  failure_redirect_url?: string | null,
+  allowed_origins?: string[] | null,
+  allowed_connection_types?: (coexistence | dedicated)[] | null,
+  meta_billing_mode: customer_managed | partner_managed,
+  theme_config?: {
+    primary_color?: string | null,
+    primary_foreground_color?: string | null,
+    background_color?: string | null,
+    text_color?: string | null,
+    muted_text_color?: string | null,
+    card_color?: string | null,
+    muted_color?: string | null,
+    border_color?: string | null,
+    secondary_color?: string | null,
+    secondary_foreground_color?: string | null,
+    destructive_color?: string | null,
+    destructive_foreground_color?: string | null
+  } | null,
+  provision_phone_number?: boolean | null,
+  phone_number_area_code?: string | null,
+  phone_number_country_isos?: string[] | null,
+  reconnect_phone_number?: string | null,
+  language?: en | es | pt | hi | id | ar | null,
+  whatsapp_setup_status?: pending | processing | completed | failed | null,
+  whatsapp_setup_error?: string | null,
+  provisioned_phone_number?: {
+    id: string,
+    phone_number: string,
+    status: string,
+    area_code?: string | null,
+    country_iso: string,
+    country_dial_code: string,
+    display_number?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page: number,
+  total_pages: number,
+  total_count: number,
+  current_page?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomerSetupLink
+
+`setup.updateCustomerSetupLink`
+
+Update setup link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.setup.updateCustomerSetupLink({
+	customer_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	setup_link_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		setup_link: { success_redirect_url: 'https://example.com/success' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `setup_link_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  setup_link: {
+    success_redirect_url?: string | null,
+    failure_redirect_url?: string | null,
+    allowed_origins?: string[],
+    provision_phone_number?: boolean,
+    phone_number_area_code?: string | null,
+    expires_at?: string | null,
+    status?: active | used | expired | revoked,
+    allowed_connection_types?: (coexistence | dedicated)[],
+    theme_config?: {
+      primary_color?: string,
+      primary_foreground_color?: string,
+      background_color?: string,
+      text_color?: string,
+      muted_text_color?: string,
+      card_color?: string,
+      muted_color?: string,
+      border_color?: string,
+      secondary_color?: string,
+      secondary_foreground_color?: string,
+      destructive_color?: string,
+      destructive_foreground_color?: string
+    } | null,
+    phone_number_country_isos?: string[],
+    language?: en | es | pt | hi | id | ar | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | used | expired | revoked,
+  created_at: string,
+  expires_at?: string | null,
+  url: string,
+  success_redirect_url?: string | null,
+  failure_redirect_url?: string | null,
+  allowed_origins?: string[] | null,
+  allowed_connection_types?: (coexistence | dedicated)[] | null,
+  meta_billing_mode: customer_managed | partner_managed,
+  theme_config?: {
+    primary_color?: string | null,
+    primary_foreground_color?: string | null,
+    background_color?: string | null,
+    text_color?: string | null,
+    muted_text_color?: string | null,
+    card_color?: string | null,
+    muted_color?: string | null,
+    border_color?: string | null,
+    secondary_color?: string | null,
+    secondary_foreground_color?: string | null,
+    destructive_color?: string | null,
+    destructive_foreground_color?: string | null
+  } | null,
+  provision_phone_number?: boolean | null,
+  phone_number_area_code?: string | null,
+  phone_number_country_isos?: string[] | null,
+  reconnect_phone_number?: string | null,
+  language?: en | es | pt | hi | id | ar | null,
+  whatsapp_setup_status?: pending | processing | completed | failed | null,
+  whatsapp_setup_error?: string | null,
+  provisioned_phone_number?: {
+    id: string,
+    phone_number: string,
+    status: string,
+    area_code?: string | null,
+    country_iso: string,
+    country_dial_code: string,
+    display_number?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

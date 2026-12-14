@@ -1,0 +1,873 @@
+---
+title: "Linq API: Chats"
+sidebarTitle: "Chats"
+description: "Linq API reference for Chats: 13 `linq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linq API reference](/plugins/linq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addParticipant
+
+`chats.addParticipant`
+
+Add a participant to a chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.addParticipant({
+	chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { handle: '+12025550120' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  handle: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `trace_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`chats.create`
+
+Create a new chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.create({
+	body: {
+		from: '+12025550121',
+		to: ['+12025550120'],
+		message: {
+			parts: [{ type: 'text', value: 'Hello' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: string,
+  to: string[],
+  message: {
+    experience?: {
+      name: string,
+      action: string,
+      params?: Record<string, JsonValue>
+    },
+    parts?: (
+      {
+        type: text,
+        value: string,
+        text_decorations?: {
+          range: number[],
+          style?: bold | italic | strikethrough | underline,
+          animation?: big | small | shake | nod | explode | ripple | bloom | jitter
+        }[],
+        inline_stickers?: {
+          range: number[],
+          url?: string,
+          attachment_id?: string
+        }[],
+        mention?: string,
+        mention_range?: number[]
+      } | {
+        type: media,
+        url?: string,
+        attachment_id?: string,
+        sticker?: boolean
+      } | {
+        type: link,
+        value: string
+      } | {
+        type: imessage_app,
+        app: {
+          name: string,
+          team_id: string,
+          bundle_id: string,
+          app_store_id?: number
+        },
+        url?: string | string,
+        fallback_text?: string,
+        interactive?: boolean,
+        layout: {
+          caption?: string,
+          subcaption?: string,
+          trailing_caption?: string,
+          trailing_subcaption?: string,
+          image_url?: string,
+          image_title?: string,
+          image_subtitle?: string
+        }
+      } | {
+        type: app_clip,
+        value: string,
+        caption?: string
+      }
+    )[],
+    effect?: {
+      type?: screen | bubble,
+      name?: string
+    },
+    reply_to?: {
+      message_id: string,
+      part_index?: number
+    },
+    subject?: string,
+    idempotency_key?: string,
+    preferred_service?: iMessage | SMS | RCS
+  },
+  override_optout?: boolean,
+  force_notify?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chat full type">
+
+```text
+{
+  id: string,
+  display_name: string | null,
+  service: iMessage | SMS | RCS,
+  is_group: boolean,
+  handles: {
+    id: string,
+    handle: string,
+    service: iMessage | SMS | RCS,
+    status?: active | left | removed | null,
+    joined_at: string,
+    left_at?: string | null,
+    is_me?: boolean | null,
+    line_type?: iMessage | RCS | null
+  }[],
+  message: {
+    id: string,
+    service?: iMessage | SMS | RCS | null,
+    preferred_service?: iMessage | SMS | RCS | null,
+    parts: (
+      {
+        type: text,
+        value: string,
+        text_decorations?: {
+          range: number[],
+          style?: bold | italic | strikethrough | underline | null,
+          animation?: big | small | shake | nod | explode | ripple | bloom | jitter | null
+        }[] | null,
+        mention?: string | null,
+        mention_range?: number[] | null,
+        mentions?: {
+          handle: string,
+          is_me: boolean,
+          range: number[]
+        }[] | null,
+        inline_stickers?: {
+          range: number[],
+          id?: string | null,
+          url?: string | null,
+          mime_type?: string | null,
+          file_name?: string | null
+        }[] | null,
+        reactions: {
+          id?: string | null,
+          is_me: boolean,
+          handle: {
+            id: string,
+            handle: string,
+            service: iMessage | SMS | RCS,
+            status?: active | left | removed | null,
+            joined_at: string,
+            left_at?: string | null,
+            is_me?: boolean | null,
+            line_type?: iMessage | RCS | null
+          },
+          type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+          custom_emoji?: string | null,
+          sticker?: {
+            url?: string | null,
+            mime_type?: string | null,
+            width?: number | null,
+            height?: number | null,
+            file_name?: string | null
+          } | null
+        }[] | null
+      } | {
+        type: media,
+        id: string,
+        url: string,
+        filename: string,
+        mime_type: string,
+        size_bytes: number,
+        reactions: {
+          id?: string | null,
+          is_me: boolean,
+          handle: {
+            id: string,
+            handle: string,
+            service: iMessage | SMS | RCS,
+            status?: active | left | removed | null,
+            joined_at: string,
+            left_at?: string | null,
+            is_me?: boolean | null,
+            line_type?: iMessage | RCS | null
+          },
+          type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+          custom_emoji?: string | null,
+          sticker?: {
+            url?: string | null,
+            mime_type?: string | null,
+            width?: number | null,
+            height?: number | null,
+            file_name?: string | null
+          } | null
+        }[] | null
+      } | {
+        type: link,
+        value: string,
+        reactions: {
+          id?: string | null,
+          is_me: boolean,
+          handle: {
+            id: string,
+            handle: string,
+            service: iMessage | SMS | RCS,
+            status?: active | left | removed | null,
+            joined_at: string,
+            left_at?: string | null,
+            is_me?: boolean | null,
+            line_type?: iMessage | RCS | null
+          },
+          type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+          custom_emoji?: string | null,
+          sticker?: {
+            url?: string | null,
+            mime_type?: string | null,
+            width?: number | null,
+            height?: number | null,
+            file_name?: string | null
+          } | null
+        }[] | null
+      } | {
+        type: imessage_app,
+        app: {
+          name: string,
+          team_id: string,
+          bundle_id: string,
+          app_store_id?: number | null
+        },
+        url: string,
+        fallback_text?: string | null,
+        layout: {
+          caption?: string | null,
+          subcaption?: string | null,
+          trailing_caption?: string | null,
+          trailing_subcaption?: string | null,
+          image_url?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null
+        },
+        reactions: {
+          id?: string | null,
+          is_me: boolean,
+          handle: {
+            id: string,
+            handle: string,
+            service: iMessage | SMS | RCS,
+            status?: active | left | removed | null,
+            joined_at: string,
+            left_at?: string | null,
+            is_me?: boolean | null,
+            line_type?: iMessage | RCS | null
+          },
+          type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+          custom_emoji?: string | null,
+          sticker?: {
+            url?: string | null,
+            mime_type?: string | null,
+            width?: number | null,
+            height?: number | null,
+            file_name?: string | null
+          } | null
+        }[] | null
+      } | {
+        type: app_clip,
+        value: string,
+        title?: string | null,
+        description?: string | null,
+        image_url?: string | null,
+        reactions: {
+          id?: string | null,
+          is_me: boolean,
+          handle: {
+            id: string,
+            handle: string,
+            service: iMessage | SMS | RCS,
+            status?: active | left | removed | null,
+            joined_at: string,
+            left_at?: string | null,
+            is_me?: boolean | null,
+            line_type?: iMessage | RCS | null
+          },
+          type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+          custom_emoji?: string | null,
+          sticker?: {
+            url?: string | null,
+            mime_type?: string | null,
+            width?: number | null,
+            height?: number | null,
+            file_name?: string | null
+          } | null
+        }[] | null
+      }
+    )[],
+    created_at: string,
+    sent_at: string | null,
+    delivered_at?: string | null,
+    delivery_status: pending | queued | sent | delivered | received | read | failed,
+    is_read: boolean,
+    effect?: {
+      type?: screen | bubble | null,
+      name: string
+    } | null,
+    subject?: string | null,
+    from_handle?: {
+      id: string,
+      handle: string,
+      service: iMessage | SMS | RCS,
+      status?: active | left | removed | null,
+      joined_at: string,
+      left_at?: string | null,
+      is_me?: boolean | null,
+      line_type?: iMessage | RCS | null
+    } | null,
+    reply_to?: {
+      message_id: string,
+      part_index?: number | null
+    } | null
+  },
+  health_status: {
+    status: HEALTHY | AT_RISK | CRITICAL | OPTED_OUT,
+    doc_url: string,
+    updated_at: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`chats.get`
+
+Get a chat by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.chats.get({ chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `display_name` | `string \| null` | Yes | — |
+| `group_chat_icon` | `string \| null` | No | — |
+| `service` | `iMessage \| SMS \| RCS \| null` | No | — |
+| `handles` | `object[]` | Yes | — |
+| `is_archived` | `boolean` | Yes | — |
+| `is_group` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `health_status` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="handles full type">
+
+```text
+{
+  id: string,
+  handle: string,
+  service: iMessage | SMS | RCS,
+  status?: active | left | removed | null,
+  joined_at: string,
+  left_at?: string | null,
+  is_me?: boolean | null,
+  line_type?: iMessage | RCS | null
+}[]
+```
+</Accordion>
+
+<Accordion title="health_status full type">
+
+```text
+{
+  status: HEALTHY | AT_RISK | CRITICAL | OPTED_OUT,
+  doc_url: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leave
+
+`chats.leave`
+
+Leave a group chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.leave({ chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `trace_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`chats.list`
+
+List all chats.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.chats.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chats` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  id: string,
+  display_name: string | null,
+  group_chat_icon?: string | null,
+  service?: iMessage | SMS | RCS | null,
+  handles: {
+    id: string,
+    handle: string,
+    service: iMessage | SMS | RCS,
+    status?: active | left | removed | null,
+    joined_at: string,
+    left_at?: string | null,
+    is_me?: boolean | null,
+    line_type?: iMessage | RCS | null
+  }[],
+  is_archived: boolean,
+  is_group: boolean,
+  created_at: string,
+  updated_at: string,
+  health_status: {
+    status: HEALTHY | AT_RISK | CRITICAL | OPTED_OUT,
+    doc_url: string,
+    updated_at: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markChatAsRead
+
+`chats.markChatAsRead`
+
+Mark chat as read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.markChatAsRead({ chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## removeChatBackground
+
+`chats.removeChatBackground`
+
+Remove chat background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.removeChatBackground({ chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202` | Yes | — |
+
+
+
+---
+
+## removeParticipant
+
+`chats.removeParticipant`
+
+Remove a participant from a chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.removeParticipant({
+	chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { handle: '+12025550120' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  handle: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `trace_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setChatBackground
+
+`chats.setChatBackground`
+
+Set chat background.
+
+**Risk:** `write`
+
+```ts
+await corsair.linq.api.chats.setChatBackground({
+	chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		type: 'color',
+		variant: 'custom',
+		shades: ['#344455', '#223344'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: color | dynamic | photo,
+  variant?: string,
+  shades?: string[],
+  style?: sky | water | aurora,
+  image_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202` | Yes | — |
+
+
+
+---
+
+## shareContactWithChat
+
+`chats.shareContactWithChat`
+
+Share your contact card with a chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.shareContactWithChat({ chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## startTyping
+
+`chats.startTyping`
+
+Start typing indicator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.startTyping({ chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## stopTyping
+
+`chats.stopTyping`
+
+Stop typing indicator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.chats.stopTyping({ chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## update
+
+`chats.update`
+
+Update a chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.linq.api.chats.update({
+	chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { display_name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  display_name?: string,
+  group_chat_icon?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `chat_id` | `string \| null` | No | — |
+
+
+
+---
