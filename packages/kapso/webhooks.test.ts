@@ -18,7 +18,25 @@ const routes = [
 		'message.received',
 		{
 			phone_number_id: 'phone_123',
-			message: { id: 'msg_123', kapso: { status: 'received' } },
+			is_new_conversation: true,
+			conversation: {
+				id: 'conv_123',
+				status: 'active',
+				kapso: { messages_count: 1 },
+			},
+			message: {
+				id: 'msg_123',
+				type: 'text',
+				timestamp: '1730093200',
+				from_user_id: 'user_123',
+				text: { length: 5 },
+				kapso: {
+					status: 'received',
+					direction: 'inbound',
+					origin: 'cloud_api',
+					has_media: false,
+				},
+			},
 		},
 	],
 	[
@@ -26,7 +44,16 @@ const routes = [
 		'message.sent',
 		{
 			phone_number_id: 'phone_123',
-			message: { id: 'msg_123', kapso: { status: 'sent' } },
+			message: {
+				id: 'msg_123',
+				type: 'text',
+				kapso: {
+					status: 'sent',
+					statuses: [
+						{ id: 'msg_123', timestamp: '1730093200', status: 'sent' },
+					],
+				},
+			},
 		},
 	],
 	[
@@ -34,7 +61,16 @@ const routes = [
 		'message.delivered',
 		{
 			phone_number_id: 'phone_123',
-			message: { id: 'msg_123', kapso: { status: 'delivered' } },
+			message: {
+				id: 'msg_123',
+				type: 'text',
+				kapso: {
+					status: 'delivered',
+					statuses: [
+						{ id: 'msg_123', timestamp: '1730093200', status: 'delivered' },
+					],
+				},
+			},
 		},
 	],
 	[
@@ -42,7 +78,16 @@ const routes = [
 		'message.read',
 		{
 			phone_number_id: 'phone_123',
-			message: { id: 'msg_123', kapso: { status: 'read' } },
+			message: {
+				id: 'msg_123',
+				type: 'text',
+				kapso: {
+					status: 'read',
+					statuses: [
+						{ id: 'msg_123', timestamp: '1730093200', status: 'read' },
+					],
+				},
+			},
 		},
 	],
 	[
@@ -50,7 +95,21 @@ const routes = [
 		'message.failed',
 		{
 			phone_number_id: 'phone_123',
-			message: { id: 'msg_123', kapso: { status: 'failed' } },
+			message: {
+				id: 'msg_123',
+				type: 'text',
+				kapso: {
+					status: 'failed',
+					statuses: [
+						{
+							id: 'msg_123',
+							timestamp: '1730093200',
+							status: 'failed',
+							errors: [{ code: 131031 }],
+						},
+					],
+				},
+			},
 		},
 	],
 	[
@@ -58,7 +117,12 @@ const routes = [
 		'message.notSent',
 		{
 			phone_number_id: 'phone_123',
-			message: { id: 'msg_123', status: 'not_sent', retryable: false },
+			message: {
+				id: 'msg_123',
+				status: 'not_sent',
+				retryable: false,
+				error: { code: 123, meta: { code: 456 } },
+			},
 		},
 	],
 	[
@@ -66,7 +130,11 @@ const routes = [
 		'conversation.created',
 		{
 			phone_number_id: 'phone_123',
-			conversation: { id: 'conv_123', status: 'active' },
+			conversation: {
+				id: 'conv_123',
+				status: 'active',
+				kapso: { messages_count: 1 },
+			},
 		},
 	],
 	[
@@ -74,7 +142,11 @@ const routes = [
 		'conversation.ended',
 		{
 			phone_number_id: 'phone_123',
-			conversation: { id: 'conv_123', status: 'ended' },
+			conversation: {
+				id: 'conv_123',
+				status: 'ended',
+				kapso: { messages_count: 3, last_message_id: 'msg_123' },
+			},
 		},
 	],
 	[
@@ -82,8 +154,17 @@ const routes = [
 		'conversation.inactive',
 		{
 			phone_number_id: 'phone_123',
-			conversation: { id: 'conv_123', status: 'active' },
-			inactivity: {},
+			conversation: {
+				id: 'conv_123',
+				status: 'active',
+				kapso: { messages_count: 1 },
+			},
+			inactivity: { minutes: 5 },
+			since_message: {
+				id: 'msg_123',
+				direction: 'inbound',
+				created_at: '2026-11-18T12:00:00Z',
+			},
 		},
 	],
 	[
@@ -92,7 +173,7 @@ const routes = [
 		{
 			phone_number_id: 'phone_123',
 			contact: { id: 'contact_123' },
-			previous: {},
+			previous: { business_scoped_user_id: 'user_abc' },
 		},
 	],
 	[
@@ -101,7 +182,12 @@ const routes = [
 		{
 			phone_number_id: 'phone_123',
 			contact: { id: 'contact_123' },
-			marketing_preference: {},
+			marketing_preference: {
+				status: 'stopped',
+				previous_status: 'resumed',
+				occurred_at: '2026-11-18T12:00:00Z',
+				sequence: 89,
+			},
 		},
 	],
 	[
@@ -109,6 +195,9 @@ const routes = [
 		'setupAttempt.created',
 		{
 			event: 'whatsapp.setup_attempt.created',
+			project: { id: 'project_123' },
+			attempt_id: 'attempt_123',
+			customer_setup_link_id: 'link_123',
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -118,6 +207,12 @@ const routes = [
 		'setupAttempt.finished',
 		{
 			event: 'whatsapp.setup_attempt.finished',
+			project: { id: 'project_123' },
+			attempt_id: 'attempt_123',
+			customer_setup_link_id: 'link_123',
+			status: 'completed',
+			current_step: 'finished',
+			blocker_codes: [],
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -127,6 +222,10 @@ const routes = [
 		'phoneNumber.offboarded',
 		{
 			event: 'whatsapp.phone_number.offboarded',
+			project: { id: 'project_123' },
+			phone_number_id: 'phone_123',
+			connection_type: 'dedicated',
+			source: { provider: 'meta', event: 'ACCOUNT_UPDATE' },
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -136,6 +235,11 @@ const routes = [
 		'phoneNumber.disconnected',
 		{
 			event: 'whatsapp.phone_number.disconnected',
+			project: { id: 'project_123' },
+			phone_number_id: 'phone_123',
+			connection_type: 'dedicated',
+			source: { provider: 'meta', event: 'ACCOUNT_UPDATE' },
+			disconnection: { reason: 'primary_inactivity', initiated_by: 'system' },
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -145,6 +249,10 @@ const routes = [
 		'phoneNumber.reconnected',
 		{
 			event: 'whatsapp.phone_number.reconnected',
+			project: { id: 'project_123' },
+			phone_number_id: 'phone_123',
+			connection_type: 'dedicated',
+			source: { provider: 'meta', event: 'ACCOUNT_UPDATE' },
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -154,6 +262,9 @@ const routes = [
 		'account.disabled',
 		{
 			event: 'whatsapp.account.disabled',
+			project: { id: 'project_123' },
+			business_account_id: 'account_123',
+			phone_numbers: [{ id: 'phone_123' }],
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -163,6 +274,10 @@ const routes = [
 		'account.restricted',
 		{
 			event: 'whatsapp.account.restricted',
+			project: { id: 'project_123' },
+			business_account_id: 'account_123',
+			phone_numbers: [{ id: 'phone_123' }],
+			restrictions: [{ type: 'RESTRICTED' }],
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -172,6 +287,9 @@ const routes = [
 		'account.reinstated',
 		{
 			event: 'whatsapp.account.reinstated',
+			project: { id: 'project_123' },
+			business_account_id: 'account_123',
+			phone_numbers: [{ id: 'phone_123' }],
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -181,6 +299,9 @@ const routes = [
 		'account.violation',
 		{
 			event: 'whatsapp.account.violation',
+			project: { id: 'project_123' },
+			business_account_id: 'account_123',
+			phone_numbers: [{ id: 'phone_123' }],
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -190,6 +311,11 @@ const routes = [
 		'workflow.executionHandoff',
 		{
 			event: 'workflow.execution.handoff',
+			project_id: 'project_123',
+			workflow_id: 'workflow_123',
+			status: 'handoff',
+			channel: 'whatsapp',
+			handoff: { source: 'agent_tool' },
 			workflow_execution_id: 'execution_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -199,6 +325,10 @@ const routes = [
 		'workflow.executionFailed',
 		{
 			event: 'workflow.execution.failed',
+			project_id: 'project_123',
+			workflow_id: 'workflow_123',
+			status: 'failed',
+			channel: 'whatsapp',
 			workflow_execution_id: 'execution_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -208,6 +338,10 @@ const routes = [
 		'project.event',
 		{
 			event: 'project.event',
+			project_id: 'project_123',
+			name: 'lead.qualified',
+			conversation_id: 'conv_123',
+			properties: { score: 92, source: 'pricing_page' },
 			id: 'event_123',
 			occurred_at: '2026-11-18T12:00:00Z',
 		},
@@ -217,9 +351,14 @@ const routes = [
 		'kapsoAgent.runApprovalRequired',
 		{
 			event: 'kapso_agent.run.approval_required',
+			data: {
+				run_id: 'run_123',
+				session_id: 'session_123',
+				status: 'approval_required',
+				agent: { type: 'mode', id: 'api' },
+			},
 			id: 'event_123',
 			created_at: '2026-11-18T12:00:00Z',
-			data: {},
 		},
 	],
 	[
@@ -227,9 +366,14 @@ const routes = [
 		'kapsoAgent.runCompleted',
 		{
 			event: 'kapso_agent.run.completed',
+			data: {
+				run_id: 'run_123',
+				session_id: 'session_123',
+				status: 'completed',
+				agent: { type: 'mode', id: 'api' },
+			},
 			id: 'event_123',
 			created_at: '2026-11-18T12:00:00Z',
-			data: {},
 		},
 	],
 	[
@@ -237,9 +381,14 @@ const routes = [
 		'kapsoAgent.runFailed',
 		{
 			event: 'kapso_agent.run.failed',
+			data: {
+				run_id: 'run_123',
+				session_id: 'session_123',
+				status: 'failed',
+				agent: { type: 'mode', id: 'api' },
+			},
 			id: 'event_123',
 			created_at: '2026-11-18T12:00:00Z',
-			data: {},
 		},
 	],
 	[
@@ -247,9 +396,14 @@ const routes = [
 		'kapsoAgent.runCancelled',
 		{
 			event: 'kapso_agent.run.cancelled',
+			data: {
+				run_id: 'run_123',
+				session_id: 'session_123',
+				status: 'cancelled',
+				agent: { type: 'mode', id: 'api' },
+			},
 			id: 'event_123',
 			created_at: '2026-11-18T12:00:00Z',
-			data: {},
 		},
 	],
 ] as const;
@@ -264,7 +418,7 @@ it.each(routes)(
 		expect(webhookContract.eventName(req)).toBe(action);
 		expect(
 			kapsoWebhookSchemas[action].payload.parse(JSON.parse(req.rawBody)),
-		).not.toHaveProperty('privateField');
+		).toEqual(payload);
 		const app = createCorsair({ plugins: [kapso()] });
 		expect(
 			await processWebhook(app, {}, req.rawBody, undefined, {
@@ -308,11 +462,13 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 						message: {
 							received: {
 								before(context, args) {
+									expect(args.payload).toEqual(payload);
 									calls.push('before');
 									return { ctx: context, args, passToAfter: 'verified' };
 								},
 								after(_context, response, marker) {
 									expect(response.success).toBe(true);
+									expect(response.data).toEqual(payload);
 									calls.push('after-' + marker);
 								},
 							},
@@ -325,7 +481,17 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 		});
 		await app.kapso.keys.issue_new_dek();
 		await app.kapso.keys.set_webhook_signature(secret);
-		const req = signed(JSON.stringify(payload));
+		const req = signed(
+			JSON.stringify({
+				...payload,
+				message: {
+					...payload.message,
+					from: 'private',
+					text: { body: 'Hello' },
+					kapso: { ...payload.message.kapso, content: 'Hello' },
+				},
+			}),
+		);
 		const forged = Object.fromEntries(
 			Object.keys(req.headers).map((name) => [name, 'invalid']),
 		);
@@ -355,4 +521,123 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 	} finally {
 		cleanup();
 	}
+});
+
+it('retains preference values and project properties in both webhook hooks', async () => {
+	const seen: string[] = [];
+	const app = createCorsair({
+		plugins: [
+			kapso({
+				webhookHooks: {
+					contact: {
+						marketingPreferenceChanged: {
+							before(ctx, args) {
+								const preference = args.payload.marketing_preference;
+								seen.push(preference.status + ':' + preference.sequence);
+								return { ctx, args };
+							},
+							after(_ctx, response) {
+								expect(response.data?.marketing_preference).toEqual(
+									routes[10][2].marketing_preference,
+								);
+								seen.push('preference-after');
+							},
+						},
+					},
+					project: {
+						event: {
+							before(ctx, args) {
+								expect(args.payload.properties).toEqual({
+									score: 92,
+									source: 'pricing_page',
+								});
+								seen.push(args.payload.name);
+								return { ctx, args };
+							},
+							after(_ctx, response) {
+								expect(response.data?.properties).toEqual({
+									score: 92,
+									source: 'pricing_page',
+								});
+								seen.push('project-after');
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const project = routes[22][2];
+	for (const body of [
+		routes[10][2],
+		{
+			...project,
+			properties: { ...project.properties, privateField: 'private' },
+		},
+	]) {
+		const result = await processWebhook(
+			app,
+			{},
+			JSON.stringify(body),
+			undefined,
+			{ plugin: 'kapso', hubVerified: true },
+		);
+		expect(result.response?.success).toBe(true);
+	}
+	expect(seen).toEqual([
+		'stopped:89',
+		'preference-after',
+		'lead.qualified',
+		'project-after',
+	]);
+});
+it('rejects malformed preference sequences and messages with invalid media sizes', () => {
+	const pref = routes[10][2];
+	expect(
+		kapsoWebhookSchemas['contact.marketingPreferenceChanged'].payload.safeParse(
+			{
+				...pref,
+				marketing_preference: { ...pref.marketing_preference, sequence: -1 },
+			},
+		).success,
+	).toBe(false);
+	const bad = {
+		...payload,
+		message: {
+			...payload.message,
+			kapso: { ...payload.message.kapso, media_data: { byte_size: -5 } },
+		},
+	};
+	expect(matchWebhook({ ...signed(JSON.stringify(bad)), body: bad })).toBe(
+		false,
+	);
+});
+it('keeps the media ID and MIME type without forwarding links or captions', () => {
+	const input = {
+		...payload,
+		message: {
+			id: 'msg_123',
+			type: 'image',
+			image: { id: 'image_123', caption: 'private' },
+			kapso: {
+				status: 'received',
+				media_data: {
+					content_type: 'image/jpeg',
+					byte_size: 310,
+					url: 'private',
+				},
+			},
+		},
+	};
+	expect(
+		kapsoWebhookSchemas['message.received'].payload.parse(input).message,
+	).toEqual({
+		id: 'msg_123',
+		type: 'image',
+		image: { id: 'image_123' },
+		kapso: {
+			status: 'received',
+			media_data: { content_type: 'image/jpeg', byte_size: 310 },
+		},
+	});
 });

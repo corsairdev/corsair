@@ -1,0 +1,1274 @@
+---
+title: "Kapso webhooks: Message"
+sidebarTitle: "Message"
+description: "Kapso webhooks for Message: 6 events with payload and response types."
+---
+
+<Info>
+Part of the [Kapso webhooks reference](/plugins/kapso/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Delivered
+
+`message.delivered`
+
+Receive the signed whatsapp.message.delivered event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `is_new_conversation` | `boolean` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null,
+  id: string,
+  status: string,
+  phone_number_id?: string | null,
+  last_active_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  kapso?: {
+    thread?: {
+      ownership?: string | null,
+      owner_role?: string | null,
+      passive?: boolean | null
+    } | null,
+    messages_count?: number | null,
+    last_message_id?: string | null,
+    last_message_type?: string | null,
+    last_message_timestamp?: string | null,
+    last_inbound_at?: string | null,
+    last_outbound_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id: string,
+  timestamp?: string | null,
+  type?: string | null,
+  from_user_id?: string | null,
+  from_parent_user_id?: string | null,
+  text?: {
+    body: string
+  } | {
+    length: number
+  } | null,
+  image?: {
+    id: string
+  } | null,
+  video?: {
+    id: string
+  } | null,
+  document?: {
+    id: string
+  } | null,
+  audio?: {
+    id: string
+  } | null,
+  sticker?: {
+    id: string
+  } | null,
+  reaction?: {
+    message_id: string
+  } | null,
+  interactive?: {
+    type: string,
+    button_reply?: {
+      id: string
+    } | null,
+    list_reply?: {
+      id: string
+    } | null
+  } | null,
+  kapso: {
+    status: delivered,
+    direction?: string | null,
+    processing_status?: string | null,
+    origin?: string | null,
+    has_media?: boolean | null,
+    passive?: boolean | null,
+    media_data?: {
+      content_type?: string | null,
+      byte_size?: number | null
+    } | null,
+    statuses?: {
+      id: string,
+      status: string,
+      timestamp: string,
+      pricing?: {
+        billable?: boolean | null,
+        pricing_model?: string | null,
+        category?: string | null
+      } | null,
+      errors?: {
+        code: number
+      }[] | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  phone_number_id: string,
+  is_new_conversation?: boolean,
+  conversation?: {
+    business_scoped_user_id?: string | null,
+    parent_business_scoped_user_id?: string | null,
+    id: string,
+    status: string,
+    phone_number_id?: string | null,
+    last_active_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    kapso?: {
+      thread?: {
+        ownership?: string | null,
+        owner_role?: string | null,
+        passive?: boolean | null
+      } | null,
+      messages_count?: number | null,
+      last_message_id?: string | null,
+      last_message_type?: string | null,
+      last_message_timestamp?: string | null,
+      last_inbound_at?: string | null,
+      last_outbound_at?: string | null
+    } | null
+  } | null,
+  message: {
+    id: string,
+    timestamp?: string | null,
+    type?: string | null,
+    from_user_id?: string | null,
+    from_parent_user_id?: string | null,
+    text?: {
+      body: string
+    } | {
+      length: number
+    } | null,
+    image?: {
+      id: string
+    } | null,
+    video?: {
+      id: string
+    } | null,
+    document?: {
+      id: string
+    } | null,
+    audio?: {
+      id: string
+    } | null,
+    sticker?: {
+      id: string
+    } | null,
+    reaction?: {
+      message_id: string
+    } | null,
+    interactive?: {
+      type: string,
+      button_reply?: {
+        id: string
+      } | null,
+      list_reply?: {
+        id: string
+      } | null
+    } | null,
+    kapso: {
+      status: delivered,
+      direction?: string | null,
+      processing_status?: string | null,
+      origin?: string | null,
+      has_media?: boolean | null,
+      passive?: boolean | null,
+      media_data?: {
+        content_type?: string | null,
+        byte_size?: number | null
+      } | null,
+      statuses?: {
+        id: string,
+        status: string,
+        timestamp: string,
+        pricing?: {
+          billable?: boolean | null,
+          pricing_model?: string | null,
+          category?: string | null
+        } | null,
+        errors?: {
+          code: number
+        }[] | null
+      }[] | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kapso({
+    webhookHooks: {
+        message: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Failed
+
+`message.failed`
+
+Receive the signed whatsapp.message.failed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `is_new_conversation` | `boolean` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null,
+  id: string,
+  status: string,
+  phone_number_id?: string | null,
+  last_active_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  kapso?: {
+    thread?: {
+      ownership?: string | null,
+      owner_role?: string | null,
+      passive?: boolean | null
+    } | null,
+    messages_count?: number | null,
+    last_message_id?: string | null,
+    last_message_type?: string | null,
+    last_message_timestamp?: string | null,
+    last_inbound_at?: string | null,
+    last_outbound_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id: string,
+  timestamp?: string | null,
+  type?: string | null,
+  from_user_id?: string | null,
+  from_parent_user_id?: string | null,
+  text?: {
+    body: string
+  } | {
+    length: number
+  } | null,
+  image?: {
+    id: string
+  } | null,
+  video?: {
+    id: string
+  } | null,
+  document?: {
+    id: string
+  } | null,
+  audio?: {
+    id: string
+  } | null,
+  sticker?: {
+    id: string
+  } | null,
+  reaction?: {
+    message_id: string
+  } | null,
+  interactive?: {
+    type: string,
+    button_reply?: {
+      id: string
+    } | null,
+    list_reply?: {
+      id: string
+    } | null
+  } | null,
+  kapso: {
+    status: failed,
+    direction?: string | null,
+    processing_status?: string | null,
+    origin?: string | null,
+    has_media?: boolean | null,
+    passive?: boolean | null,
+    media_data?: {
+      content_type?: string | null,
+      byte_size?: number | null
+    } | null,
+    statuses?: {
+      id: string,
+      status: string,
+      timestamp: string,
+      pricing?: {
+        billable?: boolean | null,
+        pricing_model?: string | null,
+        category?: string | null
+      } | null,
+      errors?: {
+        code: number
+      }[] | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  phone_number_id: string,
+  is_new_conversation?: boolean,
+  conversation?: {
+    business_scoped_user_id?: string | null,
+    parent_business_scoped_user_id?: string | null,
+    id: string,
+    status: string,
+    phone_number_id?: string | null,
+    last_active_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    kapso?: {
+      thread?: {
+        ownership?: string | null,
+        owner_role?: string | null,
+        passive?: boolean | null
+      } | null,
+      messages_count?: number | null,
+      last_message_id?: string | null,
+      last_message_type?: string | null,
+      last_message_timestamp?: string | null,
+      last_inbound_at?: string | null,
+      last_outbound_at?: string | null
+    } | null
+  } | null,
+  message: {
+    id: string,
+    timestamp?: string | null,
+    type?: string | null,
+    from_user_id?: string | null,
+    from_parent_user_id?: string | null,
+    text?: {
+      body: string
+    } | {
+      length: number
+    } | null,
+    image?: {
+      id: string
+    } | null,
+    video?: {
+      id: string
+    } | null,
+    document?: {
+      id: string
+    } | null,
+    audio?: {
+      id: string
+    } | null,
+    sticker?: {
+      id: string
+    } | null,
+    reaction?: {
+      message_id: string
+    } | null,
+    interactive?: {
+      type: string,
+      button_reply?: {
+        id: string
+      } | null,
+      list_reply?: {
+        id: string
+      } | null
+    } | null,
+    kapso: {
+      status: failed,
+      direction?: string | null,
+      processing_status?: string | null,
+      origin?: string | null,
+      has_media?: boolean | null,
+      passive?: boolean | null,
+      media_data?: {
+        content_type?: string | null,
+        byte_size?: number | null
+      } | null,
+      statuses?: {
+        id: string,
+        status: string,
+        timestamp: string,
+        pricing?: {
+          billable?: boolean | null,
+          pricing_model?: string | null,
+          category?: string | null
+        } | null,
+        errors?: {
+          code: number
+        }[] | null
+      }[] | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kapso({
+    webhookHooks: {
+        message: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Not Sent
+
+`message.notSent`
+
+Receive the signed whatsapp.message.not_sent event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id: string,
+  status: not_sent,
+  retryable: boolean,
+  queued_at?: string | null,
+  failed_at?: string | null,
+  error?: {
+    code: number,
+    meta?: {
+      code: number
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  phone_number_id: string,
+  message: {
+    id: string,
+    status: not_sent,
+    retryable: boolean,
+    queued_at?: string | null,
+    failed_at?: string | null,
+    error?: {
+      code: number,
+      meta?: {
+        code: number
+      } | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kapso({
+    webhookHooks: {
+        message: {
+            notSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Read
+
+`message.read`
+
+Receive the signed whatsapp.message.read event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `is_new_conversation` | `boolean` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null,
+  id: string,
+  status: string,
+  phone_number_id?: string | null,
+  last_active_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  kapso?: {
+    thread?: {
+      ownership?: string | null,
+      owner_role?: string | null,
+      passive?: boolean | null
+    } | null,
+    messages_count?: number | null,
+    last_message_id?: string | null,
+    last_message_type?: string | null,
+    last_message_timestamp?: string | null,
+    last_inbound_at?: string | null,
+    last_outbound_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id: string,
+  timestamp?: string | null,
+  type?: string | null,
+  from_user_id?: string | null,
+  from_parent_user_id?: string | null,
+  text?: {
+    body: string
+  } | {
+    length: number
+  } | null,
+  image?: {
+    id: string
+  } | null,
+  video?: {
+    id: string
+  } | null,
+  document?: {
+    id: string
+  } | null,
+  audio?: {
+    id: string
+  } | null,
+  sticker?: {
+    id: string
+  } | null,
+  reaction?: {
+    message_id: string
+  } | null,
+  interactive?: {
+    type: string,
+    button_reply?: {
+      id: string
+    } | null,
+    list_reply?: {
+      id: string
+    } | null
+  } | null,
+  kapso: {
+    status: read,
+    direction?: string | null,
+    processing_status?: string | null,
+    origin?: string | null,
+    has_media?: boolean | null,
+    passive?: boolean | null,
+    media_data?: {
+      content_type?: string | null,
+      byte_size?: number | null
+    } | null,
+    statuses?: {
+      id: string,
+      status: string,
+      timestamp: string,
+      pricing?: {
+        billable?: boolean | null,
+        pricing_model?: string | null,
+        category?: string | null
+      } | null,
+      errors?: {
+        code: number
+      }[] | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  phone_number_id: string,
+  is_new_conversation?: boolean,
+  conversation?: {
+    business_scoped_user_id?: string | null,
+    parent_business_scoped_user_id?: string | null,
+    id: string,
+    status: string,
+    phone_number_id?: string | null,
+    last_active_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    kapso?: {
+      thread?: {
+        ownership?: string | null,
+        owner_role?: string | null,
+        passive?: boolean | null
+      } | null,
+      messages_count?: number | null,
+      last_message_id?: string | null,
+      last_message_type?: string | null,
+      last_message_timestamp?: string | null,
+      last_inbound_at?: string | null,
+      last_outbound_at?: string | null
+    } | null
+  } | null,
+  message: {
+    id: string,
+    timestamp?: string | null,
+    type?: string | null,
+    from_user_id?: string | null,
+    from_parent_user_id?: string | null,
+    text?: {
+      body: string
+    } | {
+      length: number
+    } | null,
+    image?: {
+      id: string
+    } | null,
+    video?: {
+      id: string
+    } | null,
+    document?: {
+      id: string
+    } | null,
+    audio?: {
+      id: string
+    } | null,
+    sticker?: {
+      id: string
+    } | null,
+    reaction?: {
+      message_id: string
+    } | null,
+    interactive?: {
+      type: string,
+      button_reply?: {
+        id: string
+      } | null,
+      list_reply?: {
+        id: string
+      } | null
+    } | null,
+    kapso: {
+      status: read,
+      direction?: string | null,
+      processing_status?: string | null,
+      origin?: string | null,
+      has_media?: boolean | null,
+      passive?: boolean | null,
+      media_data?: {
+        content_type?: string | null,
+        byte_size?: number | null
+      } | null,
+      statuses?: {
+        id: string,
+        status: string,
+        timestamp: string,
+        pricing?: {
+          billable?: boolean | null,
+          pricing_model?: string | null,
+          category?: string | null
+        } | null,
+        errors?: {
+          code: number
+        }[] | null
+      }[] | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kapso({
+    webhookHooks: {
+        message: {
+            read: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Received
+
+`message.received`
+
+Receive the signed whatsapp.message.received event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `is_new_conversation` | `boolean` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null,
+  id: string,
+  status: string,
+  phone_number_id?: string | null,
+  last_active_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  kapso?: {
+    thread?: {
+      ownership?: string | null,
+      owner_role?: string | null,
+      passive?: boolean | null
+    } | null,
+    messages_count?: number | null,
+    last_message_id?: string | null,
+    last_message_type?: string | null,
+    last_message_timestamp?: string | null,
+    last_inbound_at?: string | null,
+    last_outbound_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id: string,
+  timestamp?: string | null,
+  type?: string | null,
+  from_user_id?: string | null,
+  from_parent_user_id?: string | null,
+  text?: {
+    body: string
+  } | {
+    length: number
+  } | null,
+  image?: {
+    id: string
+  } | null,
+  video?: {
+    id: string
+  } | null,
+  document?: {
+    id: string
+  } | null,
+  audio?: {
+    id: string
+  } | null,
+  sticker?: {
+    id: string
+  } | null,
+  reaction?: {
+    message_id: string
+  } | null,
+  interactive?: {
+    type: string,
+    button_reply?: {
+      id: string
+    } | null,
+    list_reply?: {
+      id: string
+    } | null
+  } | null,
+  kapso: {
+    status: received,
+    direction?: string | null,
+    processing_status?: string | null,
+    origin?: string | null,
+    has_media?: boolean | null,
+    passive?: boolean | null,
+    media_data?: {
+      content_type?: string | null,
+      byte_size?: number | null
+    } | null,
+    statuses?: {
+      id: string,
+      status: string,
+      timestamp: string,
+      pricing?: {
+        billable?: boolean | null,
+        pricing_model?: string | null,
+        category?: string | null
+      } | null,
+      errors?: {
+        code: number
+      }[] | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  phone_number_id: string,
+  is_new_conversation?: boolean,
+  conversation?: {
+    business_scoped_user_id?: string | null,
+    parent_business_scoped_user_id?: string | null,
+    id: string,
+    status: string,
+    phone_number_id?: string | null,
+    last_active_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    kapso?: {
+      thread?: {
+        ownership?: string | null,
+        owner_role?: string | null,
+        passive?: boolean | null
+      } | null,
+      messages_count?: number | null,
+      last_message_id?: string | null,
+      last_message_type?: string | null,
+      last_message_timestamp?: string | null,
+      last_inbound_at?: string | null,
+      last_outbound_at?: string | null
+    } | null
+  } | null,
+  message: {
+    id: string,
+    timestamp?: string | null,
+    type?: string | null,
+    from_user_id?: string | null,
+    from_parent_user_id?: string | null,
+    text?: {
+      body: string
+    } | {
+      length: number
+    } | null,
+    image?: {
+      id: string
+    } | null,
+    video?: {
+      id: string
+    } | null,
+    document?: {
+      id: string
+    } | null,
+    audio?: {
+      id: string
+    } | null,
+    sticker?: {
+      id: string
+    } | null,
+    reaction?: {
+      message_id: string
+    } | null,
+    interactive?: {
+      type: string,
+      button_reply?: {
+        id: string
+      } | null,
+      list_reply?: {
+        id: string
+      } | null
+    } | null,
+    kapso: {
+      status: received,
+      direction?: string | null,
+      processing_status?: string | null,
+      origin?: string | null,
+      has_media?: boolean | null,
+      passive?: boolean | null,
+      media_data?: {
+        content_type?: string | null,
+        byte_size?: number | null
+      } | null,
+      statuses?: {
+        id: string,
+        status: string,
+        timestamp: string,
+        pricing?: {
+          billable?: boolean | null,
+          pricing_model?: string | null,
+          category?: string | null
+        } | null,
+        errors?: {
+          code: number
+        }[] | null
+      }[] | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kapso({
+    webhookHooks: {
+        message: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sent
+
+`message.sent`
+
+Receive the signed whatsapp.message.sent event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `is_new_conversation` | `boolean` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  business_scoped_user_id?: string | null,
+  parent_business_scoped_user_id?: string | null,
+  id: string,
+  status: string,
+  phone_number_id?: string | null,
+  last_active_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  kapso?: {
+    thread?: {
+      ownership?: string | null,
+      owner_role?: string | null,
+      passive?: boolean | null
+    } | null,
+    messages_count?: number | null,
+    last_message_id?: string | null,
+    last_message_type?: string | null,
+    last_message_timestamp?: string | null,
+    last_inbound_at?: string | null,
+    last_outbound_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id: string,
+  timestamp?: string | null,
+  type?: string | null,
+  from_user_id?: string | null,
+  from_parent_user_id?: string | null,
+  text?: {
+    body: string
+  } | {
+    length: number
+  } | null,
+  image?: {
+    id: string
+  } | null,
+  video?: {
+    id: string
+  } | null,
+  document?: {
+    id: string
+  } | null,
+  audio?: {
+    id: string
+  } | null,
+  sticker?: {
+    id: string
+  } | null,
+  reaction?: {
+    message_id: string
+  } | null,
+  interactive?: {
+    type: string,
+    button_reply?: {
+      id: string
+    } | null,
+    list_reply?: {
+      id: string
+    } | null
+  } | null,
+  kapso: {
+    status: sent,
+    direction?: string | null,
+    processing_status?: string | null,
+    origin?: string | null,
+    has_media?: boolean | null,
+    passive?: boolean | null,
+    media_data?: {
+      content_type?: string | null,
+      byte_size?: number | null
+    } | null,
+    statuses?: {
+      id: string,
+      status: string,
+      timestamp: string,
+      pricing?: {
+        billable?: boolean | null,
+        pricing_model?: string | null,
+        category?: string | null
+      } | null,
+      errors?: {
+        code: number
+      }[] | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  phone_number_id: string,
+  is_new_conversation?: boolean,
+  conversation?: {
+    business_scoped_user_id?: string | null,
+    parent_business_scoped_user_id?: string | null,
+    id: string,
+    status: string,
+    phone_number_id?: string | null,
+    last_active_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    kapso?: {
+      thread?: {
+        ownership?: string | null,
+        owner_role?: string | null,
+        passive?: boolean | null
+      } | null,
+      messages_count?: number | null,
+      last_message_id?: string | null,
+      last_message_type?: string | null,
+      last_message_timestamp?: string | null,
+      last_inbound_at?: string | null,
+      last_outbound_at?: string | null
+    } | null
+  } | null,
+  message: {
+    id: string,
+    timestamp?: string | null,
+    type?: string | null,
+    from_user_id?: string | null,
+    from_parent_user_id?: string | null,
+    text?: {
+      body: string
+    } | {
+      length: number
+    } | null,
+    image?: {
+      id: string
+    } | null,
+    video?: {
+      id: string
+    } | null,
+    document?: {
+      id: string
+    } | null,
+    audio?: {
+      id: string
+    } | null,
+    sticker?: {
+      id: string
+    } | null,
+    reaction?: {
+      message_id: string
+    } | null,
+    interactive?: {
+      type: string,
+      button_reply?: {
+        id: string
+      } | null,
+      list_reply?: {
+        id: string
+      } | null
+    } | null,
+    kapso: {
+      status: sent,
+      direction?: string | null,
+      processing_status?: string | null,
+      origin?: string | null,
+      has_media?: boolean | null,
+      passive?: boolean | null,
+      media_data?: {
+        content_type?: string | null,
+        byte_size?: number | null
+      } | null,
+      statuses?: {
+        id: string,
+        status: string,
+        timestamp: string,
+        pricing?: {
+          billable?: boolean | null,
+          pricing_model?: string | null,
+          category?: string | null
+        } | null,
+        errors?: {
+          code: number
+        }[] | null
+      }[] | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+kapso({
+    webhookHooks: {
+        message: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

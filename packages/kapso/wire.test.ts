@@ -3457,3 +3457,59 @@ it('rejects a send without either a phone number or recipient ID', () => {
 		}).success,
 	).toBe(false);
 });
+it.each(['before', 'after'] as const)(
+	'templates.list forwards the %s cursor without losing its encoding',
+	async (field) => {
+		const cursor = 'opaque+/=';
+		const args = { business_account_id: 'business', [field]: cursor };
+		const result = {
+			data: [],
+			paging: { cursors: { before: 'first', after: 'last' } },
+		};
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(result));
+		expect(await api.templates.list(args)).toEqual(result);
+		expect(
+			new URL(String(wire.mock.calls[0]?.[0])).searchParams.getAll(field),
+		).toEqual([cursor]);
+	},
+);
+it('rejects two conflicting template cursors', () => {
+	expect(
+		kapsoEndpointInputSchemas['templates.list'].safeParse({
+			business_account_id: 'example',
+			before: 'first',
+			after: 'last',
+		}).success,
+	).toBe(false);
+});
+it('returns a successful phone health check with an error status and still rejects error envelopes', async () => {
+	const fixture = {
+		status: 'error',
+		timestamp: '2026-11-01T12:00:00Z',
+		error: 'Check unavailable',
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(fixture))
+		.mockResolvedValueOnce(Response.json({ error: key }));
+	expect(
+		await api.phoneNumbers.getPhoneNumberHealth({ phone_number_id: 'example' }),
+	).toEqual(fixture);
+	await expect(
+		api.phoneNumbers.getPhoneNumberHealth({ phone_number_id: 'example' }),
+	).rejects.toThrow(/API response/);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('recognizes an empty readable 202 after deleting an event definition', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('', { status: 202 }));
+	expect(
+		await api.events.deleteProjectEventDefinition({
+			id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		}),
+	).toEqual({ status: 202 });
+	expect(wire).toHaveBeenCalledTimes(1);
+});

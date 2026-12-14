@@ -125,10 +125,20 @@ export async function send(
 			// Preserve HTTP status and Retry-After even when the diagnostic body is incomplete.
 		}
 		const body = response.ok ? parseJson(text) : text;
+		// Health reports can describe an unhealthy line in a successful HTTP
+		// response. Let the endpoint validate the report, including its timestamp.
+		const healthReport =
+			path === '/platform/v1/whatsapp/phone_numbers/{phone_number_id}/health' &&
+			body !== null &&
+			typeof body === 'object' &&
+			'status' in body &&
+			body.status === 'error' &&
+			'timestamp' in body &&
+			typeof body.timestamp === 'string';
 		const failed =
 			body !== null &&
 			typeof body === 'object' &&
-			(('error' in body && !!body.error) ||
+			(('error' in body && !!body.error && !healthReport) ||
 				('success' in body && body.success === false));
 		if (response.ok && failed)
 			throw new Error('Kapso API response: ' + diagnosis(response.status));

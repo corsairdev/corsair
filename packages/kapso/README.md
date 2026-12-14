@@ -83,7 +83,7 @@ pnpm add @corsair-dev/kapso
 | `templates.createOrUpdateTemplate` | `kapso.api.templates.createOrUpdateTemplate` | `write` | Create or update message template. |
 | `templates.delete` | `kapso.api.templates.delete` | `destructive` | Delete message template. |
 | `templates.get` | `kapso.api.templates.get` | `read` | Get message template by ID. |
-| `templates.list` | `kapso.api.templates.list` | `read` | List message templates. |
+| `templates.list` | `kapso.api.templates.list` | `read` | List message templates. Pass one of the returned paging cursors as before or after. |
 | `threadControl.threadControl` | `kapso.api.threadControl.threadControl` | `write` | Pass, release or take a conversation. |
 | `username.delete` | `kapso.api.username.delete` | `destructive` | Delete username. |
 | `username.get` | `kapso.api.username.get` | `read` | Get current username. |

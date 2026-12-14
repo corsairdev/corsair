@@ -11,58 +11,179 @@ import { z } from 'zod';
 import type { KapsoContext, KapsoPluginOptions } from '../index';
 
 const identifier = z.string().min(1);
+
+// Only operational metadata belongs in typed events. Customer content, raw
+// addresses, arbitrary metadata, diagnostic text and signed URLs stay out.
+const ref = z.object({ id: identifier });
+const scopedIds = z.object({
+	business_scoped_user_id: identifier.nullish(),
+	parent_business_scoped_user_id: identifier.nullish(),
+});
+const contact = scopedIds.extend({
+	id: identifier,
+	created_at: identifier.nullish(),
+	updated_at: identifier.nullish(),
+	sandbox: z.boolean().nullish(),
+});
+const preference = z.enum(['stopped', 'resumed']);
+const conversation = scopedIds.extend({
+	id: identifier,
+	status: identifier,
+	phone_number_id: identifier.nullish(),
+	last_active_at: identifier.nullish(),
+	created_at: identifier.nullish(),
+	updated_at: identifier.nullish(),
+	kapso: z
+		.object({
+			thread: z
+				.object({
+					ownership: identifier.nullish(),
+					owner_role: identifier.nullish(),
+					passive: z.boolean().nullish(),
+				})
+				.nullish(),
+			messages_count: z.int().nonnegative().nullish(),
+			last_message_id: identifier.nullish(),
+			last_message_type: identifier.nullish(),
+			last_message_timestamp: identifier.nullish(),
+			last_inbound_at: identifier.nullish(),
+			last_outbound_at: identifier.nullish(),
+		})
+		.nullish(),
+});
+const delivery = z.object({
+	id: identifier,
+	status: identifier,
+	timestamp: identifier,
+	pricing: z
+		.object({
+			billable: z.boolean().nullish(),
+			pricing_model: identifier.nullish(),
+			category: identifier.nullish(),
+		})
+		.nullish(),
+	errors: z.array(z.object({ code: z.int() })).nullish(),
+});
+// Keep this projection idempotent: the handler validates the before hook's output again.
+const textDescriptor = z.union([
+	z
+		.object({ body: z.string() })
+		.transform(({ body }) => ({ length: body.length })),
+	z.object({ length: z.int().nonnegative() }),
+]);
+function messageEvent<T extends string>(status: T) {
+	return z.object({
+		phone_number_id: identifier,
+		is_new_conversation: z.boolean().optional(),
+		conversation: conversation.nullish(),
+		message: z.object({
+			id: identifier,
+			timestamp: identifier.nullish(),
+			type: identifier.nullish(),
+			from_user_id: identifier.nullish(),
+			from_parent_user_id: identifier.nullish(),
+			text: textDescriptor.nullish(),
+			image: ref.nullish(),
+			video: ref.nullish(),
+			document: ref.nullish(),
+			audio: ref.nullish(),
+			sticker: ref.nullish(),
+			reaction: z.object({ message_id: identifier }).nullish(),
+			interactive: z
+				.object({
+					type: identifier,
+					button_reply: ref.nullish(),
+					list_reply: ref.nullish(),
+				})
+				.nullish(),
+			kapso: z.object({
+				status: z.literal(status),
+				direction: identifier.nullish(),
+				processing_status: identifier.nullish(),
+				origin: identifier.nullish(),
+				has_media: z.boolean().nullish(),
+				passive: z.boolean().nullish(),
+				media_data: z
+					.object({
+						content_type: identifier.nullish(),
+						byte_size: z.int().nonnegative().nullish(),
+					})
+					.nullish(),
+				statuses: z.array(delivery).nullish(),
+			}),
+		}),
+	});
+}
+const source = z.object({
+	provider: identifier,
+	event: identifier,
+	business_account_id: identifier.nullish(),
+});
+const setup = {
+	project: ref,
+	attempt_id: identifier,
+	customer_setup_link_id: identifier,
+};
+const lifecycle = {
+	project: ref,
+	phone_number_id: identifier,
+	connection_type: identifier.nullish(),
+	source: source.nullish(),
+};
+const enforcement = {
+	project: ref,
+	business_account_id: identifier,
+	phone_number_id: identifier.nullish(),
+	phone_numbers: z.array(ref),
+	restrictions: z
+		.array(z.object({ type: identifier, expires_at: identifier.nullish() }))
+		.nullish(),
+	ban: z
+		.object({ state: identifier, date_label: identifier.nullish() })
+		.nullish(),
+	source: source.nullish(),
+};
+const workflow = {
+	project_id: identifier,
+	workflow_id: identifier,
+	status: identifier,
+	channel: identifier.nullish(),
+	whatsapp_conversation_id: identifier.nullish(),
+};
+const run = z.object({
+	run_id: identifier,
+	session_id: identifier.nullish(),
+	status: identifier,
+	agent: z.object({ type: identifier, id: identifier }).nullish(),
+	error: z.object({ code: identifier }).nullish(),
+	result: z.object({ type: identifier }).nullish(),
+	created_at: identifier.nullish(),
+	started_at: identifier.nullish(),
+	finished_at: identifier.nullish(),
+});
+
 function metadata<S extends z.ZodType>(schema: S, description: string) {
 	return { payload: schema, response: schema, description };
 }
 export const kapsoWebhookSchemas = {
 	'message.received': metadata(
-		z.object({
-			phone_number_id: identifier,
-			message: z.object({
-				id: identifier,
-				kapso: z.object({ status: z.literal('received') }),
-			}),
-		}),
+		messageEvent('received'),
 		'Receive the signed whatsapp.message.received event.',
 	),
 	'message.sent': metadata(
-		z.object({
-			phone_number_id: identifier,
-			message: z.object({
-				id: identifier,
-				kapso: z.object({ status: z.literal('sent') }),
-			}),
-		}),
+		messageEvent('sent'),
 		'Receive the signed whatsapp.message.sent event.',
 	),
 	'message.delivered': metadata(
-		z.object({
-			phone_number_id: identifier,
-			message: z.object({
-				id: identifier,
-				kapso: z.object({ status: z.literal('delivered') }),
-			}),
-		}),
+		messageEvent('delivered'),
 		'Receive the signed whatsapp.message.delivered event.',
 	),
 	'message.read': metadata(
-		z.object({
-			phone_number_id: identifier,
-			message: z.object({
-				id: identifier,
-				kapso: z.object({ status: z.literal('read') }),
-			}),
-		}),
+		messageEvent('read'),
 		'Receive the signed whatsapp.message.read event.',
 	),
 	'message.failed': metadata(
-		z.object({
-			phone_number_id: identifier,
-			message: z.object({
-				id: identifier,
-				kapso: z.object({ status: z.literal('failed') }),
-			}),
-		}),
+		messageEvent('failed'),
 		'Receive the signed whatsapp.message.failed event.',
 	),
 	'message.notSent': metadata(
@@ -72,6 +193,14 @@ export const kapsoWebhookSchemas = {
 				id: identifier,
 				status: z.literal('not_sent'),
 				retryable: z.boolean(),
+				queued_at: identifier.nullish(),
+				failed_at: identifier.nullish(),
+				error: z
+					.object({
+						code: z.int(),
+						meta: z.object({ code: z.int() }).nullish(),
+					})
+					.nullish(),
 			}),
 		}),
 		'Receive the signed whatsapp.message.not_sent event.',
@@ -79,7 +208,7 @@ export const kapsoWebhookSchemas = {
 	'conversation.created': metadata(
 		z.object({
 			phone_number_id: identifier,
-			conversation: z.object({ id: identifier, status: z.literal('active') }),
+			conversation: conversation.extend({ status: z.literal('active') }),
 			inactivity: z.never().optional(),
 		}),
 		'Receive the signed whatsapp.conversation.created event.',
@@ -87,7 +216,7 @@ export const kapsoWebhookSchemas = {
 	'conversation.ended': metadata(
 		z.object({
 			phone_number_id: identifier,
-			conversation: z.object({ id: identifier, status: z.literal('ended') }),
+			conversation: conversation.extend({ status: z.literal('ended') }),
 			inactivity: z.never().optional(),
 		}),
 		'Receive the signed whatsapp.conversation.ended event.',
@@ -95,30 +224,44 @@ export const kapsoWebhookSchemas = {
 	'conversation.inactive': metadata(
 		z.object({
 			phone_number_id: identifier,
-			conversation: z.object({ id: identifier, status: z.literal('active') }),
-			inactivity: z.object({}),
+			conversation: conversation.extend({ status: z.literal('active') }),
+			inactivity: z.object({ minutes: z.int().positive() }),
+			since_message: z
+				.object({
+					id: identifier,
+					whatsapp_message_id: identifier.nullish(),
+					direction: identifier,
+					created_at: identifier,
+				})
+				.nullish(),
 		}),
 		'Receive the signed whatsapp.conversation.inactive event.',
 	),
 	'contact.identityChanged': metadata(
 		z.object({
 			phone_number_id: identifier,
-			contact: z.object({ id: identifier }),
-			previous: z.object({}),
+			contact,
+			previous: scopedIds,
 		}),
 		'Receive the signed whatsapp.contact.identity_changed event.',
 	),
 	'contact.marketingPreferenceChanged': metadata(
 		z.object({
 			phone_number_id: identifier,
-			contact: z.object({ id: identifier }),
-			marketing_preference: z.object({}),
+			contact,
+			marketing_preference: z.object({
+				status: preference,
+				previous_status: preference.nullable(),
+				occurred_at: identifier,
+				sequence: z.int().nonnegative(),
+			}),
 		}),
 		'Receive the signed whatsapp.contact.marketing_preference_changed event.',
 	),
 	'setupAttempt.created': metadata(
 		z.object({
 			event: z.literal('whatsapp.setup_attempt.created'),
+			...setup,
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -127,6 +270,12 @@ export const kapsoWebhookSchemas = {
 	'setupAttempt.finished': metadata(
 		z.object({
 			event: z.literal('whatsapp.setup_attempt.finished'),
+			...setup,
+			status: identifier,
+			current_step: identifier.nullish(),
+			phone_number_id: identifier.nullish(),
+			failure_code: identifier.nullish(),
+			blocker_codes: z.array(identifier).nullish(),
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -135,6 +284,13 @@ export const kapsoWebhookSchemas = {
 	'phoneNumber.offboarded': metadata(
 		z.object({
 			event: z.literal('whatsapp.phone_number.offboarded'),
+			...lifecycle,
+			disconnection: z
+				.object({
+					reason: identifier.nullish(),
+					initiated_by: identifier.nullish(),
+				})
+				.nullish(),
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -143,6 +299,13 @@ export const kapsoWebhookSchemas = {
 	'phoneNumber.disconnected': metadata(
 		z.object({
 			event: z.literal('whatsapp.phone_number.disconnected'),
+			...lifecycle,
+			disconnection: z
+				.object({
+					reason: identifier.nullish(),
+					initiated_by: identifier.nullish(),
+				})
+				.nullish(),
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -151,6 +314,13 @@ export const kapsoWebhookSchemas = {
 	'phoneNumber.reconnected': metadata(
 		z.object({
 			event: z.literal('whatsapp.phone_number.reconnected'),
+			...lifecycle,
+			disconnection: z
+				.object({
+					reason: identifier.nullish(),
+					initiated_by: identifier.nullish(),
+				})
+				.nullish(),
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -159,6 +329,7 @@ export const kapsoWebhookSchemas = {
 	'account.disabled': metadata(
 		z.object({
 			event: z.literal('whatsapp.account.disabled'),
+			...enforcement,
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -167,6 +338,7 @@ export const kapsoWebhookSchemas = {
 	'account.restricted': metadata(
 		z.object({
 			event: z.literal('whatsapp.account.restricted'),
+			...enforcement,
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -175,6 +347,7 @@ export const kapsoWebhookSchemas = {
 	'account.reinstated': metadata(
 		z.object({
 			event: z.literal('whatsapp.account.reinstated'),
+			...enforcement,
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -183,6 +356,7 @@ export const kapsoWebhookSchemas = {
 	'account.violation': metadata(
 		z.object({
 			event: z.literal('whatsapp.account.violation'),
+			...enforcement,
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -191,6 +365,8 @@ export const kapsoWebhookSchemas = {
 	'workflow.executionHandoff': metadata(
 		z.object({
 			event: z.literal('workflow.execution.handoff'),
+			...workflow,
+			handoff: z.object({ source: identifier }).nullish(),
 			workflow_execution_id: identifier,
 			occurred_at: identifier,
 		}),
@@ -199,6 +375,8 @@ export const kapsoWebhookSchemas = {
 	'workflow.executionFailed': metadata(
 		z.object({
 			event: z.literal('workflow.execution.failed'),
+			...workflow,
+			handoff: z.object({ source: identifier }).nullish(),
 			workflow_execution_id: identifier,
 			occurred_at: identifier,
 		}),
@@ -207,6 +385,21 @@ export const kapsoWebhookSchemas = {
 	'project.event': metadata(
 		z.object({
 			event: z.literal('project.event'),
+			name: identifier,
+			project_id: identifier,
+			conversation_id: identifier.nullish(),
+			// Project properties are user-defined. Only expose documented numeric
+			// scores and source slugs. Other shapes should not block delivery.
+			properties: z
+				.object({
+					score: z.number().optional().catch(undefined),
+					source: z
+						.string()
+						.regex(/^[a-z][a-z0-9_-]{0,63}$/i)
+						.optional()
+						.catch(undefined),
+				})
+				.nullish(),
 			id: identifier,
 			occurred_at: identifier,
 		}),
@@ -215,6 +408,7 @@ export const kapsoWebhookSchemas = {
 	'kapsoAgent.runApprovalRequired': metadata(
 		z.object({
 			event: z.literal('kapso_agent.run.approval_required'),
+			data: run,
 			id: identifier,
 			created_at: identifier,
 		}),
@@ -223,6 +417,7 @@ export const kapsoWebhookSchemas = {
 	'kapsoAgent.runCompleted': metadata(
 		z.object({
 			event: z.literal('kapso_agent.run.completed'),
+			data: run,
 			id: identifier,
 			created_at: identifier,
 		}),
@@ -231,6 +426,7 @@ export const kapsoWebhookSchemas = {
 	'kapsoAgent.runFailed': metadata(
 		z.object({
 			event: z.literal('kapso_agent.run.failed'),
+			data: run,
 			id: identifier,
 			created_at: identifier,
 		}),
@@ -239,6 +435,7 @@ export const kapsoWebhookSchemas = {
 	'kapsoAgent.runCancelled': metadata(
 		z.object({
 			event: z.literal('kapso_agent.run.cancelled'),
+			data: run,
 			id: identifier,
 			created_at: identifier,
 		}),
@@ -292,6 +489,8 @@ function actionOf(body: unknown): Action | null {
 			kapsoWebhookSchemas['message.notSent'].payload.safeParse(payload).success
 		)
 			return 'message.notSent';
+		// Invalid message data must not be mistaken for a conversation.created delivery.
+		if ('message' in payload) return null;
 		if (
 			kapsoWebhookSchemas['conversation.created'].payload.safeParse(payload)
 				.success

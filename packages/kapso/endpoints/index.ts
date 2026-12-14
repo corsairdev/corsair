@@ -3020,19 +3020,23 @@ const operations = {
 		'templates.list',
 		'GET',
 		'/meta/whatsapp/v24.0/{business_account_id}/message_templates',
-		z.strictObject({
-			business_account_id: z
-				.string()
-				.refine(
-					(value) => value !== '' && value !== '.' && value !== '..',
-					'Invalid path parameter',
-				),
-			name: z.string().min(1).optional(),
-			status: z.enum(['APPROVED', 'PENDING', 'REJECTED']).optional(),
-			category: z.enum(['AUTHENTICATION', 'MARKETING', 'UTILITY']).optional(),
-			language: z.string().optional(),
-			limit: z.int().min(1).max(100).optional(),
-		}),
+		z
+			.strictObject({
+				business_account_id: z
+					.string()
+					.refine(
+						(value) => value !== '' && value !== '.' && value !== '..',
+						'Invalid path parameter',
+					),
+				name: z.string().min(1).optional(),
+				status: z.enum(['APPROVED', 'PENDING', 'REJECTED']).optional(),
+				category: z.enum(['AUTHENTICATION', 'MARKETING', 'UTILITY']).optional(),
+				language: z.string().optional(),
+				limit: z.int().min(1).max(100).optional(),
+				before: z.string().min(1).optional(),
+				after: z.string().min(1).optional(),
+			})
+			.refine((v) => !(v.before && v.after), 'Use a single pagination cursor'),
 		z.object({
 			data: z.array(
 				z.object({
@@ -3049,7 +3053,7 @@ const operations = {
 			),
 			paging: metaoutputPaging.nullish(),
 		}),
-		'List message templates.',
+		'List message templates. Pass one of the returned paging cursors as before or after.',
 		'read',
 	),
 	'templates.createOrUpdateTemplate': operation(
