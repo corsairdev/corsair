@@ -65,6 +65,7 @@ function parseBody(body: unknown): unknown {
 	}
 }
 
+// Routing runs before payload validation, so the request may contain any JSON shape.
 function actionOf(body: unknown): Action | null {
 	const value = parseBody(body);
 	if (!value || typeof value !== 'object' || !('event' in value)) return null;

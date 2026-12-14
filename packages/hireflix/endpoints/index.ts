@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { HireflixContext } from '../index';
 
 function operation<
+	// The generic constraint covers unrelated input shapes. The caller keeps each exact schema.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -114,7 +115,16 @@ const callback = z.url({ protocol: /^https$/ });
 const operations = {
 	'account.get': operation(
 		'account.get',
-		'query Account { info { id name company { id name } } }',
+		`query Account {
+  info {
+    id
+    name
+    company {
+      id
+      name
+    }
+  }
+}`,
 		z.strictObject({}),
 		z.object({ info: z.object({ id, name: z.string(), company: template }) }),
 		'read',
@@ -122,7 +132,14 @@ const operations = {
 	),
 	'positions.list': operation(
 		'positions.list',
-		'query Positions { positions { id name tags archivedAtISO } }',
+		`query Positions {
+  positions {
+    id
+    name
+    tags
+    archivedAtISO
+  }
+}`,
 		z.strictObject({}),
 		z.object({ positions: z.array(position) }),
 		'read',
@@ -130,7 +147,14 @@ const operations = {
 	),
 	'positions.get': operation(
 		'positions.get',
-		'query Position($id: String!) { position(id:$id) { id name tags archivedAtISO } }',
+		`query Position($id: String!) {
+  position(id: $id) {
+    id
+    name
+    tags
+    archivedAtISO
+  }
+}`,
 		z.strictObject({ id }),
 		z.object({ position }),
 		'read',
@@ -138,7 +162,16 @@ const operations = {
 	),
 	'positions.create': operation(
 		'positions.create',
-		'mutation Create($input: MutationCreatePositionInput!) { createPosition(input:$input){ ... on MutationCreatePositionSuccess { data { id name } } } }',
+		`mutation Create($input: MutationCreatePositionInput!) {
+  createPosition(input: $input) {
+    ... on MutationCreatePositionSuccess {
+      data {
+        id
+        name
+      }
+    }
+  }
+}`,
 		z.strictObject({ input: newPosition }),
 		z.object({ createPosition: z.object({ data: position }) }),
 		'write',
@@ -146,7 +179,19 @@ const operations = {
 	),
 	'positions.update': operation(
 		'positions.update',
-		'mutation Edit($positionId:ID!, $name:String!, $tags:[String!], $public:Boolean) { updatePosition(input:{positionId:$positionId,name:$name,tags:$tags,public:$public}) { ... on MutationUpdatePositionSuccess { data { id name tags } } } }',
+		`mutation Edit($positionId: ID!, $name: String!, $tags: [String!], $public: Boolean) {
+  updatePosition(
+    input: {positionId: $positionId, name: $name, tags: $tags, public: $public}
+  ) {
+    ... on MutationUpdatePositionSuccess {
+      data {
+        id
+        name
+        tags
+      }
+    }
+  }
+}`,
 		z.strictObject({
 			positionId: id,
 			name: id.max(50),
@@ -159,7 +204,17 @@ const operations = {
 	),
 	'positions.archive': operation(
 		'positions.archive',
-		'mutation Archive($id:ID!) { archivePosition(input:{ID:$id}) { ... on MutationArchivePositionSuccess { data { id name archivedAtISO } } } }',
+		`mutation Archive($id: ID!) {
+  archivePosition(input: {ID: $id}) {
+    ... on MutationArchivePositionSuccess {
+      data {
+        id
+        name
+        archivedAtISO
+      }
+    }
+  }
+}`,
 		z.strictObject({ id }),
 		z.object({ archivePosition: z.object({ data: position }) }),
 		'write',
@@ -167,7 +222,13 @@ const operations = {
 	),
 	'positions.delete': operation(
 		'positions.delete',
-		'mutation Delete($positionId:ID!) { deletePosition(input:{positionId:$positionId}) { ... on MutationDeletePositionSuccess { data } } }',
+		`mutation Delete($positionId: ID!) {
+  deletePosition(input: {positionId: $positionId}) {
+    ... on MutationDeletePositionSuccess {
+      data
+    }
+  }
+}`,
 		z.strictObject({ positionId: id }),
 		z.object({ deletePosition: z.object({ data: z.literal(true) }) }),
 		'destructive',
@@ -175,7 +236,24 @@ const operations = {
 	),
 	'interviews.list': operation(
 		'interviews.list',
-		'query Interviews($id:String!, $lastCursor:String! = "", $limit:Int! = 50) { position(id:$id) { interviewList(input:{filter:{},pagination:{limit:$limit,lastCursor:$lastCursor},sort:[]}) { lastCursor results { id stage candidate { firstName lastName email } } } } }',
+		`query Interviews($id: String!, $lastCursor: String! = "", $limit: Int! = 50) {
+  position(id: $id) {
+    interviewList(
+      input: {filter: {}, pagination: {limit: $limit, lastCursor: $lastCursor}, sort: []}
+    ) {
+      lastCursor
+      results {
+        id
+        stage
+        candidate {
+          firstName
+          lastName
+          email
+        }
+      }
+    }
+  }
+}`,
 		z.strictObject({
 			id,
 			lastCursor: z.string().optional(),
@@ -204,7 +282,33 @@ const operations = {
 	),
 	'interviews.get': operation(
 		'interviews.get',
-		'query Interview($id:String!) { interview(id:$id) { id stage stepExecutions { ... on AdminInterviewStepQAExecution { id status latestAnswer { ... on InterviewStepQAVideoAnswer { video { ... on VideoMedia { url durationInSeconds transcription { languageCode text vttSubtitles } } } } } } } } }',
+		`query Interview($id: String!) {
+  interview(id: $id) {
+    id
+    stage
+    stepExecutions {
+      ... on AdminInterviewStepQAExecution {
+        id
+        status
+        latestAnswer {
+          ... on InterviewStepQAVideoAnswer {
+            video {
+              ... on VideoMedia {
+                url
+                durationInSeconds
+                transcription {
+                  languageCode
+                  text
+                  vttSubtitles
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}`,
 		z.strictObject({ id }),
 		z.object({
 			interview: interview.extend({ stepExecutions: z.array(answer) }),
@@ -214,7 +318,16 @@ const operations = {
 	),
 	'interviews.tracking': operation(
 		'interviews.tracking',
-		'query Tracking($id:String!) { interview(id:$id){ id trackingHistory { channel event date } } }',
+		`query Tracking($id: String!) {
+  interview(id: $id) {
+    id
+    trackingHistory {
+      channel
+      event
+      date
+    }
+  }
+}`,
 		z.strictObject({ id }),
 		z.object({
 			interview: z.object({
@@ -233,7 +346,19 @@ const operations = {
 	),
 	'interviews.invite': operation(
 		'interviews.invite',
-		'mutation Invite($positionId:String!,$email:String!,$firstName:String!,$lastName:String,$phone:String,$externalId:String,$disableNotifications:Boolean){ inviteCandidateToInterview(input:{positionId:$positionId,candidate:{email:$email,firstName:$firstName,lastName:$lastName,phone:$phone},externalId:$externalId,disableNotifications:$disableNotifications}) { ... on InterviewType { id urls { public short } } } }',
+		`mutation Invite($positionId: String!, $email: String!, $firstName: String!, $lastName: String, $phone: String, $externalId: String, $disableNotifications: Boolean) {
+  inviteCandidateToInterview(
+    input: {positionId: $positionId, candidate: {email: $email, firstName: $firstName, lastName: $lastName, phone: $phone}, externalId: $externalId, disableNotifications: $disableNotifications}
+  ) {
+    ... on InterviewType {
+      id
+      urls {
+        public
+        short
+      }
+    }
+  }
+}`,
 		z.strictObject({
 			positionId: id,
 			email: z.email(),
@@ -254,7 +379,14 @@ const operations = {
 	),
 	'interviews.shortlist': operation(
 		'interviews.shortlist',
-		'mutation ChangeStage($interviewId:ID!) { shortlistInterview(input:{interviewId:$interviewId}) { ... on InterviewType { id stage } } }',
+		`mutation ChangeStage($interviewId: ID!) {
+  shortlistInterview(input: {interviewId: $interviewId}) {
+    ... on InterviewType {
+      id
+      stage
+    }
+  }
+}`,
 		z.strictObject({ interviewId: id }),
 		z.object({ shortlistInterview: interview }),
 		'destructive',
@@ -262,7 +394,14 @@ const operations = {
 	),
 	'interviews.discard': operation(
 		'interviews.discard',
-		'mutation ChangeStage($interviewId:ID!) { discardInterview(input:{interviewId:$interviewId}) { ... on InterviewType { id stage } } }',
+		`mutation ChangeStage($interviewId: ID!) {
+  discardInterview(input: {interviewId: $interviewId}) {
+    ... on InterviewType {
+      id
+      stage
+    }
+  }
+}`,
 		z.strictObject({ interviewId: id }),
 		z.object({ discardInterview: interview }),
 		'destructive',
@@ -270,7 +409,16 @@ const operations = {
 	),
 	'interviews.score': operation(
 		'interviews.score',
-		'mutation Score($interviewId:ID!, $score:Float) { scoreInterview(input:{interviewId:$interviewId,score:$score}) { ... on InterviewType { id score { value } } } }',
+		`mutation Score($interviewId: ID!, $score: Float) {
+  scoreInterview(input: {interviewId: $interviewId, score: $score}) {
+    ... on InterviewType {
+      id
+      score {
+        value
+      }
+    }
+  }
+}`,
 		z.strictObject({
 			interviewId: id,
 			score: z.number().min(0.5).max(5).multipleOf(0.5).nullable(),
@@ -286,7 +434,16 @@ const operations = {
 	),
 	'interviews.comment': operation(
 		'interviews.comment',
-		'mutation Comment($interviewId:ID!,$comment:String!) { commentInterview(input:{interviewId:$interviewId,comment:$comment}) { ... on InterviewType { id comments { value } } } }',
+		`mutation Comment($interviewId: ID!, $comment: String!) {
+  commentInterview(input: {interviewId: $interviewId, comment: $comment}) {
+    ... on InterviewType {
+      id
+      comments {
+        value
+      }
+    }
+  }
+}`,
 		z.strictObject({ interviewId: id, comment: id }),
 		z.object({
 			commentInterview: z.object({
@@ -299,7 +456,19 @@ const operations = {
 	),
 	'interviews.share': operation(
 		'interviews.share',
-		'mutation Share($interviewId:ID!,$durationInDays:Int!) { shareInterview(input:{interviewId:$interviewId,durationInDays:$durationInDays}) { ... on InterviewType { id externalLink { url expires } } } }',
+		`mutation Share($interviewId: ID!, $durationInDays: Int!) {
+  shareInterview(
+    input: {interviewId: $interviewId, durationInDays: $durationInDays}
+  ) {
+    ... on InterviewType {
+      id
+      externalLink {
+        url
+        expires
+      }
+    }
+  }
+}`,
 		z.strictObject({ interviewId: id, durationInDays: z.int().positive() }),
 		z.object({
 			shareInterview: z.object({
@@ -315,7 +484,13 @@ const operations = {
 	),
 	'interviews.delete': operation(
 		'interviews.delete',
-		'mutation DeleteInterview($interviewId:ID!){ deleteInterview(input:{interviewId:$interviewId}) { ... on InterviewDeletePayload { deletedInterviewId } } }',
+		`mutation DeleteInterview($interviewId: ID!) {
+  deleteInterview(input: {interviewId: $interviewId}) {
+    ... on InterviewDeletePayload {
+      deletedInterviewId
+    }
+  }
+}`,
 		z.strictObject({ interviewId: id }),
 		z.object({ deleteInterview: z.object({ deletedInterviewId: id }) }),
 		'destructive',
@@ -323,7 +498,15 @@ const operations = {
 	),
 	'templates.list': operation(
 		'templates.list',
-		'query Templates { template(type:"email") { list { id name isDefault } } }',
+		`query Templates {
+  template(type: "email") {
+    list {
+      id
+      name
+      isDefault
+    }
+  }
+}`,
 		z.strictObject({}),
 		z.object({
 			template: z.object({
@@ -335,7 +518,18 @@ const operations = {
 	),
 	'templates.get': operation(
 		'templates.get',
-		'query Template($templateId:String!) { template(type:"email") { get(id:$templateId) { id name template { subject body } } } }',
+		`query Template($templateId: String!) {
+  template(type: "email") {
+    get(id: $templateId) {
+      id
+      name
+      template {
+        subject
+        body
+      }
+    }
+  }
+}`,
 		z.strictObject({ templateId: id }),
 		z.object({
 			template: z.object({
@@ -349,7 +543,12 @@ const operations = {
 	),
 	'templates.clone': operation(
 		'templates.clone',
-		'mutation Clone($templateId:String!,$name:String!) { cloneTemplate(input:{id:$templateId,name:$name,type:email}) { id name } }',
+		`mutation Clone($templateId: String!, $name: String!) {
+  cloneTemplate(input: {id: $templateId, name: $name, type: email}) {
+    id
+    name
+  }
+}`,
 		z.strictObject({ templateId: id, name: id }),
 		z.object({ cloneTemplate: template }),
 		'write',
@@ -357,7 +556,14 @@ const operations = {
 	),
 	'templates.update': operation(
 		'templates.update',
-		'mutation EditTemplate($input:UpdateEmailTemplateInput!) { updateEmailTemplate(input:$input) { ... on TemplateGraphQLType { id name } } }',
+		`mutation EditTemplate($input: UpdateEmailTemplateInput!) {
+  updateEmailTemplate(input: $input) {
+    ... on TemplateGraphQLType {
+      id
+      name
+    }
+  }
+}`,
 		z.strictObject({
 			input: z.strictObject({
 				id,
@@ -375,7 +581,16 @@ const operations = {
 	),
 	'webhooks.list': operation(
 		'webhooks.list',
-		'query Webhooks { webhooks { list { id url events active } } }',
+		`query Webhooks {
+  webhooks {
+    list {
+      id
+      url
+      events
+      active
+    }
+  }
+}`,
 		z.strictObject({}),
 		z.object({ webhooks: z.object({ list: z.array(webhook) }) }),
 		'read',
@@ -383,7 +598,16 @@ const operations = {
 	),
 	'webhooks.get': operation(
 		'webhooks.get',
-		'query Webhook($id:ID!) { webhooks { get(id:$id) { id url events active } } }',
+		`query Webhook($id: ID!) {
+  webhooks {
+    get(id: $id) {
+      id
+      url
+      events
+      active
+    }
+  }
+}`,
 		z.strictObject({ id }),
 		z.object({ webhooks: z.object({ get: webhook }) }),
 		'read',
@@ -391,7 +615,16 @@ const operations = {
 	),
 	'webhooks.logs': operation(
 		'webhooks.logs',
-		'query Logs($webhookId:ID!) { webhooks { logs(id:$webhookId) { id date status emitter } } }',
+		`query Logs($webhookId: ID!) {
+  webhooks {
+    logs(id: $webhookId) {
+      id
+      date
+      status
+      emitter
+    }
+  }
+}`,
 		z.strictObject({ webhookId: id }),
 		z.object({
 			webhooks: z.object({
@@ -410,7 +643,11 @@ const operations = {
 	),
 	'webhooks.create': operation(
 		'webhooks.create',
-		'mutation CreateWebhook($url:String!, $events:[WebhookEventType!]!){ createWebhook(input:{url:$url,events:$events}) { id } }',
+		`mutation CreateWebhook($url: String!, $events: [WebhookEventType!]!) {
+  createWebhook(input: {url: $url, events: $events}) {
+    id
+  }
+}`,
 		z.strictObject({ url: callback, events }),
 		z.object({ createWebhook: z.object({ id }) }),
 		'destructive',
@@ -418,7 +655,14 @@ const operations = {
 	),
 	'webhooks.update': operation(
 		'webhooks.update',
-		'mutation UpdateWebhook($id:ID!,$url:String!,$events:[WebhookEventType!]!,$active:Boolean!){ updateWebhook(input:{id:$id,url:$url,events:$events,active:$active}) { id url events active } }',
+		`mutation UpdateWebhook($id: ID!, $url: String!, $events: [WebhookEventType!]!, $active: Boolean!) {
+  updateWebhook(input: {id: $id, url: $url, events: $events, active: $active}) {
+    id
+    url
+    events
+    active
+  }
+}`,
 		z.strictObject({ id, url: callback, events, active: z.boolean() }),
 		z.object({ updateWebhook: webhook }),
 		'destructive',
@@ -426,7 +670,9 @@ const operations = {
 	),
 	'webhooks.delete': operation(
 		'webhooks.delete',
-		'mutation DeleteWebhook($id:ID!){ deleteWebhook(input:{id:$id}) }',
+		`mutation DeleteWebhook($id: ID!) {
+  deleteWebhook(input: {id: $id})
+}`,
 		z.strictObject({ id }),
 		z.object({ deleteWebhook: z.literal(true) }),
 		'destructive',

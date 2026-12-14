@@ -163,3 +163,28 @@ it('retries a temporary throttle but respects a long backoff', async () => {
 	});
 	expect(wire).toHaveBeenCalledTimes(2);
 });
+
+it('separates stream failures after headers from malformed JSON without exposing vendor data', async () => {
+	const interrupted = (status: number) =>
+		new Response(
+			new ReadableStream<Uint8Array>({
+				start(controller) {
+					controller.error(new Error(key));
+				},
+			}),
+			{ status },
+		);
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(interrupted(200))
+		.mockResolvedValueOnce(new Response('{'))
+		.mockResolvedValueOnce(interrupted(401));
+	await expect(api.account.get({})).rejects.toMatchObject({
+		message: 'Hireflix connection failed or timed out',
+	});
+	await expect(api.account.get({})).rejects.toThrow(
+		/Invalid Hireflix.*response/,
+	);
+	await expect(api.account.get({})).rejects.toMatchObject({ status: 401 });
+	expect(wire).toHaveBeenCalledTimes(3);
+});

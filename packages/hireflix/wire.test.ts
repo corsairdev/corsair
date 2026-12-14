@@ -33,7 +33,17 @@ it('account.get sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: {},
-		query: expect.stringContaining('info'),
+		// https://docs.hireflix.com/tech/quickstart
+		query: `query Account {
+  info {
+    id
+    name
+    company {
+      id
+      name
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['account.get'].riskLevel).toBe('read');
 });
@@ -60,7 +70,15 @@ it('positions.list sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: {},
-		query: expect.stringContaining('positions'),
+		// https://docs.hireflix.com/tech/features/positions/fetching-positions
+		query: `query Positions {
+  positions {
+    id
+    name
+    tags
+    archivedAtISO
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['positions.list'].riskLevel).toBe('read');
 });
@@ -87,7 +105,15 @@ it('positions.get sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { id: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('position'),
+		// https://docs.hireflix.com/tech/features/positions/fetching-positions
+		query: `query Position($id: String!) {
+  position(id: $id) {
+    id
+    name
+    tags
+    archivedAtISO
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['positions.get'].riskLevel).toBe('read');
 });
@@ -146,7 +172,17 @@ it('positions.create sends POST with write permissions', async () => {
 				],
 			},
 		},
-		query: expect.stringContaining('createPosition'),
+		// https://docs.hireflix.com/tech/features/positions/bulk-creating-positions
+		query: `mutation Create($input: MutationCreatePositionInput!) {
+  createPosition(input: $input) {
+    ... on MutationCreatePositionSuccess {
+      data {
+        id
+        name
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['positions.create'].riskLevel).toBe('write');
 });
@@ -201,7 +237,20 @@ it('positions.update sends POST with destructive permissions', async () => {
 			name: 'Designer',
 			tags: ['design'],
 		},
-		query: expect.stringContaining('updatePosition'),
+		// https://docs.hireflix.com/tech/features/positions/updating-position
+		query: `mutation Edit($positionId: ID!, $name: String!, $tags: [String!], $public: Boolean) {
+  updatePosition(
+    input: {positionId: $positionId, name: $name, tags: $tags, public: $public}
+  ) {
+    ... on MutationUpdatePositionSuccess {
+      data {
+        id
+        name
+        tags
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['positions.update'].riskLevel).toBe(
 		'destructive',
@@ -250,7 +299,18 @@ it('positions.archive sends POST with write permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { id: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('archivePosition'),
+		// https://docs.hireflix.com/tech/features/positions/archiving-position
+		query: `mutation Archive($id: ID!) {
+  archivePosition(input: {ID: $id}) {
+    ... on MutationArchivePositionSuccess {
+      data {
+        id
+        name
+        archivedAtISO
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['positions.archive'].riskLevel).toBe('write');
 });
@@ -277,7 +337,14 @@ it('positions.delete sends POST with destructive permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { positionId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('deletePosition'),
+		// https://docs.hireflix.com/tech/features/positions/deleting-position
+		query: `mutation Delete($positionId: ID!) {
+  deletePosition(input: {positionId: $positionId}) {
+    ... on MutationDeletePositionSuccess {
+      data
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['positions.delete'].riskLevel).toBe(
 		'destructive',
@@ -324,7 +391,25 @@ it('interviews.list sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { id: 'aaaaaaaaaaaaaaaaaaaaaaaa', lastCursor: '', limit: 20 },
-		query: expect.stringContaining('position'),
+		// https://docs.hireflix.com/tech/features/interviews/list-interviews-for-position
+		query: `query Interviews($id: String!, $lastCursor: String! = "", $limit: Int! = 50) {
+  position(id: $id) {
+    interviewList(
+      input: {filter: {}, pagination: {limit: $limit, lastCursor: $lastCursor}, sort: []}
+    ) {
+      lastCursor
+      results {
+        id
+        stage
+        candidate {
+          firstName
+          lastName
+          email
+        }
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.list'].riskLevel).toBe('read');
 });
@@ -367,7 +452,34 @@ it('interviews.get sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { id: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('interview'),
+		// https://docs.hireflix.com/tech/features/interviews/fetching-interview-results
+		query: `query Interview($id: String!) {
+  interview(id: $id) {
+    id
+    stage
+    stepExecutions {
+      ... on AdminInterviewStepQAExecution {
+        id
+        status
+        latestAnswer {
+          ... on InterviewStepQAVideoAnswer {
+            video {
+              ... on VideoMedia {
+                url
+                durationInSeconds
+                transcription {
+                  languageCode
+                  text
+                  vttSubtitles
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.get'].riskLevel).toBe('read');
 });
@@ -398,7 +510,17 @@ it('interviews.tracking sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { id: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('interview'),
+		// https://docs.hireflix.com/tech/webhooks/tracking-interview-funnel
+		query: `query Tracking($id: String!) {
+  interview(id: $id) {
+    id
+    trackingHistory {
+      channel
+      event
+      date
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.tracking'].riskLevel).toBe('read');
 });
@@ -445,7 +567,20 @@ it('interviews.invite sends POST with destructive permissions', async () => {
 			firstName: 'Sam',
 			disableNotifications: true,
 		},
-		query: expect.stringContaining('inviteCandidateToInterview'),
+		// https://docs.hireflix.com/tech/features/interviews/inviting-candidate
+		query: `mutation Invite($positionId: String!, $email: String!, $firstName: String!, $lastName: String, $phone: String, $externalId: String, $disableNotifications: Boolean) {
+  inviteCandidateToInterview(
+    input: {positionId: $positionId, candidate: {email: $email, firstName: $firstName, lastName: $lastName, phone: $phone}, externalId: $externalId, disableNotifications: $disableNotifications}
+  ) {
+    ... on InterviewType {
+      id
+      urls {
+        public
+        short
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.invite'].riskLevel).toBe(
 		'destructive',
@@ -489,7 +624,15 @@ it('interviews.shortlist sends POST with destructive permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('shortlistInterview'),
+		// https://docs.hireflix.com/tech/features/interviews/updating-interview-status
+		query: `mutation ChangeStage($interviewId: ID!) {
+  shortlistInterview(input: {interviewId: $interviewId}) {
+    ... on InterviewType {
+      id
+      stage
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.shortlist'].riskLevel).toBe(
 		'destructive',
@@ -525,7 +668,15 @@ it('interviews.discard sends POST with destructive permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('discardInterview'),
+		// https://docs.hireflix.com/tech/features/interviews/updating-interview-status
+		query: `mutation ChangeStage($interviewId: ID!) {
+  discardInterview(input: {interviewId: $interviewId}) {
+    ... on InterviewType {
+      id
+      stage
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.discard'].riskLevel).toBe(
 		'destructive',
@@ -564,7 +715,17 @@ it('interviews.score sends POST with write permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa', score: 4.5 },
-		query: expect.stringContaining('scoreInterview'),
+		// https://docs.hireflix.com/tech/features/interviews/scoring-and-commenting-interviews
+		query: `mutation Score($interviewId: ID!, $score: Float) {
+  scoreInterview(input: {interviewId: $interviewId, score: $score}) {
+    ... on InterviewType {
+      id
+      score {
+        value
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.score'].riskLevel).toBe('write');
 });
@@ -604,7 +765,17 @@ it('interviews.comment sends POST with destructive permissions', async () => {
 			interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
 			comment: 'Review sample work.',
 		},
-		query: expect.stringContaining('commentInterview'),
+		// https://docs.hireflix.com/tech/features/interviews/scoring-and-commenting-interviews
+		query: `mutation Comment($interviewId: ID!, $comment: String!) {
+  commentInterview(input: {interviewId: $interviewId, comment: $comment}) {
+    ... on InterviewType {
+      id
+      comments {
+        value
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.comment'].riskLevel).toBe(
 		'destructive',
@@ -655,7 +826,20 @@ it('interviews.share sends POST with destructive permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa', durationInDays: 7 },
-		query: expect.stringContaining('shareInterview'),
+		// https://docs.hireflix.com/tech/features/interviews/creating-shareable-link
+		query: `mutation Share($interviewId: ID!, $durationInDays: Int!) {
+  shareInterview(
+    input: {interviewId: $interviewId, durationInDays: $durationInDays}
+  ) {
+    ... on InterviewType {
+      id
+      externalLink {
+        url
+        expires
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.share'].riskLevel).toBe(
 		'destructive',
@@ -691,7 +875,14 @@ it('interviews.delete sends POST with destructive permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('deleteInterview'),
+		// https://docs.hireflix.com/tech/features/interviews/deleting-interview
+		query: `mutation DeleteInterview($interviewId: ID!) {
+  deleteInterview(input: {interviewId: $interviewId}) {
+    ... on InterviewDeletePayload {
+      deletedInterviewId
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['interviews.delete'].riskLevel).toBe(
 		'destructive',
@@ -724,7 +915,16 @@ it('templates.list sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: {},
-		query: expect.stringContaining('template'),
+		// https://docs.hireflix.com/tech/features/templates/managing-notification-templates
+		query: `query Templates {
+  template(type: "email") {
+    list {
+      id
+      name
+      isDefault
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['templates.list'].riskLevel).toBe('read');
 });
@@ -765,7 +965,19 @@ it('templates.get sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { templateId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('template'),
+		// https://docs.hireflix.com/tech/features/templates/managing-notification-templates
+		query: `query Template($templateId: String!) {
+  template(type: "email") {
+    get(id: $templateId) {
+      id
+      name
+      template {
+        subject
+        body
+      }
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['templates.get'].riskLevel).toBe('read');
 });
@@ -799,7 +1011,13 @@ it('templates.clone sends POST with write permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { templateId: 'aaaaaaaaaaaaaaaaaaaaaaaa', name: 'Welcome' },
-		query: expect.stringContaining('cloneTemplate'),
+		// https://docs.hireflix.com/tech/features/templates/managing-notification-templates
+		query: `mutation Clone($templateId: String!, $name: String!) {
+  cloneTemplate(input: {id: $templateId, name: $name, type: email}) {
+    id
+    name
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['templates.clone'].riskLevel).toBe('write');
 });
@@ -850,7 +1068,15 @@ it('templates.update sends POST with destructive permissions', async () => {
 				body: { blocks: [], entityMap: {} },
 			},
 		},
-		query: expect.stringContaining('updateEmailTemplate'),
+		// https://docs.hireflix.com/tech/features/templates/managing-notification-templates
+		query: `mutation EditTemplate($input: UpdateEmailTemplateInput!) {
+  updateEmailTemplate(input: $input) {
+    ... on TemplateGraphQLType {
+      id
+      name
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['templates.update'].riskLevel).toBe(
 		'destructive',
@@ -906,7 +1132,17 @@ it('webhooks.list sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: {},
-		query: expect.stringContaining('webhooks'),
+		// https://docs.hireflix.com/tech/webhooks/fetching-webhooks
+		query: `query Webhooks {
+  webhooks {
+    list {
+      id
+      url
+      events
+      active
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['webhooks.list'].riskLevel).toBe('read');
 });
@@ -947,7 +1183,17 @@ it('webhooks.get sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { id: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('webhooks'),
+		// https://docs.hireflix.com/tech/webhooks/fetching-webhooks
+		query: `query Webhook($id: ID!) {
+  webhooks {
+    get(id: $id) {
+      id
+      url
+      events
+      active
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['webhooks.get'].riskLevel).toBe('read');
 });
@@ -972,7 +1218,17 @@ it('webhooks.logs sends POST with read permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { webhookId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('webhooks'),
+		// https://docs.hireflix.com/tech/webhooks/webhook-delivery-logs
+		query: `query Logs($webhookId: ID!) {
+  webhooks {
+    logs(id: $webhookId) {
+      id
+      date
+      status
+      emitter
+    }
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['webhooks.logs'].riskLevel).toBe('read');
 });
@@ -1005,7 +1261,12 @@ it('webhooks.create sends POST with destructive permissions', async () => {
 			url: 'https://example.org/events',
 			events: ['INTERVIEW_FINISH'],
 		},
-		query: expect.stringContaining('createWebhook'),
+		// https://docs.hireflix.com/tech/webhooks/getting-started
+		query: `mutation CreateWebhook($url: String!, $events: [WebhookEventType!]!) {
+  createWebhook(input: {url: $url, events: $events}) {
+    id
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['webhooks.create'].riskLevel).toBe('destructive');
 });
@@ -1059,7 +1320,15 @@ it('webhooks.update sends POST with destructive permissions', async () => {
 			events: ['INTERVIEW_FINISH'],
 			active: true,
 		},
-		query: expect.stringContaining('updateWebhook'),
+		// https://docs.hireflix.com/tech/webhooks/updating-webhook
+		query: `mutation UpdateWebhook($id: ID!, $url: String!, $events: [WebhookEventType!]!, $active: Boolean!) {
+  updateWebhook(input: {id: $id, url: $url, events: $events, active: $active}) {
+    id
+    url
+    events
+    active
+  }
+}`,
 	});
 	expect(hireflixEndpointMeta['webhooks.update'].riskLevel).toBe('destructive');
 });
@@ -1089,7 +1358,10 @@ it('webhooks.delete sends POST with destructive permissions', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		variables: { id: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
-		query: expect.stringContaining('deleteWebhook'),
+		// https://docs.hireflix.com/tech/webhooks/deleting-webhook
+		query: `mutation DeleteWebhook($id: ID!) {
+  deleteWebhook(input: {id: $id})
+}`,
 	});
 	expect(hireflixEndpointMeta['webhooks.delete'].riskLevel).toBe('destructive');
 });
