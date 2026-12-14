@@ -144,6 +144,7 @@ export const BaseProviders = [
 	'bettercontact',
 	'betterproposals',
 	'betterstack',
+	'bexio',
 	'bidsketch',
 	'bigcommerce',
 	'bigdatacloud',
@@ -1660,6 +1661,7 @@ export const ProviderDisplayNames = {
 	bettercontact: 'BetterContact',
 	betterproposals: 'Better Proposals',
 	betterstack: 'Better Stack',
+	bexio: 'bexio',
 	bidsketch: 'Bidsketch',
 	bigcommerce: 'BigCommerce',
 	bigdatacloud: 'BigDataCloud',
@@ -3183,6 +3185,7 @@ export type AllProviders =
 	| 'bettercontact'
 	| 'betterproposals'
 	| 'betterstack'
+	| 'bexio'
 	| 'bidsketch'
 	| 'bigcommerce'
 	| 'bigdatacloud'
