@@ -246,3 +246,43 @@ it('retries temporary rate limits once when the next attempt succeeds', async ()
 	).toMatchObject(fixture);
 	expect(wire).toHaveBeenCalledTimes(2);
 });
+
+it('reports a failed response stream after successful headers without leaking the cause', async () => {
+	const broken = new ReadableStream<Uint8Array>({
+		start(controller) {
+			controller.error(new TypeError('disconnected ' + key));
+		},
+	});
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(broken));
+	const error = await api.subscribers.list({}).catch(rejection);
+	expect(error).toEqual(new Error('Maildroppa connection failed or timed out'));
+	expect(String(error)).not.toContain(key);
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('treats malformed JSON from a complete response as an invalid response', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('{"private":"' + key));
+	await expect(api.subscribers.list({})).rejects.toEqual(
+		new Error('Invalid Maildroppa subscribers.list response'),
+	);
+});
+it('retains HTTP status and backoff if the error body is interrupted', async () => {
+	const broken = new ReadableStream<Uint8Array>({
+		start(controller) {
+			controller.error(new Error(key));
+		},
+	});
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(broken, { status: 429, headers: { 'Retry-After': '1' } }),
+		);
+	await expect(api.subscribers.list({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 1000,
+	});
+	expect(wire).toHaveBeenCalledTimes(1);
+});

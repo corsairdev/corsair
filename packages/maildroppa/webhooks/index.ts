@@ -62,7 +62,8 @@ export const maildroppaWebhookSchemas = {
 };
 type Action = keyof typeof maildroppaWebhookSchemas;
 
-// This input is untrusted until a delivery-specific schema validates it.
+// The SDK accepts raw strings and parsed bodies. Neither input nor parsed JSON
+// has a trusted shape until the selected event schema validates it.
 function parseBody(body: unknown): unknown {
 	if (typeof body !== 'string') return body;
 	try {
@@ -72,6 +73,7 @@ function parseBody(body: unknown): unknown {
 	}
 }
 
+// Routing precedes schema selection, so even a primitive or malformed body can arrive.
 function actionOf(body: unknown): Action | null {
 	const payload = parseBody(body);
 	if (!payload || typeof payload !== 'object') return null;
