@@ -47,7 +47,13 @@ function operation<
 				);
 			}
 		}
-		const response = await send(ctx.key, method, path, request);
+		// The installation belongs to the connected account. An OAuth user with
+		// one installation can omit this field. API keys already pin an organization.
+		const organizationId =
+			ctx.options.authType === 'oauth_2'
+				? await ctx.keys.get_organization_id()
+				: undefined;
+		const response = await send(ctx.key, method, path, request, organizationId);
 
 		// The provider issues this secret once. Keep it even if a new metadata
 		// value is rejected by the public response schema.

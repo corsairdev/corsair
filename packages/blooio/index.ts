@@ -9,7 +9,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveApiKey } from './client';
 import {
 	blooioEndpointMeta,
@@ -17,6 +17,7 @@ import {
 	blooioEndpoints,
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
+import { authorization, tokenUrl } from './oauth';
 import { BlooioSchema } from './schema';
 import {
 	authenticatedHooks,
@@ -28,10 +29,11 @@ import {
 
 export const blooioAuthConfig = {
 	api_key: {},
+	oauth_2: { account: ['organization_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type BlooioPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	webhookHooks?: BlooioPlugin<BlooioPluginOptions>['webhookHooks'];
 	hooks?: BlooioPlugin<BlooioPluginOptions>['hooks'];
@@ -63,12 +65,16 @@ export function blooio<const T extends BlooioPluginOptions>(
 	// All options are optional. TypeScript cannot infer the caller's generic T from {}.
 	incoming: BlooioPluginOptions & T = {} as BlooioPluginOptions & T,
 ): BlooioPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: incoming.authType ?? ('api_key' as const),
+	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'blooio',
 		authConfig: blooioAuthConfig,
+		oauthConfig: authorization(),
 		schema: BlooioSchema,
 		options,
 		hooks: options.hooks,
@@ -102,6 +108,17 @@ export function blooio<const T extends BlooioPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
+			if (options.authType === 'oauth_2' && ctx.authType !== 'oauth_2')
+				throw new AuthMissingError('blooio', 'oauth_2');
+			if (ctx.authType === 'oauth_2') {
+				if (!ctx.keys) throw new AuthMissingError('blooio', 'oauth_2');
+				return getOAuthAccessToken(ctx, {
+					plugin: 'blooio',
+					tokenUrl,
+					tokenAuthMethod: 'body',
+					bodyFormat: 'json',
+				});
+			}
 			return resolveApiKey(ctx, options.key);
 		},
 	};
@@ -111,3 +128,5 @@ export {
 	blooioEndpointInputSchemas,
 	blooioEndpointOutputSchemas,
 } from './endpoints/types';
+
+export { exchangeBlooioCode } from './oauth';

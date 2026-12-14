@@ -7,14 +7,18 @@ description: "Send messages, manage chats, calls and contacts, and track deliver
 Use **Blooio** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Use a [Blooio v4](https://docs.blooio.com/) API key scoped to the required channels. Pass next_cursor as cursor on cursor-based lists. Send request fields inside body. Use dry_run for message previews and a unique Idempotency-Key per intended send. Number purchases, calls and messages can incur charges.
+To connect on behalf of a user, choose `blooio({ authType: 'oauth_2' })`. Register a confidential [Blooio app](https://docs.blooio.com/oauth-authorization) with the exact redirect URI and the resource scopes you need. Reauthorize when adding scopes. The plugin requests messaging, chat, channel, contact, number, call, webhook, group, ticket and event access. It omits scopes for managing API keys, organization members and billing.
+With hosted BYO OAuth, configure the app credentials and redirect URI in Hub. For your own server callback, use the JSON exchange helper `exchangeBlooioCode` from `@corsair-dev/blooio`. Pass `clientId`, `clientSecret`, `redirectUri`, the callback's `code` and `state`, and the one-time `expectedState` from your server session. Include `codeVerifier` if you sent a PKCE challenge. Keep credentials and tokens server-side. Core's generic local callback uses form encoding.
+For local refresh, save the client ID and secret on the integration. Store the returned access and refresh tokens on the account, and set `expires_at` to the current Unix time in seconds plus `expires_in`, as a string. The SDK refreshes short-lived access tokens using JSON and persists rotated tokens. A scope refusal requires reauthorization.
+For [multi-organization grants](https://docs.blooio.com/oauth-api-tokens), call `account.keys.set_organization_id` with the target organization ID. The SDK sends this as `X-Organization-Id`. One installation can omit the ID. Revoke unwanted grants in Blooio's Integrations settings.
 Register a v4 [webhook](https://docs.blooio.com/webhooks) with an HTTPS endpoint. Save the signing secret from the dashboard using set_webhook_signature. Forward X-Blooio-Signature and the exact raw body. Deduplicate deliveries by event ID. Handlers return routing information without message bodies or phone numbers. Legacy v2 payloads are unsupported.
 When calling webhooks.create, set replaceSigningSecret to true to save the one-time secret on this account. This replaces the previous signing key. Otherwise provision signing separately. The result never exposes the secret.
-Use stored credentials for each account. The key option is limited to the default tenant without an explicit account.
+Use stored credentials for each account. The key option applies only to API-key authentication on the default tenant without an explicit account.
 If a call throws `PermissionRequiredError`, check its `reason` before continuing.
-- `pending` means approval is open. Send the error message to the approver and wait for a decision.
+- `pending` means approval is required. If the message includes an approval link, share it with the approver. If the message provides a setup hint instead, configure Hub or `manual.approvalBaseUrl` so the approver can reach the request.
 - `policy` means the configuration blocks the action. Ask the administrator to review the Corsair permission policy. The action can run only if the policy allows it.
 - `denied` means the approver rejected the action. Stop and await further instructions without retrying.
-- `timeout` means the approval window closed without a decision. Stop waiting for that request.
+- `timeout` means this caller stopped waiting. The request may still be open. Check its status before taking further action.
 
 **What you get:**
 
@@ -86,6 +90,19 @@ blooio({
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Blooio OAuth app.
+
+```ts
+blooio({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>

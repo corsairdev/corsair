@@ -130,7 +130,7 @@ pnpm add @corsair-dev/blooio
 
 ## Auth
 
-Store a Blooio API key on each account before calling the API. The key option applies only to the default tenant without an explicit account.
+Use an API key (default) or OAuth 2.0. For an OAuth user with multiple installations, store the target organization ID on each account.
 
 ## Webhooks
 

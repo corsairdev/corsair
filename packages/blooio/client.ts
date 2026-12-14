@@ -59,12 +59,15 @@ function restriction(body: string) {
 	return undefined;
 }
 // Only the endpoint schema can establish the shape of untrusted vendor JSON.
-async function read(response: Response): Promise<unknown> {
+export async function read(
+	response: Response,
+	successLimit = 25 * 1024 * 1024,
+): Promise<unknown> {
 	const reader = response.body?.getReader();
 	if (!reader) return response.ok ? undefined : '';
 	const chunks: Uint8Array[] = [];
 	let size = 0;
-	const limit = response.ok ? 25 * 1024 * 1024 : 16384;
+	const limit = response.ok ? successLimit : 16384;
 	for (;;) {
 		const { done, value } = await reader.read();
 		if (done) break;
@@ -117,6 +120,7 @@ export async function send(
 	// Each operation validates its own fields. This shared transport accepts
 	// path segments, query values and JSON bodies with different shapes.
 	args: Record<string, unknown>,
+	organizationId?: string | null,
 ) {
 	if (!key?.trim() || /[\r\n\x00]/.test(key))
 		throw new AuthMissingError('blooio', 'api_key');
@@ -126,6 +130,11 @@ export async function send(
 	const url = new URL('https://api.blooio.com/v4' + resource);
 	const headers = new Headers({ Accept: 'application/json' });
 	headers.set('Authorization', 'Bearer ' + key);
+	if (organizationId != null) {
+		if (!/^[!-~]+$/.test(organizationId))
+			throw new Error('Invalid Blooio organization ID');
+		headers.set('X-Organization-Id', organizationId);
+	}
 	for (const [field, value] of Object.entries(args)) {
 		if (
 			value === undefined ||

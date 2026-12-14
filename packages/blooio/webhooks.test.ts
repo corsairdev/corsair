@@ -154,51 +154,56 @@ it('rejects altered bytes, missing or ambiguous headers and wrong secrets', () =
 	}
 });
 
-it('uses the account signing secret and never trusts a flag inside a delivery', async () => {
-	const { db, cleanup } = createTestDatabase();
-	try {
-		await createIntegrationAndAccount(db, 'blooio');
-		const app = createCorsair({
-			plugins: [blooio()],
-			database: db,
-			kek: Buffer.alloc(32, 7).toString('base64'),
-		});
-		await app.blooio.keys.issue_new_dek();
-		await app.blooio.keys.set_webhook_signature(secret);
-		const req = signed(
-			JSON.stringify({ ...payload, hubVerified: true }, null, 2),
-		);
-		expect(await processWebhook(app, req.headers, req.rawBody)).toMatchObject({
-			plugin: 'blooio',
-			action: 'message.received',
-			response: { success: true },
-		});
-		expect(
-			(await processWebhook(app, req.headers, req.rawBody + ' ')).response,
-		).toMatchObject({ success: false, statusCode: 401 });
-		expect(
-			(
-				await processWebhook(app, {}, req.rawBody, undefined, {
+it.each(['api_key', 'oauth_2'] as const)(
+	'uses the %s account signing secret and never trusts a flag inside a delivery',
+	async (authType) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'blooio');
+			const app = createCorsair({
+				plugins: [blooio({ authType })],
+				database: db,
+				kek: Buffer.alloc(32, 7).toString('base64'),
+			});
+			await app.blooio.keys.issue_new_dek();
+			await app.blooio.keys.set_webhook_signature(secret);
+			const req = signed(
+				JSON.stringify({ ...payload, hubVerified: true }, null, 2),
+			);
+			expect(await processWebhook(app, req.headers, req.rawBody)).toMatchObject(
+				{
 					plugin: 'blooio',
-				})
-			).response,
-		).toMatchObject({ success: false, statusCode: 401 });
-		const invalid = signed(JSON.stringify({ type: 'message.received' }));
-		expect(
-			(await processWebhook(app, invalid.headers, invalid.rawBody)).response,
-		).toMatchObject({ success: false, statusCode: 400 });
-		expect(
-			(
-				await processWebhook(app, {}, invalid.rawBody, undefined, {
-					plugin: 'blooio',
-					hubVerified: true,
-				})
-			).response,
-		).toMatchObject({ success: false, statusCode: 400 });
-	} finally {
-		cleanup();
-	}
-});
+					action: 'message.received',
+					response: { success: true },
+				},
+			);
+			expect(
+				(await processWebhook(app, req.headers, req.rawBody + ' ')).response,
+			).toMatchObject({ success: false, statusCode: 401 });
+			expect(
+				(
+					await processWebhook(app, {}, req.rawBody, undefined, {
+						plugin: 'blooio',
+					})
+				).response,
+			).toMatchObject({ success: false, statusCode: 401 });
+			const invalid = signed(JSON.stringify({ type: 'message.received' }));
+			expect(
+				(await processWebhook(app, invalid.headers, invalid.rawBody)).response,
+			).toMatchObject({ success: false, statusCode: 400 });
+			expect(
+				(
+					await processWebhook(app, {}, invalid.rawBody, undefined, {
+						plugin: 'blooio',
+						hubVerified: true,
+					})
+				).response,
+			).toMatchObject({ success: false, statusCode: 400 });
+		} finally {
+			cleanup();
+		}
+	},
+);
 
 it('rejects stale deliveries even if signed', () => {
 	expect(
