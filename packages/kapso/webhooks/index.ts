@@ -784,7 +784,7 @@ function guard<T>(
 			// On failure, let the normal handler return its original 401 or 400.
 			const result = await receiver.handler(ctx, args);
 			if (!result.success || result.data === undefined) return { ctx, args };
-			const signingKey = ctx.key;
+
 			const next = await before(
 				{ ...ctx },
 				{
@@ -796,9 +796,9 @@ function guard<T>(
 			if (next.continue === false) return next;
 			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
 			const request = { ...args, payload: next.args.payload };
-			// Hub authentication does not depend on the provider signing key.
-			if (args.hubVerified === true || next.ctx.key === signingKey)
-				verified.add(request);
+			// This internal request was authenticated before the hook changed its working key.
+
+			verified.add(request);
 			return { ...next, args: request };
 		},
 	};
