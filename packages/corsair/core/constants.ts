@@ -825,6 +825,7 @@ export const BaseProviders = [
 	'lookerstudio',
 	'loomio',
 	'loops',
+	'lovable',
 	'loyaltylion',
 	'loyverse',
 	'lucid',
@@ -2350,6 +2351,7 @@ export const ProviderDisplayNames = {
 	lookerstudio: 'Looker Studio',
 	loomio: 'Loomio',
 	loops: 'Loops',
+	lovable: 'Lovable',
 	loyaltylion: 'LoyaltyLion',
 	loyverse: 'Loyverse',
 	lucid: 'Lucid',
@@ -3882,6 +3884,7 @@ export type AllProviders =
 	| 'lookerstudio'
 	| 'loomio'
 	| 'loops'
+	| 'lovable'
 	| 'loyaltylion'
 	| 'loyverse'
 	| 'lucid'
