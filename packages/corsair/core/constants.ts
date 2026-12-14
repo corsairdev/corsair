@@ -104,6 +104,7 @@ export const BaseProviders = [
 	'ascora',
 	'ashby',
 	'asindataapi',
+	'assembled',
 	'assemblyai',
 	'asticaai',
 	'asyncinterview',
@@ -1624,6 +1625,7 @@ export const ProviderDisplayNames = {
 	ascora: 'Ascora',
 	ashby: 'Ashby',
 	asindataapi: 'ASIN Data API',
+	assembled: 'Assembled',
 	assemblyai: 'AssemblyAI',
 	asticaai: 'Astica AI',
 	asyncinterview: 'Async Interview',
@@ -3151,6 +3153,7 @@ export type AllProviders =
 	| 'ascora'
 	| 'ashby'
 	| 'asindataapi'
+	| 'assembled'
 	| 'assemblyai'
 	| 'asticaai'
 	| 'asyncinterview'
