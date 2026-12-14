@@ -199,6 +199,7 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 	try {
 		await createIntegrationAndAccount(db, 'iterable');
 		const calls: string[] = [];
+		let replacement = 456;
 		const app = createCorsair({
 			plugins: [
 				iterable({
@@ -207,10 +208,12 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 							sent: {
 								before(context, args) {
 									calls.push('before');
+									args.payload.dataFields.campaignId = replacement;
 									return { ctx: context, args, passToAfter: 'verified' };
 								},
 								after(_context, response, marker) {
 									expect(response.success).toBe(true);
+									expect(response.data?.dataFields.campaignId).toBe(456);
 									calls.push('after-' + marker);
 								},
 							},
@@ -248,6 +251,11 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 			).response,
 		).toMatchObject({ success: true });
 		expect(calls).toEqual(['before', 'after-verified']);
+		replacement = -1;
+		expect(
+			(await processWebhook(app, req.headers, req.rawBody)).response,
+		).toMatchObject({ success: false, statusCode: 400 });
+		expect(calls).toEqual(['before', 'after-verified', 'before']);
 	} finally {
 		cleanup();
 	}

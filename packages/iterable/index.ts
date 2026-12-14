@@ -1,16 +1,12 @@
 import type {
-	BeforeHookResult,
 	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
-	WebhookRequest,
-	WebhookResponse,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
@@ -22,6 +18,7 @@ import {
 import { errorHandlers } from './error-handlers';
 import { IterableSchema } from './schema';
 import {
+	authenticatedHooks,
 	iterableWebhookSchemas,
 	iterableWebhooks,
 	matchWebhook,
@@ -113,62 +110,3 @@ export {
 	iterableEndpointInputSchemas,
 	iterableEndpointOutputSchemas,
 } from './endpoints/types';
-
-type DeliveryResult<T> = BeforeHookResult<IterableContext, WebhookRequest<T>>;
-
-function guard<T>(
-	receiver: CorsairWebhook<IterableContext, T, T>,
-	hooks?: {
-		before?: (
-			ctx: IterableContext,
-			request: WebhookRequest<T>,
-		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
-		after?: (
-			ctx: IterableContext,
-			response: WebhookResponse<T>,
-			marker?: string,
-		) => void | Promise<void>;
-	},
-) {
-	const before = hooks?.before;
-	if (!before) return hooks;
-	return {
-		...hooks,
-		async before(ctx: IterableContext, args: WebhookRequest<T>) {
-			// Core invokes before first. These receivers only authenticate and parse.
-			// On failure, let the normal handler return its original 401 or 400.
-			const result = await receiver.handler(ctx, args);
-			if (!result.success || result.data === undefined) return { ctx, args };
-			return before(ctx, { ...args, payload: result.data });
-		},
-	};
-}
-
-function authenticatedHooks(
-	hooks: IterablePluginOptions['webhookHooks'],
-): IterablePluginOptions['webhookHooks'] {
-	if (!hooks) return;
-	return {
-		email: {
-			sent: guard(iterableWebhooks.email.sent, hooks.email?.sent),
-			skipped: guard(iterableWebhooks.email.skipped, hooks.email?.skipped),
-			opened: guard(iterableWebhooks.email.opened, hooks.email?.opened),
-			clicked: guard(iterableWebhooks.email.clicked, hooks.email?.clicked),
-			bounced: guard(iterableWebhooks.email.bounced, hooks.email?.bounced),
-			complaint: guard(
-				iterableWebhooks.email.complaint,
-				hooks.email?.complaint,
-			),
-		},
-		subscription: {
-			subscribed: guard(
-				iterableWebhooks.subscription.subscribed,
-				hooks.subscription?.subscribed,
-			),
-			unsubscribed: guard(
-				iterableWebhooks.subscription.unsubscribed,
-				hooks.subscription?.unsubscribed,
-			),
-		},
-	};
-}
