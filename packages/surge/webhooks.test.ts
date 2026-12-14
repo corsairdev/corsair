@@ -331,3 +331,81 @@ it('routes by the signed Surge account, rejecting missing, conflicting and ambig
 		cleanup();
 	}
 });
+
+it.each([false, true])(
+	'follows a reconnected Surge account on a retained client (resolver %s)',
+	async (mapped) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'surge');
+			const original = await db
+				.selectFrom('corsair_accounts')
+				.selectAll()
+				.executeTakeFirstOrThrow();
+			let target = original.id;
+			const before = jest.fn(),
+				after = jest.fn();
+			const build = () =>
+				createCorsair({
+					database: db,
+					kek: Buffer.alloc(32, 7).toString('base64'),
+					plugins: [
+						surge({
+							resolveWebhookAccount: mapped ? () => target : undefined,
+							webhookHooks: {
+								call: {
+									ended: {
+										before(ctx, args) {
+											before();
+											return { ctx, args };
+										},
+										after,
+									},
+								},
+							},
+						}),
+					],
+				});
+			const client = build();
+			const setup = async (app: ReturnType<typeof build>) => {
+				await app.surge.keys.issue_new_dek();
+				await app.surge.keys.set_webhook_signature(secret);
+				await app.surge.keys.set_webhook_account_id('acct_1');
+			};
+			await setup(client);
+			const req = signed(JSON.stringify(payload));
+			const deliver = async () =>
+				(await processWebhook(client, req.headers, req.rawBody)).response;
+			expect(await deliver()).toMatchObject({ success: true });
+			await db
+				.deleteFrom('corsair_accounts')
+				.where('id', '=', original.id)
+				.execute();
+			const replacement = 'reconnected-row';
+			await db
+				.insertInto('corsair_accounts')
+				.values({ ...original, id: replacement })
+				.execute();
+			const fresh = build();
+			await setup(fresh);
+			if (mapped) {
+				// A resolver that still points to the deleted row must fail closed.
+				expect(await deliver()).toMatchObject({
+					success: false,
+					statusCode: 403,
+				});
+				target = replacement;
+			}
+			expect(await deliver()).toMatchObject({ success: true });
+			await fresh.surge.keys.set_webhook_account_id('unrelated');
+			expect(await deliver()).toMatchObject({
+				success: false,
+				statusCode: 403,
+			});
+			expect(before).toHaveBeenCalledTimes(2);
+			expect(after).toHaveBeenCalledTimes(2);
+		} finally {
+			cleanup();
+		}
+	},
+);

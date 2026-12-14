@@ -251,18 +251,35 @@ export function matchTenant({ body }: RawWebhookRequest) {
 async function ownsDelivery(ctx: SurgeContext, id: string) {
 	if (!ctx.database || (await ctx.keys?.get_webhook_account_id()) !== id)
 		return false;
-	const local = await ctx.$getAccountId();
-	if (ctx.options.resolveWebhookAccount)
-		return (await ctx.options.resolveWebhookAccount(id)) === local;
-	// A single connection is unambiguous. Otherwise require an authoritative mapping.
-	const rows = await ctx.database.db
+	const accounts = ctx.database.db
 		.selectFrom('corsair_accounts as a')
 		.innerJoin('corsair_integrations as i', 'i.id', 'a.integration_id')
-		.select('a.id')
-		.where('i.name', '=', 'surge')
-		.limit(2)
-		.execute();
-	return rows.length === 1 && rows[0]?.id === local;
+		.select(['a.id', 'a.tenant_id'])
+		.where('i.name', '=', 'surge');
+	const tenant = ctx.tenantId ?? 'default';
+	const resolve = ctx.options.resolveWebhookAccount;
+	// Only an explicitly selected account has a revalidated binding. The
+	// unscoped client's cached ID can refer to a row deleted on reconnect.
+	const unscoped =
+		'hasExplicitAccount' in ctx && ctx.hasExplicitAccount === false;
+	if (!resolve) {
+		// Without a mapping, require exactly one Surge account across all tenants.
+		const rows = await accounts.limit(2).execute();
+		const only = rows[0];
+		if (rows.length !== 1 || !only || only.tenant_id !== tenant) return false;
+		return unscoped || only.id === (await ctx.$getAccountId());
+	}
+	const mapped = await resolve(id);
+	if (!mapped) return false;
+	if (!unscoped) return mapped === (await ctx.$getAccountId());
+	// Match the key manager's unscoped selection (findAccountRow), including
+	// its tie-breaker. The resolver cannot switch to a different connection.
+	const local = await accounts
+		.where('a.tenant_id', '=', tenant)
+		.orderBy('a.created_at', 'asc')
+		.orderBy('a.id', 'asc')
+		.executeTakeFirst();
+	return local?.id === mapped;
 }
 export const webhookContract = {
 	verify,
