@@ -112,7 +112,7 @@ const settings = {
 		.optional(),
 	advanced_schedule: z
 		.strictObject({
-			start_time: z.int().min(0).max(23),
+			start_time: z.int().min(0).max(24),
 			stop_time: z.int().min(0).max(24),
 			active_days: z.array(z.int().min(0).max(7)),
 		})

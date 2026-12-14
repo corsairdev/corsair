@@ -797,3 +797,29 @@ it('rejects mismatched preset IDs and overlapping alert rules', async () => {
 		api.jobs.update({ jobId: 3, body: { alert_on_error: alert } }),
 	).rejects.toThrow(/Invalid/);
 });
+
+it('sends the inclusive 24-hour start time and rejects later hours', async () => {
+	const preset = (start_time: number) => ({
+		body: {
+			organisationId: 1,
+			settings: {
+				name: 'Evening',
+				settings: {
+					interval: '10080',
+					advanced_schedule: { start_time, stop_time: 24, active_days: [1] },
+				},
+			},
+		},
+	});
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ savedJobSettingsId: 4 }));
+	await expect(api.presets.create(preset(24))).resolves.toEqual({
+		savedJobSettingsId: 4,
+	});
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(
+		preset(24).body,
+	);
+	await expect(api.presets.create(preset(25))).rejects.toThrow(/input/);
+	expect(wire).toHaveBeenCalledTimes(1);
+});
