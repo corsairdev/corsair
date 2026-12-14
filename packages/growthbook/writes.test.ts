@@ -244,7 +244,11 @@ it('rejects a malformed success and never replays an ambiguous write', async () 
 
 it('reports held changes without claiming deletion or resubmitting', async () => {
 	const held = {
-		confirmation: { id: 'conf_1', status: 'pending' },
+		confirmation: {
+			id: 'conf_1',
+			status: 'pending',
+			url: 'https://app.growthbook.io/confirmations/conf_1',
+		},
 		message: 'Needs approval',
 	};
 	const wire = jest

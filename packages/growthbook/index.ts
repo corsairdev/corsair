@@ -1,16 +1,12 @@
 import type {
-	BeforeHookResult,
 	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
-	WebhookRequest,
-	WebhookResponse,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
@@ -22,6 +18,7 @@ import {
 import { errorHandlers } from './error-handlers';
 import { GrowthBookSchema } from './schema';
 import {
+	authenticatedHooks,
 	growthbookWebhookSchemas,
 	growthbookWebhooks,
 	matchWebhook,
@@ -118,69 +115,3 @@ export {
 	growthbookEndpointInputSchemas,
 	growthbookEndpointOutputSchemas,
 } from './endpoints/types';
-
-type DeliveryResult<T> = BeforeHookResult<GrowthBookContext, WebhookRequest<T>>;
-
-function guard<T>(
-	receiver: CorsairWebhook<GrowthBookContext, T, T>,
-	hooks?: {
-		before?: (
-			ctx: GrowthBookContext,
-			request: WebhookRequest<T>,
-		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
-		after?: (
-			ctx: GrowthBookContext,
-			response: WebhookResponse<T>,
-			marker?: string,
-		) => void | Promise<void>;
-	},
-) {
-	const before = hooks?.before;
-	if (!before) return hooks;
-	return {
-		...hooks,
-		async before(ctx: GrowthBookContext, args: WebhookRequest<T>) {
-			// Core invokes before first. These receivers only authenticate and parse.
-			// On failure, let the normal handler return its original 401 or 400.
-			const result = await receiver.handler(ctx, args);
-			if (!result.success || result.data === undefined) return { ctx, args };
-			return before(ctx, { ...args, payload: result.data });
-		},
-	};
-}
-
-function authenticatedHooks(
-	hooks: GrowthBookPluginOptions['webhookHooks'],
-): GrowthBookPluginOptions['webhookHooks'] {
-	if (!hooks) return;
-	return {
-		feature: {
-			created: guard(
-				growthbookWebhooks.feature.created,
-				hooks.feature?.created,
-			),
-			updated: guard(
-				growthbookWebhooks.feature.updated,
-				hooks.feature?.updated,
-			),
-			deleted: guard(
-				growthbookWebhooks.feature.deleted,
-				hooks.feature?.deleted,
-			),
-		},
-		experiment: {
-			created: guard(
-				growthbookWebhooks.experiment.created,
-				hooks.experiment?.created,
-			),
-			updated: guard(
-				growthbookWebhooks.experiment.updated,
-				hooks.experiment?.updated,
-			),
-			deleted: guard(
-				growthbookWebhooks.experiment.deleted,
-				hooks.experiment?.deleted,
-			),
-		},
-	};
-}

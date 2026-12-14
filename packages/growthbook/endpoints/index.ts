@@ -145,6 +145,7 @@ function mutation<
 const held = z.object({
 	confirmation: z.object({
 		id: z.string().min(1),
+		url: z.string().min(1),
 		status: z.enum(['pending', 'running', 'completed', 'rejected', 'expired']),
 	}),
 	message: z.string(),
