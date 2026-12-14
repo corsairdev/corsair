@@ -5,6 +5,8 @@ import { send } from '../client';
 import type { VisualpingContext } from '../index';
 
 function operation<
+	// Resource-specific fields vary across operations. Keep the caller's
+	// concrete input type in I and validate it with that operation's schema.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(

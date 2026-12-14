@@ -32,7 +32,14 @@ async function read(response: Response): Promise<unknown> {
 		chunks.push(value);
 	}
 	const text = Buffer.concat(chunks).toString('utf8');
-	return response.ok ? JSON.parse(text) : text;
+	if (!response.ok) return text;
+	// Malformed JSON reaches the endpoint's response validation. Failures
+	// while reading the stream instead propagate to the transport handler.
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
 }
 type KeyScope = {
 	tenantId: string;
@@ -66,6 +73,8 @@ export async function send(
 	key: string,
 	method: Method,
 	path: string,
+	// The transport serves different input shapes. Each endpoint validates
+	// its own path fields, query parameters and JSON body before calling send.
 	args: Record<string, unknown>,
 	receiptStatus?: number,
 ) {
@@ -112,7 +121,13 @@ export async function send(
 			await response.body?.cancel();
 			return { status: response.status };
 		}
-		const result = await read(response).catch(() => undefined);
+		const result = await read(response).catch(() => {
+			if (response.ok)
+				throw new Error('Visualping connection failed or timed out');
+			// Keep HTTP status and Retry-After when diagnostics are unreadable.
+			// Without the error body we cannot safely retry a quota response.
+			return undefined;
+		});
 		const failed =
 			result !== null &&
 			typeof result === 'object' &&
