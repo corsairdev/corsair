@@ -81,7 +81,9 @@ const destructive = (description: string) =>
 
 export const planlyEndpointMeta = {
 	'credits.get': read('Read remaining AI credits for a team'),
-	'prompts.complete': write('Complete a text prompt with team AI credits'),
+	'prompts.complete': destructive(
+		'Complete a text prompt with team AI credits',
+	),
 	'channels.list': read('List connected channels for a team'),
 	'media.start': write('Start a media upload and return its id'),
 	'media.import': write('Import media from an HTTPS URL'),
@@ -141,7 +143,10 @@ export function planly<const T extends PlanlyPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: PlanlyKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
+			// A selected account must use its own stored key, never the configured default.
+			if (!ctx.hasExplicitAccount && options.key?.trim()) {
+				return options.key.trim();
+			}
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('planly', 'api_key');

@@ -98,6 +98,179 @@ describe('planly endpoints', () => {
 		});
 	});
 
+	it('pages media with a cursor and returns the next cursor', async () => {
+		mockRequest.mockResolvedValue({
+			data: {
+				next: 'WyJuZXh0Il0=',
+				totalNumberOfRows: 18,
+				rows: [
+					{
+						id: '868e0307-ea7b-4760-8bc0-89b807bbae16',
+						mimeType: 'image/png',
+						contentUri: 'https://cdn.example/file.png',
+					},
+				],
+			},
+			error: null,
+		});
+		const result = await calls().media.list(ctx(), {
+			team_id: TEAM,
+			page_size: 1,
+			cursor: 'WyJwcmV2Il0=',
+		});
+		expect(result).toEqual({
+			items: [
+				{ id: '868e0307-ea7b-4760-8bc0-89b807bbae16', mime_type: 'image/png' },
+			],
+			next: 'WyJuZXh0Il0=',
+		});
+		expect(sent().options).toMatchObject({
+			method: 'POST',
+			url: '/api/v2/media/list',
+			body: {
+				teamId: TEAM,
+				pagination: { cursor: 'WyJwcmV2Il0=', pageSize: 1 },
+			},
+		});
+	});
+
+	it('lists schedule groups and schedules without a next cursor on the last page', async () => {
+		mockRequest.mockResolvedValue({
+			data: { rows: [{ id: TEAM, status: 1 }], next: null },
+			error: null,
+		});
+		await expect(
+			calls().groups.list(ctx(), { team_id: TEAM }),
+		).resolves.toEqual({ items: [{ id: TEAM }] });
+		expect(sent().options).toMatchObject({
+			url: '/api/v2/schedule-groups/list',
+			body: { teamId: TEAM },
+		});
+		await expect(
+			calls().schedules.list(ctx(), { team_id: TEAM }),
+		).resolves.toEqual({ items: [{ id: TEAM, status: 1 }] });
+		expect(mockRequest.mock.calls[1]?.[1]).toMatchObject({
+			url: '/api/v2/schedules/list',
+		});
+	});
+
+	it('keeps an empty page', async () => {
+		mockRequest.mockResolvedValue({ data: { rows: [] }, error: null });
+		await expect(calls().media.list(ctx(), { team_id: TEAM })).resolves.toEqual(
+			{ items: [] },
+		);
+	});
+
+	it('completes a prompt', async () => {
+		mockRequest.mockResolvedValue({
+			data: { id: 'cmpl-1', choices: [{ text: 'A caption' }] },
+		});
+		await expect(
+			calls().prompts.complete(ctx(), {
+				team_id: TEAM,
+				prompt: 'Write a short caption',
+				n: 1,
+			}),
+		).resolves.toEqual({ texts: ['A caption'] });
+		expect(sent().options).toMatchObject({
+			method: 'POST',
+			url: '/api/v2/ai/complete',
+			body: { teamId: TEAM, prompt: 'Write a short caption', n: 1 },
+		});
+	});
+
+	it('lists channels by team_id', async () => {
+		mockRequest.mockResolvedValue({
+			data: [
+				{
+					id: TEAM,
+					name: 'handle',
+					social_network: 'tiktok_business',
+					url: 'https://www.tiktok.com/@handle',
+				},
+			],
+			error: null,
+		});
+		await expect(
+			calls().channels.list(ctx(), { team_id: TEAM }),
+		).resolves.toEqual({
+			items: [{ id: TEAM, name: 'handle', network: 'tiktok_business' }],
+		});
+		expect(sent().options).toMatchObject({
+			url: '/api/v2/channels/list',
+			body: { team_id: TEAM },
+		});
+	});
+
+	it('imports media from an https url', async () => {
+		mockRequest.mockResolvedValue({ data: { id: TEAM }, error: null });
+		await expect(
+			calls().media.import(ctx(), {
+				team_id: TEAM,
+				url: 'https://example.com/photo.png',
+			}),
+		).resolves.toEqual({ media_id: TEAM });
+		expect(sent().options).toMatchObject({
+			url: '/api/v2/media/import-from-url',
+			body: { teamId: TEAM, url: 'https://example.com/photo.png' },
+		});
+	});
+
+	it('deletes media only on a confirmed response', async () => {
+		mockRequest.mockResolvedValue({ data: true, error: null });
+		await expect(calls().media.delete(ctx(), { ids: [TEAM] })).resolves.toEqual(
+			{ ok: true },
+		);
+		expect(sent().options).toMatchObject({
+			url: '/api/v2/media/delete',
+			body: { ids: [TEAM] },
+		});
+		mockRequest.mockResolvedValue(undefined);
+		await expect(calls().media.delete(ctx(), { ids: [TEAM] })).rejects.toThrow(
+			'unexpected response',
+		);
+	});
+
+	it('creates and renames a team', async () => {
+		mockRequest.mockResolvedValue({ data: { teamId: TEAM }, error: null });
+		await expect(
+			calls().teams.create(ctx(), { name: 'New Team' }),
+		).resolves.toEqual({ team_id: TEAM });
+		expect(sent().options).toMatchObject({
+			url: '/api/v2/team/create',
+			body: { name: 'New Team' },
+		});
+		mockRequest.mockResolvedValue({ data: null, error: null });
+		await expect(
+			calls().teams.edit(ctx(), { team_id: TEAM, name: 'Updated Name' }),
+		).resolves.toEqual({ ok: true });
+		expect(mockRequest.mock.calls[1]?.[1]).toMatchObject({
+			url: '/api/v2/team/edit',
+			body: { teamId: TEAM, name: 'Updated Name' },
+		});
+	});
+
+	it('rejects malformed bodies instead of returning empty results', async () => {
+		mockRequest.mockResolvedValue(undefined);
+		await expect(calls().teams.list(ctx(), {})).rejects.toThrow(
+			'unexpected response',
+		);
+		mockRequest.mockResolvedValue({ data: [{ name: 'no id' }], error: null });
+		await expect(calls().teams.list(ctx(), {})).rejects.toThrow(
+			'unexpected response',
+		);
+		mockRequest.mockResolvedValue({ data: null, error: null });
+		await expect(calls().credits.get(ctx(), { team_id: TEAM })).rejects.toThrow(
+			'unexpected response',
+		);
+	});
+
+	it('marks prompt completion destructive', () => {
+		expect(planly().endpointMeta?.['prompts.complete']?.riskLevel).toBe(
+			'destructive',
+		);
+	});
+
 	it('rejects an id that is not a uuid', async () => {
 		await expect(calls().teams.get(ctx(), { id: '../x' })).rejects.toThrow(
 			'id is invalid',

@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import type { PlanlyContext } from '..';
 import {
+	assertConfirmed,
 	planlyHttpsUrl,
 	planlyId,
 	planlyIds,
@@ -11,6 +12,7 @@ import {
 	projectCredits,
 	projectIdName,
 	projectMediaId,
+	projectPage,
 	projectTeam,
 	projectTeamId,
 	projectTexts,
@@ -29,6 +31,7 @@ import {
 	NameInput,
 	OkOutput,
 	PageInput,
+	PageOutput,
 	RenameInput,
 	StartInput,
 	TeamIdInput,
@@ -47,11 +50,21 @@ type Endpoint<I extends z.ZodType, O extends z.ZodType> = CorsairEndpoint<
 const MIME = /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/;
 const FILE = /^[^/\\]{1,120}$/;
 
-function pageBody(teamId: string, pageSize: number | undefined) {
+function pageBody(
+	teamId: string,
+	pageSize: number | undefined,
+	cursor: string | undefined,
+) {
 	const size = planlyPageSize(pageSize);
-	return size === undefined
-		? { teamId }
-		: { teamId, pagination: { pageSize: size } };
+	const next = cursor?.trim();
+	if (cursor !== undefined && (!next || next.length > 1000)) {
+		throw new Error('cursor is invalid');
+	}
+	const pagination = {
+		...(next ? { cursor: next } : {}),
+		...(size === undefined ? {} : { pageSize: size }),
+	};
+	return Object.keys(pagination).length ? { teamId, pagination } : { teamId };
 }
 
 const credits: Endpoint<typeof CreditsInput, typeof CreditsOutput> = async (
@@ -173,12 +186,16 @@ async function paged(
 		method: 'POST',
 		path,
 		key: ctx.key,
-		body: pageBody(planlyId(input.team_id, 'team_id'), input.page_size),
+		body: pageBody(
+			planlyId(input.team_id, 'team_id'),
+			input.page_size,
+			input.cursor,
+		),
 	});
-	return ItemsOutput.parse(projectIdName(body, extra));
+	return PageOutput.parse(projectPage(body, extra));
 }
 
-const mediaList: Endpoint<typeof PageInput, typeof ItemsOutput> = (ctx, raw) =>
+const mediaList: Endpoint<typeof PageInput, typeof PageOutput> = (ctx, raw) =>
 	paged(ctx, raw, '/api/v2/media/list', (row) =>
 		typeof row.mimeType === 'string' ? { mime_type: row.mimeType } : {},
 	);
@@ -188,19 +205,20 @@ const removeMedia: Endpoint<typeof IdsInput, typeof OkOutput> = async (
 	raw,
 ) => {
 	const input = IdsInput.parse(raw);
-	await planlyRequest({
+	const body = await planlyRequest<unknown>({
 		method: 'POST',
 		path: '/api/v2/media/delete',
 		key: ctx.key,
 		body: { ids: planlyIds(input.ids) },
 	});
+	assertConfirmed(body);
 	return OkOutput.parse({ ok: true });
 };
 
-const groups: Endpoint<typeof PageInput, typeof ItemsOutput> = (ctx, raw) =>
+const groups: Endpoint<typeof PageInput, typeof PageOutput> = (ctx, raw) =>
 	paged(ctx, raw, '/api/v2/schedule-groups/list');
 
-const schedules: Endpoint<typeof PageInput, typeof ItemsOutput> = (ctx, raw) =>
+const schedules: Endpoint<typeof PageInput, typeof PageOutput> = (ctx, raw) =>
 	paged(ctx, raw, '/api/v2/schedules/list', (row) => ({
 		...(typeof row.status === 'number' ? { status: row.status } : {}),
 	}));
@@ -270,12 +288,13 @@ const removeTeam: Endpoint<typeof IdInput, typeof OkOutput> = async (
 	raw,
 ) => {
 	const input = IdInput.parse(raw);
-	await planlyRequest({
+	const body = await planlyRequest<unknown>({
 		method: 'POST',
 		path: '/api/v2/team/delete',
 		query: { id: planlyId(input.id) },
 		key: ctx.key,
 	});
+	assertConfirmed(body);
 	return OkOutput.parse({ ok: true });
 };
 

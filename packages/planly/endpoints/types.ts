@@ -4,6 +4,8 @@ export const IdInput = z.object({ id: z.string() });
 export const PageInput = z.object({
 	team_id: z.string(),
 	page_size: z.number().optional(),
+	/** The `next` value from the previous page. */
+	cursor: z.string().optional(),
 });
 
 export const EmptyInput = z.object({});
@@ -36,6 +38,10 @@ export const ItemsOutput = z.object({
 			role: z.number().optional(),
 		}),
 	),
+});
+export const PageOutput = ItemsOutput.extend({
+	/** Pass back as `cursor` for the next page; absent on the last page. */
+	next: z.string().optional(),
 });
 export const CreditsOutput = z.object({ credits: z.number().optional() });
 export const TextsOutput = z.object({ texts: z.array(z.string()) });
@@ -81,10 +87,10 @@ export const EndpointOutputSchemas = {
 	'channels.list': ItemsOutput,
 	'media.start': MediaOutput,
 	'media.import': MediaOutput,
-	'media.list': ItemsOutput,
+	'media.list': PageOutput,
 	'media.delete': OkOutput,
-	'groups.list': ItemsOutput,
-	'schedules.list': ItemsOutput,
+	'groups.list': PageOutput,
+	'schedules.list': PageOutput,
 	'teams.create': TeamIdOutput,
 	'teams.list': ItemsOutput,
 	'teams.get': TeamOutput,

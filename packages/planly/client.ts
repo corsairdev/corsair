@@ -161,6 +161,10 @@ function record(value: unknown): Record<string, unknown> | undefined {
 		: undefined;
 }
 
+function malformed(): Error {
+	return new Error('Planly returned an unexpected response');
+}
+
 function rowsOf(body: unknown): unknown[] {
 	if (Array.isArray(body)) return body;
 	const root = record(body);
@@ -168,7 +172,13 @@ function rowsOf(body: unknown): unknown[] {
 	if (Array.isArray(data)) return data;
 	const wrapped = record(data);
 	if (Array.isArray(wrapped?.rows)) return wrapped.rows;
-	return [];
+	throw malformed();
+}
+
+function idRow(item: unknown): Record<string, unknown> & { id: string } {
+	const row = record(item);
+	if (!row || typeof row.id !== 'string') throw malformed();
+	return row as Record<string, unknown> & { id: string };
 }
 
 export function projectIdName(
@@ -176,26 +186,39 @@ export function projectIdName(
 	extra?: (row: Record<string, unknown>) => Record<string, unknown>,
 ): { items: Record<string, unknown>[] } {
 	return {
-		items: rowsOf(body).flatMap((item) => {
-			const row = record(item);
-			if (!row || typeof row.id !== 'string') return [];
-			return [{ id: row.id, ...(extra ? extra(row) : {}) }];
+		items: rowsOf(body).map((item) => {
+			const row = idRow(item);
+			return { id: row.id, ...(extra ? extra(row) : {}) };
 		}),
+	};
+}
+
+/** Paged lists return `{ data: { rows, next } }`; pass `next` back as `cursor`. */
+export function projectPage(
+	body: unknown,
+	extra?: (row: Record<string, unknown>) => Record<string, unknown>,
+): { items: Record<string, unknown>[]; next?: string } {
+	const next = record(record(body)?.data)?.next;
+	return {
+		...projectIdName(body, extra),
+		...(typeof next === 'string' && next ? { next } : {}),
 	};
 }
 
 export function projectCredits(body: unknown): { credits?: number } {
 	const data = record(body)?.data;
-	return typeof data === 'number' ? { credits: data } : {};
+	if (typeof data !== 'number') throw malformed();
+	return { credits: data };
 }
 
 export function projectTexts(body: unknown): { texts: string[] } {
 	const choices = record(record(body)?.data)?.choices;
-	if (!Array.isArray(choices)) return { texts: [] };
+	if (!Array.isArray(choices)) throw malformed();
 	return {
-		texts: choices.flatMap((item) => {
+		texts: choices.map((item) => {
 			const text = record(item)?.text;
-			return typeof text === 'string' ? [text] : [];
+			if (typeof text !== 'string') throw malformed();
+			return text;
 		}),
 	};
 }
@@ -204,12 +227,19 @@ export function projectMediaId(body: unknown): { media_id?: string } {
 	const root = record(body);
 	const data = record(root?.data) ?? root;
 	const id = data?.mediaId ?? data?.id;
-	return typeof id === 'string' ? { media_id: id } : {};
+	if (typeof id !== 'string') throw malformed();
+	return { media_id: id };
 }
 
 export function projectTeamId(body: unknown): { team_id?: string } {
 	const id = record(record(body)?.data)?.teamId;
-	return typeof id === 'string' ? { team_id: id } : {};
+	if (typeof id !== 'string') throw malformed();
+	return { team_id: id };
+}
+
+/** Deletes answer `true` or `{ data: true }`; anything else is not a confirmation. */
+export function assertConfirmed(body: unknown): void {
+	if (body !== true && record(body)?.data !== true) throw malformed();
 }
 
 export function projectTeam(body: unknown): {
@@ -218,8 +248,7 @@ export function projectTeam(body: unknown): {
 	role?: number;
 } {
 	const root = record(body);
-	const row = record(root?.data) ?? root;
-	if (!row) return {};
+	const row = idRow(record(root?.data) ?? root);
 	return {
 		...(typeof row.id === 'string' ? { id: row.id } : {}),
 		...(typeof row.name === 'string' ? { name: row.name } : {}),
@@ -231,16 +260,13 @@ export function projectUsers(body: unknown): {
 	users: { id: string; name?: string; role?: number }[];
 } {
 	return {
-		users: rowsOf(body).flatMap((item) => {
-			const row = record(item);
-			if (!row || typeof row.id !== 'string') return [];
-			return [
-				{
-					id: row.id,
-					...(typeof row.fullname === 'string' ? { name: row.fullname } : {}),
-					...(typeof row.role === 'number' ? { role: row.role } : {}),
-				},
-			];
+		users: rowsOf(body).map((item) => {
+			const row = idRow(item);
+			return {
+				id: row.id,
+				...(typeof row.fullname === 'string' ? { name: row.fullname } : {}),
+				...(typeof row.role === 'number' ? { role: row.role } : {}),
+			};
 		}),
 	};
 }
