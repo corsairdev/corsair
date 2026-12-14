@@ -260,3 +260,42 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 		cleanup();
 	}
 });
+
+it('validates Hub payload edits when the hook replaces the context key', async () => {
+	let edit = 456;
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			iterable({
+				webhookHooks: {
+					email: {
+						sent: {
+							before(ctx, args) {
+								args.payload.dataFields.campaignId = edit;
+								return { ctx: { ...ctx, key: 'hook-key' }, args };
+							},
+							after,
+						},
+					},
+				},
+			}),
+		],
+	});
+	const deliver = () =>
+		processWebhook(app, {}, JSON.stringify(sample), undefined, {
+			plugin: 'iterable',
+			hubVerified: true,
+		});
+	expect((await deliver()).response).toMatchObject({ success: true });
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		success: true,
+		data: { dataFields: { campaignId: edit } },
+	});
+	expect(after).toHaveBeenCalledTimes(1);
+	edit = -1;
+	expect((await deliver()).response).toMatchObject({
+		success: false,
+		statusCode: 400,
+	});
+	expect(after).toHaveBeenCalledTimes(1);
+});
