@@ -277,7 +277,7 @@ it('routes by the signed Surge account, rejecting missing, conflicting and ambig
 								ended: {
 									before(ctx, args) {
 										before(ctx.tenantId);
-										return { ctx, args };
+										return { ctx: { ...ctx, key: 'hook-working-key' }, args };
 									},
 									after,
 								},
