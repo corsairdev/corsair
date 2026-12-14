@@ -1,0 +1,2633 @@
+---
+title: "Sequenzy webhooks"
+sidebarTitle: "Webhooks"
+description: "Sequenzy incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Sequenzy plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/sequenzy/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `campaign`
+  - `sent` (`campaign.sent`)
+- `email`
+  - `bounced` (`email.bounced`)
+  - `clicked` (`email.clicked`)
+  - `complained` (`email.complained`)
+  - `delivered` (`email.delivered`)
+  - `deliveryDelayed` (`email.deliveryDelayed`)
+  - `failed` (`email.failed`)
+  - `opened` (`email.opened`)
+  - `received` (`email.received`)
+  - `replied` (`email.replied`)
+  - `sent` (`email.sent`)
+  - `unsubscribed` (`email.unsubscribed`)
+- `poll`
+  - `answered` (`poll.answered`)
+  - `commented` (`poll.commented`)
+- `sequence`
+  - `failed` (`sequence.failed`)
+  - `finished` (`sequence.finished`)
+- `sms`
+  - `delivered` (`sms.delivered`)
+  - `failed` (`sms.failed`)
+  - `optedOut` (`sms.optedOut`)
+  - `sent` (`sms.sent`)
+- `subscriber`
+  - `created` (`subscriber.created`)
+  - `invalid` (`subscriber.invalid`)
+  - `listSubscribed` (`subscriber.listSubscribed`)
+  - `listUnsubscribed` (`subscriber.listUnsubscribed`)
+  - `unsubscribed` (`subscriber.unsubscribed`)
+  - `updated` (`subscriber.updated`)
+- `subscriberImport`
+  - `completed` (`subscriberImport.completed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Campaign
+
+### Sent
+
+`campaign.sent`
+
+Receive the signed campaign.sent event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `campaign.sent` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: campaign.sent,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        campaign: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Email
+
+### Bounced
+
+`email.bounced`
+
+Receive the signed email.bounced event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.bounced` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.bounced,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            bounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Clicked
+
+`email.clicked`
+
+Receive the signed email.clicked event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.clicked` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.clicked,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            clicked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Complained
+
+`email.complained`
+
+Receive the signed email.complained event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.complained` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.complained,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            complained: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delivered
+
+`email.delivered`
+
+Receive the signed email.delivered event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.delivered` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.delivered,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delivery Delayed
+
+`email.deliveryDelayed`
+
+Receive the signed email.delivery_delayed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.delivery_delayed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.delivery_delayed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            deliveryDelayed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`email.failed`
+
+Receive the signed email.failed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.failed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.failed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opened
+
+`email.opened`
+
+Receive the signed email.opened event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.opened` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.opened,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            opened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`email.received`
+
+Receive the signed email.received event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.received` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.received,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Replied
+
+`email.replied`
+
+Receive the signed email.replied event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.replied` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.replied,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            replied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`email.sent`
+
+Receive the signed email.sent event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.sent` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.sent,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsubscribed
+
+`email.unsubscribed`
+
+Receive the signed email.unsubscribed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `email.unsubscribed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: email.unsubscribed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        email: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Poll
+
+### Answered
+
+`poll.answered`
+
+Receive the signed poll.answered event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `poll.answered` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: poll.answered,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        poll: {
+            answered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Commented
+
+`poll.commented`
+
+Receive the signed poll.commented event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `poll.commented` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: poll.commented,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        poll: {
+            commented: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sequence
+
+### Failed
+
+`sequence.failed`
+
+Receive the signed sequence.failed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sequence.failed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: sequence.failed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        sequence: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Finished
+
+`sequence.finished`
+
+Receive the signed sequence.finished event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sequence.finished` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: sequence.finished,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        sequence: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sms
+
+### Delivered
+
+`sms.delivered`
+
+Receive the signed sms.delivered event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sms.delivered` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: sms.delivered,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        sms: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`sms.failed`
+
+Receive the signed sms.failed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sms.failed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: sms.failed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        sms: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opted Out
+
+`sms.optedOut`
+
+Receive the signed sms.opted_out event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sms.opted_out` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: sms.opted_out,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        sms: {
+            optedOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`sms.sent`
+
+Receive the signed sms.sent event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sms.sent` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: sms.sent,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        sms: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriber
+
+### Created
+
+`subscriber.created`
+
+Receive the signed subscriber.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.created` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.created,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        subscriber: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Invalid
+
+`subscriber.invalid`
+
+Receive the signed subscriber.invalid event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.invalid` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.invalid,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        subscriber: {
+            invalid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### List Subscribed
+
+`subscriber.listSubscribed`
+
+Receive the signed subscriber.list_subscribed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.list_subscribed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.list_subscribed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        subscriber: {
+            listSubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### List Unsubscribed
+
+`subscriber.listUnsubscribed`
+
+Receive the signed subscriber.list_unsubscribed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.list_unsubscribed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.list_unsubscribed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        subscriber: {
+            listUnsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsubscribed
+
+`subscriber.unsubscribed`
+
+Receive the signed subscriber.unsubscribed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.unsubscribed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.unsubscribed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        subscriber: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`subscriber.updated`
+
+Receive the signed subscriber.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber_id?: string | null,
+  email_send_id?: string | null,
+  message_id?: string | null,
+  campaign_id?: string | null,
+  sequence_id?: string | null,
+  list_id?: string | null,
+  sms_send_id?: string | null,
+  bounce?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  failure?: {
+    code?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.updated,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    subscriber_id?: string | null,
+    email_send_id?: string | null,
+    message_id?: string | null,
+    campaign_id?: string | null,
+    sequence_id?: string | null,
+    list_id?: string | null,
+    sms_send_id?: string | null,
+    bounce?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    failure?: {
+      code?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        subscriber: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriber Import
+
+### Completed
+
+`subscriberImport.completed`
+
+Receive the signed subscriber_import.completed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber_import.completed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `object` | `event` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `metric` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  import_id: string,
+  batch_id?: string | null,
+  status: string,
+  total_rows: number,
+  processed_count?: number,
+  added_count: number,
+  updated_count: number,
+  skipped_count: number,
+  failed_count: number,
+  duplicate_rows?: number,
+  total_chunks?: number,
+  completed_chunks?: number,
+  failed_chunks?: number,
+  skipped_reasons?: Record<string, number> | null,
+  failed_reasons?: Record<string, number> | null,
+  completed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber_import.completed,
+  id: string,
+  object: event,
+  created_at: string,
+  metric?: string,
+  data: {
+    import_id: string,
+    batch_id?: string | null,
+    status: string,
+    total_rows: number,
+    processed_count?: number,
+    added_count: number,
+    updated_count: number,
+    skipped_count: number,
+    failed_count: number,
+    duplicate_rows?: number,
+    total_chunks?: number,
+    completed_chunks?: number,
+    failed_chunks?: number,
+    skipped_reasons?: Record<string, number> | null,
+    failed_reasons?: Record<string, number> | null,
+    completed_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sequenzy({
+    webhookHooks: {
+        subscriberImport: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

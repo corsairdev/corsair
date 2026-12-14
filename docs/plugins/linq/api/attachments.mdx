@@ -1,0 +1,125 @@
+---
+title: "Linq API: Attachments"
+sidebarTitle: "Attachments"
+description: "Linq API reference for Attachments: 3 `linq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linq API reference](/plugins/linq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`attachments.delete`
+
+Delete an attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.attachments.delete({ attachmentId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Get attachment metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.attachments.get({ attachmentId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `content_type` | `image/jpeg \| image/png \| image/gif \| image/heic \| image/heif \| image/tiff \| image/bmp \| image/svg+xml \| image/webp \| image/x-icon \| video/mp4 \| video/quicktime \| video/mpeg \| video/mpeg2 \| video/x-m4v \| video/x-msvideo \| video/3gpp \| audio/mpeg \| audio/mp3 \| audio/x-m4a \| audio/mp4 \| audio/x-caf \| audio/x-wav \| audio/x-aiff \| audio/aiff \| audio/aac \| audio/midi \| audio/amr \| application/pdf \| application/vnd.apple.pkpass \| text/plain \| text/markdown \| text/vcard \| text/rtf \| text/csv \| text/html \| text/calendar \| application/msword \| application/vnd.openxmlformats-officedocument.wordprocessingml.document \| application/vnd.ms-excel \| application/vnd.openxmlformats-officedocument.spreadsheetml.sheet \| application/vnd.ms-powerpoint \| application/vnd.openxmlformats-officedocument.presentationml.presentation \| application/x-iwork-pages-sffpages \| application/x-iwork-numbers-sffnumbers \| application/x-iwork-keynote-sffkey \| application/epub+zip \| text/xml \| application/json \| application/zip \| application/x-gzip` | Yes | — |
+| `size_bytes` | `number` | Yes | — |
+| `status` | `pending \| complete \| failed` | Yes | — |
+| `download_url` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---
+
+## requestUpload
+
+`attachments.requestUpload`
+
+Pre-upload a file.
+
+**Risk:** `write`
+
+```ts
+await corsair.linq.api.attachments.requestUpload({
+	body: { filename: 'example', content_type: 'image/jpeg', size_bytes: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filename: string,
+  content_type: image/jpeg | image/png | image/gif | image/heic | image/heif | image/tiff | image/bmp | image/svg+xml | image/webp | image/x-icon | video/mp4 | video/quicktime | video/mpeg | video/mpeg2 | video/x-m4v | video/x-msvideo | video/3gpp | audio/mpeg | audio/mp3 | audio/x-m4a | audio/mp4 | audio/x-caf | audio/x-wav | audio/x-aiff | audio/aiff | audio/aac | audio/midi | audio/amr | application/pdf | application/vnd.apple.pkpass | text/plain | text/markdown | text/vcard | text/rtf | text/csv | text/html | text/calendar | application/msword | application/vnd.openxmlformats-officedocument.wordprocessingml.document | application/vnd.ms-excel | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet | application/vnd.ms-powerpoint | application/vnd.openxmlformats-officedocument.presentationml.presentation | application/x-iwork-pages-sffpages | application/x-iwork-numbers-sffnumbers | application/x-iwork-keynote-sffkey | application/epub+zip | text/xml | application/json | application/zip | application/x-gzip,
+  size_bytes: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string` | Yes | — |
+| `upload_url` | `string` | Yes | — |
+| `download_url` | `string` | Yes | — |
+| `http_method` | `PUT` | Yes | — |
+| `expires_at` | `string` | Yes | — |
+| `required_headers` | `Record<string, string>` | Yes | — |
+
+
+
+---

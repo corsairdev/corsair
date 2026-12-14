@@ -1,0 +1,495 @@
+---
+title: "GraphHopper API reference"
+sidebarTitle: "API"
+description: "API reference for the GraphHopper plugin in Corsair: every `graphhopper.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Cluster
+
+### capacity
+
+`cluster.capacity`
+
+Cluster stops by capacity
+
+**Risk:** `write`
+
+```ts
+await corsair.graphhopper.api.cluster.capacity({
+	points: ['52.517,13.388', '52.520,13.405'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `string[]` | Yes | — |
+| `profile` | `string` | No | — |
+
+Clusters the given stops and returns the job id and status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+
+### solution
+
+`cluster.solution`
+
+Read a clustering job status
+
+**Risk:** `read`
+
+```ts
+await corsair.graphhopper.api.cluster.solution({ job_id: 'job-123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+Returns a clustering job id and status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+
+## Geocode
+
+### search
+
+`geocode.search`
+
+Geocode a place name
+
+**Risk:** `read`
+
+```ts
+await corsair.graphhopper.api.geocode.search({ query: 'Berlin', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+
+Returns place names and coordinates.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hits` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+{
+  name?: string,
+  lat?: number,
+  lon?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Isochrones
+
+### get
+
+`isochrones.get`
+
+Count isochrone polygons for a point
+
+**Risk:** `read`
+
+```ts
+await corsair.graphhopper.api.isochrones.get({ point: '52.517,13.388', time_limit: 600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `point` | `string` | Yes | — |
+| `time_limit` | `number` | Yes | — |
+| `profile` | `string` | No | — |
+
+Returns how many polygons were computed. Polygon coordinates are not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `polygon_count` | `number` | Yes | — |
+
+
+
+---
+
+## Match
+
+### gpx
+
+`match.gpx`
+
+Match a GPX track to the road network
+
+**Risk:** `write`
+
+```ts
+await corsair.graphhopper.api.match.gpx({ gpx: '<gpx><trk><trkseg><trkpt lat="52.5" lon="13.4"></trkpt></trkseg></trk></gpx>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gpx` | `string` | Yes | — |
+| `profile` | `string` | No | — |
+
+Matches a GPX track and returns distance and time.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distance` | `number` | No | — |
+| `time` | `number` | No | — |
+
+
+
+---
+
+## Matrix
+
+### calculate
+
+`matrix.calculate`
+
+Calculate a travel-time matrix from JSON
+
+**Risk:** `write`
+
+```ts
+await corsair.graphhopper.api.matrix.calculate({
+	points: ['52.517,13.388', '52.520,13.405'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `string[]` | Yes | — |
+| `profile` | `string` | No | — |
+
+Returns the travel-time matrix from a JSON request.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `times` | `number[][]` | No | — |
+
+
+
+---
+
+### get
+
+`matrix.get`
+
+Calculate a travel-time matrix
+
+**Risk:** `read`
+
+```ts
+await corsair.graphhopper.api.matrix.get({
+	points: ['52.517,13.388', '52.520,13.405'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `string[]` | Yes | — |
+| `profile` | `string` | No | — |
+
+Returns the travel-time matrix.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `times` | `number[][]` | No | — |
+
+
+
+---
+
+### solution
+
+`matrix.solution`
+
+Read a matrix job status
+
+**Risk:** `read`
+
+```ts
+await corsair.graphhopper.api.matrix.solution({ job_id: 'job-123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+Returns a matrix job id and status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+
+### submit
+
+`matrix.submit`
+
+Submit an asynchronous matrix job
+
+**Risk:** `write`
+
+```ts
+await corsair.graphhopper.api.matrix.submit({
+	points: ['52.517,13.388', '52.520,13.405'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `string[]` | Yes | — |
+| `profile` | `string` | No | — |
+
+Submits an asynchronous matrix job and returns its id and status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+
+## Profiles
+
+### list
+
+`profiles.list`
+
+List custom routing profiles
+
+**Risk:** `read`
+
+```ts
+await corsair.graphhopper.api.profiles.list({});
+```
+
+**Input:** _empty object_
+
+Returns custom profile names.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Routes
+
+### get
+
+`routes.get`
+
+Calculate a route
+
+**Risk:** `read`
+
+```ts
+await corsair.graphhopper.api.routes.get({
+	points: ['52.517,13.388', '52.520,13.405'],
+	profile: 'car',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `string[]` | Yes | — |
+| `profile` | `string` | No | — |
+
+Returns distance and time. Path coordinates and instructions are not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distance` | `number` | No | — |
+| `time` | `number` | No | — |
+
+
+
+---
+
+### post
+
+`routes.post`
+
+Calculate a route from a JSON request
+
+**Risk:** `write`
+
+```ts
+await corsair.graphhopper.api.routes.post({
+	points: ['52.517,13.388', '52.520,13.405'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `string[]` | Yes | — |
+| `profile` | `string` | No | — |
+
+Returns distance and time from a JSON route request.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distance` | `number` | No | — |
+| `time` | `number` | No | — |
+
+
+
+---
+
+## Vrp
+
+### post
+
+`vrp.post`
+
+Solve a vehicle routing problem
+
+**Risk:** `write`
+
+```ts
+await corsair.graphhopper.api.vrp.post({
+	points: ['52.517,13.388', '52.520,13.405'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `points` | `string[]` | Yes | — |
+| `profile` | `string` | No | — |
+
+Solves a small vehicle routing problem and returns the job id and status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+

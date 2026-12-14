@@ -1,0 +1,526 @@
+---
+title: "Blooio API: Tickets"
+sidebarTitle: "Tickets"
+description: "Blooio API reference for Tickets: 8 `blooio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Blooio API reference](/plugins/blooio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTicketComment
+
+`tickets.addTicketComment`
+
+Reply to a ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.tickets.addTicketComment({
+	ticketId: 'ticketId_1',
+	body: { content: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  ticket_id?: string,
+  author_type?: customer | staff | system,
+  author_name?: string | null,
+  content?: string,
+  created_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Open a ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.tickets.create({
+	body: { type: 'support', content: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: support | billing | technical | feature_request | call_forwarding,
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: purchase | purchase_failure | support | billing | technical | feature_request | call_forwarding | system,
+  status?: open | in_progress | waiting_on_customer | closed,
+  priority?: low | medium | high | urgent,
+  content?: string | null,
+  forwarding?: {
+    state?: pending | in_progress | completed | failed,
+    source_number?: string | null,
+    destination_number?: string | null,
+    completed_at?: number | null
+  } | null,
+  can_comment?: boolean,
+  assistant?: {
+    reply_pending: boolean,
+    can_confirm_answer: boolean,
+    can_choose_escalation: boolean,
+    can_escalate: boolean
+  },
+  created_at?: number,
+  updated_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tickets.get`
+
+Get a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.tickets.get({ ticketId: 'ticketId_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: purchase | purchase_failure | support | billing | technical | feature_request | call_forwarding | system,
+  status?: open | in_progress | waiting_on_customer | closed,
+  priority?: low | medium | high | urgent,
+  content?: string | null,
+  forwarding?: {
+    state?: pending | in_progress | completed | failed,
+    source_number?: string | null,
+    destination_number?: string | null,
+    completed_at?: number | null
+  } | null,
+  can_comment?: boolean,
+  assistant?: {
+    reply_pending: boolean,
+    can_confirm_answer: boolean,
+    can_choose_escalation: boolean,
+    can_escalate: boolean
+  },
+  created_at?: number,
+  updated_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.tickets.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `open \| in_progress \| waiting_on_customer \| closed` | No | — |
+| `type` | `purchase \| purchase_failure \| support \| billing \| technical \| feature_request \| call_forwarding \| system` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: purchase | purchase_failure | support | billing | technical | feature_request | call_forwarding | system,
+  status?: open | in_progress | waiting_on_customer | closed,
+  priority?: low | medium | high | urgent,
+  content?: string | null,
+  forwarding?: {
+    state?: pending | in_progress | completed | failed,
+    source_number?: string | null,
+    destination_number?: string | null,
+    completed_at?: number | null
+  } | null,
+  can_comment?: boolean,
+  assistant?: {
+    reply_pending: boolean,
+    can_confirm_answer: boolean,
+    can_choose_escalation: boolean,
+    can_escalate: boolean
+  },
+  created_at?: number,
+  updated_at?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTicketComments
+
+`tickets.listTicketComments`
+
+List ticket comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.tickets.listTicketComments({ ticketId: 'ticketId_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  ticket_id?: string,
+  author_type?: customer | staff | system,
+  author_name?: string | null,
+  content?: string,
+  created_at?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryTicketReply
+
+`tickets.retryTicketReply`
+
+Retry a stalled assistant reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.tickets.retryTicketReply({ ticketId: 'ticketId_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: purchase | purchase_failure | support | billing | technical | feature_request | call_forwarding | system,
+  status?: open | in_progress | waiting_on_customer | closed,
+  priority?: low | medium | high | urgent,
+  content?: string | null,
+  forwarding?: {
+    state?: pending | in_progress | completed | failed,
+    source_number?: string | null,
+    destination_number?: string | null,
+    completed_at?: number | null
+  } | null,
+  can_comment?: boolean,
+  assistant?: {
+    reply_pending: boolean,
+    can_confirm_answer: boolean,
+    can_choose_escalation: boolean,
+    can_escalate: boolean
+  },
+  created_at?: number,
+  updated_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitTicketResolution
+
+`tickets.submitTicketResolution`
+
+Answer the assistant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.tickets.submitTicketResolution({
+	ticketId: 'ticketId_1',
+	body: { answered: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  answered?: boolean,
+  choice?: escalate | continue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: purchase | purchase_failure | support | billing | technical | feature_request | call_forwarding | system,
+  status?: open | in_progress | waiting_on_customer | closed,
+  priority?: low | medium | high | urgent,
+  content?: string | null,
+  forwarding?: {
+    state?: pending | in_progress | completed | failed,
+    source_number?: string | null,
+    destination_number?: string | null,
+    completed_at?: number | null
+  } | null,
+  can_comment?: boolean,
+  assistant?: {
+    reply_pending: boolean,
+    can_confirm_answer: boolean,
+    can_choose_escalation: boolean,
+    can_escalate: boolean
+  },
+  created_at?: number,
+  updated_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tickets.update`
+
+Update a ticket's status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.tickets.update({
+	ticketId: 'ticketId_1',
+	body: { status: 'open' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: open | in_progress | waiting_on_customer | closed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: purchase | purchase_failure | support | billing | technical | feature_request | call_forwarding | system,
+  status?: open | in_progress | waiting_on_customer | closed,
+  priority?: low | medium | high | urgent,
+  content?: string | null,
+  forwarding?: {
+    state?: pending | in_progress | completed | failed,
+    source_number?: string | null,
+    destination_number?: string | null,
+    completed_at?: number | null
+  } | null,
+  can_comment?: boolean,
+  assistant?: {
+    reply_pending: boolean,
+    can_confirm_answer: boolean,
+    can_choose_escalation: boolean,
+    can_escalate: boolean
+  },
+  created_at?: number,
+  updated_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

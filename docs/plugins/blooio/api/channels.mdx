@@ -1,0 +1,1233 @@
+---
+title: "Blooio API: Channels"
+sidebarTitle: "Channels"
+description: "Blooio API reference for Channels: 15 `blooio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Blooio API reference](/plugins/blooio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`channels.get`
+
+Get a channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.get({ channel: 'channel_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  address?: string | null,
+  business_id?: string,
+  alias?: string,
+  status?: pending_verification | active | suspended | banned | deprecated,
+  capabilities?: {
+    protocols?: string[],
+    content?: string[],
+    actions?: string[],
+    interactive?: string[],
+    gates?: string[]
+  },
+  profile?: {
+    display_name?: string | null,
+    about?: string | null,
+    email?: string | null,
+    avatar?: string | null
+  },
+  settings?: Record<string, JsonValue>,
+  created_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBlooioPurchase
+
+`channels.getBlooioPurchase`
+
+Get purchase status.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.getBlooioPurchase({ purchaseId: 'purchaseId_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  purchase_id?: string,
+  status?: pending | completed | failed,
+  allocations?: {
+    binding_id?: string,
+    phone_number?: string | null,
+    type?: string | null,
+    ticket_id?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCapabilities
+
+`channels.getCapabilities`
+
+Get channel capabilities.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.getCapabilities({ channel: 'channel_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string,
+  type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  capabilities?: {
+    protocols?: string[],
+    content?: string[],
+    actions?: string[],
+    interactive?: string[],
+    gates?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHealth
+
+`channels.getHealth`
+
+Get line health.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.getHealth({ channel: 'channel_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `days` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id: string,
+  address: string,
+  window: {
+    start: number,
+    end: number,
+    days: number
+  },
+  computed_at: number,
+  has_activity: boolean,
+  safety: {
+    tier: new | warming | established,
+    action: none | queue | slow | pause_new | reply_only | review,
+    reasons: Record<string, JsonValue>,
+    limits_disabled: boolean,
+    evaluated_at: number | null
+  },
+  replies: {
+    new_conversations: number,
+    first_replies: number,
+    first_reply_rate: number | null,
+    unanswered_conversations: number,
+    unanswered_rate: number | null
+  },
+  delivery: {
+    resolved: number,
+    imessage: number,
+    reached: number,
+    failed: number,
+    imessage_share: number | null,
+    failure_rate: number | null
+  },
+  risk: {
+    score: number | null,
+    level: string | null,
+    factors: Record<string, {
+      value: number | null,
+      points: number,
+      status: ok | warning | high | bonus | not_applicable | insufficient_data
+    }>
+  },
+  daily: {
+    date: string,
+    sent: number,
+    received: number,
+    new_conversations: number,
+    first_replies: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLocationContact
+
+`channels.getLocationContact`
+
+Get one contact's location on a line.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.getLocationContact({ channel: 'channel_1', handle: 'handle_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  handle?: string,
+  coordinates?: number[],
+  short_address?: string | null,
+  long_address?: string | null,
+  last_updated?: number,
+  status?: live | shallow | legacy
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`channels.getSettings`
+
+Get channel settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.getSettings({ channel: 'channel_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string,
+  type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  settings?: Record<string, JsonValue>,
+  available?: Record<string, boolean>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `blooio \| twilio \| whatsapp \| whatsapp_business \| rcs_business \| amb \| sms \| voice` | No | — |
+| `status` | `pending_verification \| active \| suspended \| banned \| deprecated` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  address?: string | null,
+  business_id?: string,
+  alias?: string,
+  status?: pending_verification | active | suspended | banned | deprecated,
+  capabilities?: {
+    protocols?: string[],
+    content?: string[],
+    actions?: string[],
+    interactive?: string[],
+    gates?: string[]
+  },
+  profile?: {
+    display_name?: string | null,
+    about?: string | null,
+    email?: string | null,
+    avatar?: string | null
+  },
+  settings?: Record<string, JsonValue>,
+  created_at?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableBlooioNumbers
+
+`channels.listAvailableBlooioNumbers`
+
+List available Blooio numbers. Pass next_cursor as cursor for the next page. For dedicated or inbound quotes, use area_code or comma-separated area_codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.listAvailableBlooioNumbers({ type: 'dedicated', area_codes: '202,415', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shared \| dedicated \| inbound` | No | — |
+| `area_code` | `string` | No | — |
+| `area_codes` | `string` | No | — |
+| `country` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `matched_count` | `number` | No | — |
+| `custom_order_count` | `number` | No | — |
+| `has_more` | `boolean` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  masked_national?: string | null,
+  area_code?: string | null,
+  country_code?: string | null,
+  phone_number_country?: string | null,
+  location?: string,
+  matched?: boolean,
+  custom_order?: boolean,
+  auto_assigned?: boolean,
+  zip_code?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChannelLocationContacts
+
+`channels.listChannelLocationContacts`
+
+List a line's Find My contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.channels.listChannelLocationContacts({ channel: 'channel_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  handle?: string,
+  coordinates?: number[],
+  short_address?: string | null,
+  long_address?: string | null,
+  last_updated?: number,
+  status?: live | shallow | legacy
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchaseBlooioNumbers
+
+`channels.purchaseBlooioNumbers`
+
+Purchase Blooio numbers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.channels.purchaseBlooioNumbers({
+	'Idempotency-Key': 'example-request-42',
+	body: { plan: 'shared_nc' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  plan: shared_nc | shared_com | dedicated_com | dedicated_ent | inbound_basic,
+  quantity?: number,
+  area_codes?: string[],
+  zip_codes?: string[],
+  custom_requests?: (
+    {
+      notes?: string | null
+    } | null
+  )[],
+  auto_bind?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  purchase_id?: string,
+  status?: provisioning | action_required,
+  action_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refreshChannelLocationContacts
+
+`channels.refreshChannelLocationContacts`
+
+Refresh a line's Find My locations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.channels.refreshChannelLocationContacts({ channel: 'channel_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean,
+  friends?: {
+    handle?: string,
+    coordinates?: number[],
+    short_address?: string | null,
+    long_address?: string | null,
+    last_updated?: number,
+    status?: live | shallow | legacy
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeBlooioNumber
+
+`channels.removeBlooioNumber`
+
+Remove (unsubscribe) a Blooio number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.channels.removeBlooioNumber({
+	channel: 'channel_1',
+	body: {
+		reasons: ['reasons_1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reasons: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phone_number?: string,
+  channel_id?: string | null,
+  reasons?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`channels.sendMessage`
+
+Send a message on a specific channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.channels.sendMessage({
+	channel: 'channel_1',
+	'Idempotency-Key': 'example-request-42',
+	body: { to: '+12025550123', text: 'Your order is ready.', dry_run: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text?: string,
+  format?: plain | markdown,
+  attachments?: string[],
+  rich_link?: {
+    url: string,
+    title?: string,
+    image_url?: string,
+    video_url?: string
+  },
+  app_clip?: {
+    url?: string,
+    bundle_id?: string,
+    title?: string
+  },
+  imessage_app?: {
+    bundle_id: string,
+    team_id: string,
+    url: string,
+    app_name?: string,
+    caption?: string,
+    subcaption?: string,
+    image_url?: string,
+    app_store_id?: number
+  },
+  poll?: {
+    title: string,
+    options: string[]
+  },
+  sticker?: {
+    url: string,
+    placed_on?: string,
+    part_index?: number,
+    placement?: {
+      x?: number,
+      y?: number,
+      scale?: number,
+      rotation?: number,
+      width?: number
+    }
+  },
+  interactive?: {
+    kind: quick_reply | list_picker | time_picker | form | apple_pay | authenticate | imessage_app,
+    summary_text?: string,
+    text?: string,
+    request_identifier?: string,
+    received_message?: {
+      title?: string,
+      subtitle?: string,
+      style?: icon | small | large,
+      imageIdentifier?: string
+    },
+    reply_message?: {
+      title?: string,
+      subtitle?: string,
+      style?: icon | small | large,
+      imageIdentifier?: string
+    },
+    images?: {
+      identifier?: string,
+      data?: string,
+      url?: string,
+      expected_size?: {
+        width?: number,
+        height?: number,
+        style?: string
+      }
+    }[],
+    items?: {
+      id: string,
+      title: string
+    }[],
+    sections?: {
+      title: string,
+      order?: number,
+      multipleSelection?: boolean,
+      items: {
+        identifier: string,
+        title: string,
+        subtitle?: string,
+        order?: number,
+        style?: default,
+        imageIdentifier?: string
+      }[]
+    }[],
+    list?: Record<string, JsonValue>,
+    event?: {
+      identifier?: string,
+      title?: string,
+      location?: {
+        title?: string
+      },
+      timezoneOffset?: number,
+      timeslots?: {
+        identifier?: string,
+        startTime: string,
+        duration: number
+      }[]
+    },
+    dynamic?: Record<string, JsonValue>,
+    form?: Record<string, JsonValue>,
+    payment?: Record<string, JsonValue>,
+    authenticate?: Record<string, JsonValue>,
+    oauth2?: Record<string, JsonValue>,
+    app?: {
+      app_id?: number,
+      app_name?: string,
+      app_icon?: string,
+      bid?: string,
+      url?: string
+    },
+    app_id?: number,
+    app_name?: string,
+    app_icon?: string,
+    bid?: string,
+    url?: string,
+    session_identifier?: string,
+    use_live_layout?: boolean
+  },
+  invitation?: {
+    template_id: string,
+    reference_id: string,
+    parameters?: Record<string, JsonValue>,
+    locale?: string
+  },
+  template?: {
+    template_id?: string
+  },
+  parts?: {
+    text?: string,
+    url?: string
+  }[],
+  reply_to?: string,
+  effect?: string,
+  link_preview?: {
+    imageUrl?: string,
+    title?: string
+  },
+  badge?: sent_with_siri | sent_with_facetime,
+  carousel?: boolean,
+  rich_card?: {
+    cards: {
+      title?: string,
+      description?: string,
+      media?: {
+        url: string,
+        height?: short | medium | tall
+      },
+      suggestions?: {
+        type: reply | open_url | dial | view_location | share_location | create_calendar_event,
+        text: string,
+        id?: string,
+        url?: string,
+        phone_number?: string,
+        latitude?: number,
+        longitude?: number,
+        query?: string,
+        label?: string,
+        title?: string,
+        start_time?: string,
+        end_time?: string,
+        description?: string
+      }[]
+    }[]
+  },
+  suggestions?: {
+    type: reply | open_url | dial | view_location | share_location | create_calendar_event,
+    text: string,
+    id?: string,
+    url?: string,
+    phone_number?: string,
+    latitude?: number,
+    longitude?: number,
+    query?: string,
+    label?: string,
+    title?: string,
+    start_time?: string,
+    end_time?: string,
+    description?: string
+  }[],
+  fallback?: reject | auto,
+  to: string | string[] | {
+    contact_id: string
+  } | {
+    group_id: string
+  },
+  dry_run?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string,
+    chat_id?: string,
+    channel_id?: string,
+    channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    protocol?: pending | unknown | imessage | sms | rcs | whatsapp | whatsapp_business | rcs_business | amb,
+    from?: string | null,
+    direction?: inbound | outbound,
+    type?: string,
+    status?: string,
+    group_id?: string,
+    error?: {
+      code: delivery_unconfirmed | service_unavailable | number_banned | recipient_unreachable | recipient_blocked | attachment_unavailable | attachment_failed | message_too_large | invalid_content | group_unavailable | send_failed | string | null,
+      message: string | null
+    } | null,
+    fallback?: {
+      recommended?: boolean,
+      reason?: string
+    },
+    downgraded_from?: string,
+    to?: string,
+    dry_run?: boolean,
+    would_send?: boolean,
+    preview?: Record<string, JsonValue>,
+    poll?: {
+      title?: string,
+      options?: string[]
+    },
+    routing?: {
+      mode?: explicit | priority,
+      channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+      number?: string,
+      alias?: string,
+      priority_id?: string,
+      priority?: number,
+      source?: priority | last_inbound | last_outbound | claim | switch_number,
+      fallthrough?: {
+        channel_id: string,
+        channel_type: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+        outcome: skipped | refused,
+        code: string,
+        message?: string
+      }[],
+      transition?: {
+        mode: pre | post,
+        message_id?: string,
+        error?: {
+          code?: string,
+          message?: string
+        }
+      },
+      opener?: {
+        type: invitation | template,
+        message_id?: string
+      }
+    }
+  }[],
+  fan_out?: boolean,
+  sent?: number,
+  failed?: number,
+  dry_run?: boolean,
+  routing?: {
+    mode?: explicit | priority,
+    channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    number?: string,
+    alias?: string,
+    priority_id?: string,
+    priority?: number,
+    source?: priority | last_inbound | last_outbound | claim | switch_number,
+    fallthrough?: {
+      channel_id: string,
+      channel_type: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+      outcome: skipped | refused,
+      code: string,
+      message?: string
+    }[],
+    transition?: {
+      mode: pre | post,
+      message_id?: string,
+      error?: {
+        code?: string,
+        message?: string
+      }
+    },
+    opener?: {
+      type: invitation | template,
+      message_id?: string
+    }
+  }
+} | {
+  id?: string,
+  chat_id?: string,
+  channel_id?: string,
+  channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  protocol?: pending | unknown | imessage | sms | rcs | whatsapp | whatsapp_business | rcs_business | amb,
+  from?: string | null,
+  direction?: inbound | outbound,
+  type?: string,
+  status?: string,
+  group_id?: string,
+  error?: {
+    code: delivery_unconfirmed | service_unavailable | number_banned | recipient_unreachable | recipient_blocked | attachment_unavailable | attachment_failed | message_too_large | invalid_content | group_unavailable | send_failed | string | null,
+    message: string | null
+  } | null,
+  fallback?: {
+    recommended?: boolean,
+    reason?: string
+  },
+  downgraded_from?: string,
+  to?: string,
+  dry_run?: boolean,
+  would_send?: boolean,
+  preview?: Record<string, JsonValue>,
+  poll?: {
+    title?: string,
+    options?: string[]
+  },
+  routing?: {
+    mode?: explicit | priority,
+    channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    number?: string,
+    alias?: string,
+    priority_id?: string,
+    priority?: number,
+    source?: priority | last_inbound | last_outbound | claim | switch_number,
+    fallthrough?: {
+      channel_id: string,
+      channel_type: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+      outcome: skipped | refused,
+      code: string,
+      message?: string
+    }[],
+    transition?: {
+      mode: pre | post,
+      message_id?: string,
+      error?: {
+        code?: string,
+        message?: string
+      }
+    },
+    opener?: {
+      type: invitation | template,
+      message_id?: string
+    }
+  },
+  data?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateProfile
+
+`channels.updateProfile`
+
+Update channel profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.blooio.api.channels.updateProfile({
+	channel: 'channel_1',
+	body: { display_name: 'Support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  display_name?: string | null,
+  about?: string | null,
+  email?: string | null,
+  avatar?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  address?: string | null,
+  business_id?: string,
+  alias?: string,
+  status?: pending_verification | active | suspended | banned | deprecated,
+  capabilities?: {
+    protocols?: string[],
+    content?: string[],
+    actions?: string[],
+    interactive?: string[],
+    gates?: string[]
+  },
+  profile?: {
+    display_name?: string | null,
+    about?: string | null,
+    email?: string | null,
+    avatar?: string | null
+  },
+  settings?: Record<string, JsonValue>,
+  created_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`channels.updateSettings`
+
+Update channel settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.channels.updateSettings({
+	channel: 'channel_1',
+	body: { auto_mark_read: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  auto_mark_read?: boolean,
+  auto_share_contact?: boolean,
+  imessage_only?: boolean,
+  inbound?: {
+    handler?: softphone | agent,
+    ring_timeout_seconds?: number
+  },
+  outbound?: {
+    caller_id: string | null
+  },
+  opener?: {
+    enabled?: boolean,
+    template_id?: string | null,
+    parameters?: Record<string, JsonValue> | null,
+    locale?: string | null
+  } | {
+    enabled?: boolean,
+    name?: string | null,
+    language?: string | null,
+    variables?: string[] | Record<string, string> | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string,
+  type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  settings?: Record<string, JsonValue>,
+  available?: Record<string, boolean>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

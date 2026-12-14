@@ -1,0 +1,417 @@
+---
+title: "Maildroppa API: Topics"
+sidebarTitle: "Topics"
+description: "Maildroppa API reference for Topics: 8 `maildroppa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maildroppa API reference](/plugins/maildroppa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`topics.archive`
+
+Archive a topic.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.topics.archive({ topicId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## create
+
+`topics.create`
+
+Create a topic.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.topics.create({
+	body: { label: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label: string,
+  description?: string,
+  enrollExistingSubscribers?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `status` | `ACTIVE \| ARCHIVED \| null` | No | — |
+| `archivedAtUtc` | `string \| null` | No | — |
+| `defaultTopic` | `boolean \| null` | No | — |
+| `subscribedCount` | `number \| null` | No | — |
+| `optedOutCount` | `number \| null` | No | — |
+| `enrollmentRunning` | `boolean \| null` | No | — |
+| `enrollment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="enrollment full type">
+
+```text
+{
+  status: RUNNING | COMPLETED | FAILED,
+  startedAtUtc?: string | null,
+  addedSubscriberCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrollExisting
+
+`topics.enrollExisting`
+
+Enroll existing subscribers into a topic.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.topics.enrollExisting({ topicId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202` | Yes | — |
+
+
+
+---
+
+## list
+
+`topics.list`
+
+Retrieve the topic catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.topics.list({ includeArchived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultTopicId` | `string \| null` | No | — |
+| `subscriberFacing` | `boolean \| null` | No | — |
+| `topics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="topics full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  description?: string | null,
+  position?: number | null,
+  status?: ACTIVE | ARCHIVED | null,
+  archivedAtUtc?: string | null,
+  defaultTopic?: boolean | null,
+  subscribedCount?: number | null,
+  optedOutCount?: number | null,
+  enrollmentRunning?: boolean | null,
+  enrollment?: {
+    status: RUNNING | COMPLETED | FAILED,
+    startedAtUtc?: string | null,
+    addedSubscriberCount?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## makeDefault
+
+`topics.makeDefault`
+
+Make a topic the tenant default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.topics.makeDefault({ topicId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `status` | `ACTIVE \| ARCHIVED \| null` | No | — |
+| `archivedAtUtc` | `string \| null` | No | — |
+| `defaultTopic` | `boolean \| null` | No | — |
+| `subscribedCount` | `number \| null` | No | — |
+| `optedOutCount` | `number \| null` | No | — |
+| `enrollmentRunning` | `boolean \| null` | No | — |
+| `enrollment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="enrollment full type">
+
+```text
+{
+  status: RUNNING | COMPLETED | FAILED,
+  startedAtUtc?: string | null,
+  addedSubscriberCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorder
+
+`topics.reorder`
+
+Change the active topic catalog order.
+
+**Risk:** `write`
+
+```ts
+await corsair.maildroppa.api.topics.reorder({
+	body: {
+		topicIds: ['e85fe415-70f1-4aab-84b7-387ffa301ffa'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  topicIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## restore
+
+`topics.restore`
+
+Restore an archived topic.
+
+**Risk:** `write`
+
+```ts
+await corsair.maildroppa.api.topics.restore({ topicId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `object \| null` | No | — |
+| `reactivatedSubscriptionCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="topic full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  description?: string | null,
+  position?: number | null,
+  status?: ACTIVE | ARCHIVED | null,
+  archivedAtUtc?: string | null,
+  defaultTopic?: boolean | null,
+  subscribedCount?: number | null,
+  optedOutCount?: number | null,
+  enrollmentRunning?: boolean | null,
+  enrollment?: {
+    status: RUNNING | COMPLETED | FAILED,
+    startedAtUtc?: string | null,
+    addedSubscriberCount?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`topics.update`
+
+Update label and description of a topic.
+
+**Risk:** `write`
+
+```ts
+await corsair.maildroppa.api.topics.update({
+	topicId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { label: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `status` | `ACTIVE \| ARCHIVED \| null` | No | — |
+| `archivedAtUtc` | `string \| null` | No | — |
+| `defaultTopic` | `boolean \| null` | No | — |
+| `subscribedCount` | `number \| null` | No | — |
+| `optedOutCount` | `number \| null` | No | — |
+| `enrollmentRunning` | `boolean \| null` | No | — |
+| `enrollment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="enrollment full type">
+
+```text
+{
+  status: RUNNING | COMPLETED | FAILED,
+  startedAtUtc?: string | null,
+  addedSubscriberCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

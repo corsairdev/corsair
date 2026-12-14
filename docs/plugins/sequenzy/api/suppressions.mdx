@@ -1,0 +1,172 @@
+---
+title: "Sequenzy API: Suppressions"
+sidebarTitle: "Suppressions"
+description: "Sequenzy API reference for Suppressions: 3 `sequenzy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRecipientSuppression
+
+`suppressions.getRecipientSuppression`
+
+Get recipient suppression.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.suppressions.getRecipientSuppression({ email: 'customer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `region` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `suppression` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suppression full type">
+
+```text
+{
+  email?: string | null,
+  knownRecipient?: boolean | null,
+  suppressed?: boolean | null,
+  local?: {
+    suppressed?: boolean | null,
+    suppressionType?: invalid_recipient | unknown_hard_bounce | soft_bounce_escalation | complaint | null,
+    reason?: string | null,
+    source?: string | null,
+    suppressionId?: string | null,
+    scope?: global | company | null,
+    delistable?: boolean | null
+  } | null,
+  ses?: {
+    regionsChecked?: string[] | null,
+    entries?: {
+      email?: string | null,
+      region?: string | null,
+      reason?: BOUNCE | COMPLAINT | null,
+      lastUpdateTime?: string | null,
+      messageId?: string | null,
+      feedbackId?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipientSuppressions
+
+`suppressions.listRecipientSuppressions`
+
+List suppressed recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.suppressions.listRecipientSuppressions({ page: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `suppressedAt \| email \| status` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `suppressions` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `sortBy` | `suppressedAt \| email \| status \| null` | No | — |
+| `sortOrder` | `asc \| desc \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suppressions full type">
+
+```text
+{
+  email?: string | null,
+  suppressionType?: invalid_recipient | unknown_hard_bounce | soft_bounce_escalation | complaint | null,
+  reason?: bounced | complaint | null,
+  scope?: global | company | null,
+  source?: bounced_email | email_send_complaint | null,
+  bounceType?: string | null,
+  bounceSubType?: string | null,
+  bounceCount?: number | null,
+  suppressedAt?: string | null,
+  delistable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRecipientSuppression
+
+`suppressions.removeRecipientSuppression`
+
+Remove a workspace soft-bounce escalation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.suppressions.removeRecipientSuppression({ email: 'customer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `region` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `removed` | `boolean \| null` | No | — |
+| `removedLocalBounce` | `boolean \| null` | No | — |
+| `removedSesRegions` | `string[] \| null` | No | — |
+| `reactivatedSubscriberIds` | `string[] \| null` | No | — |
+| `remainingSuppression` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---

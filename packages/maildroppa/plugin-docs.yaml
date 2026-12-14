@@ -1,0 +1,136 @@
+displayName: Maildroppa
+description: "Manage Maildroppa subscribers, fields, tags, topics, consent and segments."
+category: email
+domain: maildroppa.com
+recommendedAuth: api_key
+overviewNote: |
+  Create a [Maildroppa API key](https://maildroppa.com/guides/api-key) and accept the customer agreements in the app before calling the API. Use optIn to request confirmation. Never assume that a new subscriber has consented. Use the ETag from getData as If-Match on replaceData. Configure [account webhooks](https://maildroppa.com/guides/webhooks) in the dashboard and preserve X-Maildroppa-Signature and X-Maildroppa-Timestamp. Deduplicate on the event ID.
+  Store the API key with set_api_key and the webhook secret separately with set_webhook_signature on each account. The key option works only on the default tenant without an explicit account. Preserve the exact raw request body for verification.
+  Requests use path and query fields at the top level. Pass the JSON payload under body. The SDK blocks mutations in readonly mode. Confirm held actions before continuing. Do not retry a send after a network timeout until you have checked its delivery status.
+examples:
+  read:
+    path: subscribers.list
+    title: "Retrieve paginated subscribers."
+    args: {"pageNumber":1,"pageSize":1}
+  write:
+    path: tags.create
+    args: {"body":{"name":"Weekly updates"}}
+apiExamples:
+  fields.list:
+    args: {}
+  fields.create:
+    args: {"body":{"personalizationTagName":"example","label":"Weekly updates","fieldType":"TEXT"}}
+  fields.archived:
+    args: {}
+  fields.update:
+    args: {"fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"label":"Weekly updates"}}
+  fields.archive:
+    args: {"fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  fields.deleteOption:
+    args: {"fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","optionId":"fcdd4650-7018-48b7-8d42-1fc8ab8bd379"}
+  fields.checkDeletion:
+    args: {"fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  fields.restore:
+    args: {"fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  fields.usage:
+    args: {"fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  forms.list:
+    args: {}
+  forms.embedding:
+    args: {"formId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  reports.growth:
+    args: {"fromDate":"2026-08-02","toDate":"2026-08-02"}
+  reports.totals:
+    args: {"fromDate":"2026-08-02","toDate":"2026-08-02"}
+  segments.list:
+    args: {}
+  segments.create:
+    args: {"body":{"name":"Weekly updates","expression":{"conditionGroups":[{"conditions":[{"subjectType":"FIELD","fieldRef":{"type":"BUILT_IN","builtInField":"FIRST_NAME"},"operator":"TEXT_CONTAINS","operand":{"kind":"TEXT","text":"Ann"}}]}]}}}
+  segments.preview:
+    args: {"body":{"conditionGroups":[{"conditions":[{"subjectType":"FIELD","fieldRef":{"type":"BUILT_IN","builtInField":"FIRST_NAME"},"operator":"TEXT_CONTAINS","operand":{"kind":"TEXT","text":"Ann"}}]}]}}
+  segments.update:
+    args: {"segmentId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"name":"Weekly updates","expression":{"conditionGroups":[{"conditions":[{"subjectType":"FIELD","fieldRef":{"type":"BUILT_IN","builtInField":"FIRST_NAME"},"operator":"TEXT_CONTAINS","operand":{"kind":"TEXT","text":"Ann"}}]}]}}}
+  segments.get:
+    args: {"segmentId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  segments.delete:
+    args: {"segmentId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  segments.count:
+    args: {"segmentId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  subscribers.list:
+    args: {"pageNumber":1,"pageSize":1}
+  subscribers.deleteMany:
+    args: {"body":["e85fe415-70f1-4aab-84b7-387ffa301ffa"]}
+  subscribers.add:
+    args: {"body":{"email":"customer@example.com"}}
+  subscribers.fieldsByEmail:
+    args: {"email":"customer@example.com"}
+  subscribers.setFieldByEmail:
+    args: {"email":"customer@example.com","fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"value":{"kind":"TEXT","text":"example"}}}
+  subscribers.clearFieldByEmail:
+    args: {"email":"customer@example.com","fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  subscribers.count:
+    args: {}
+  subscribers.filter:
+    args: {"pageNumber":1,"pageSize":1,"body":{"conditionGroups":[{"conditions":[{"subjectType":"FIELD","fieldRef":{"type":"BUILT_IN","builtInField":"FIRST_NAME"},"operator":"TEXT_CONTAINS","operand":{"kind":"TEXT","text":"Ann"}}]}]}}
+  subscribers.filteredCount:
+    args: {"body":{"conditionGroups":[{"conditions":[{"subjectType":"FIELD","fieldRef":{"type":"BUILT_IN","builtInField":"FIRST_NAME"},"operator":"TEXT_CONTAINS","operand":{"kind":"TEXT","text":"Ann"}}]}]}}
+  subscribers.optIn:
+    args: {"body":{"email":"customer@example.com","consentSource":"Signup form"}}
+  subscribers.get:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  subscribers.delete:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  subscribers.replaceData:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","If-Match":"\"revision-1\"","body":{"email":"customer@example.com","firstName":"Weekly updates","subscriberStatus":"PENDING","fields":[{"fieldId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","value":{"kind":"TEXT","text":"example"}}],"tags":["e85fe415-70f1-4aab-84b7-387ffa301ffa"]}}
+  subscribers.getData:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  subscribers.updateEmail:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"email":"customer@example.com"}}
+  subscribers.fields:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  subscribers.setField:
+    args: {"fieldId":"fcdd4650-7018-48b7-8d42-1fc8ab8bd379","subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"value":{"kind":"TEXT","text":"example"}}}
+  subscribers.clearField:
+    args: {"fieldId":"fcdd4650-7018-48b7-8d42-1fc8ab8bd379","subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  subscribers.updateFirstName:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"firstName":"Weekly updates"}}
+  subscribers.updateStatus:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"subscriberStatus":"PENDING"}}
+  subscribers.removeTag:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","tagId":"fcdd4650-7018-48b7-8d42-1fc8ab8bd379"}
+  subscribers.addTag:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","tagId":"fcdd4650-7018-48b7-8d42-1fc8ab8bd379"}
+  subscribers.replaceTopics:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"topicIds":["e85fe415-70f1-4aab-84b7-387ffa301ffa"]}}
+  subscribers.topics:
+    args: {"subscriberId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  tags.list:
+    args: {"includeArchived":true}
+  tags.create:
+    args: {"body":{"name":"Weekly updates"}}
+  tags.rename:
+    args: {"tagId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"name":"Weekly updates"}}
+  tags.archive:
+    args: {"tagId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  tags.delete:
+    args: {"tagId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"confirmationName":"example"}}
+  tags.restore:
+    args: {"tagId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  tags.usage:
+    args: {"tagId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  topics.list:
+    args: {"includeArchived":true}
+  topics.create:
+    args: {"body":{"label":"Weekly updates"}}
+  topics.reorder:
+    args: {"body":{"topicIds":["e85fe415-70f1-4aab-84b7-387ffa301ffa"]}}
+  topics.update:
+    args: {"topicId":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"label":"Weekly updates"}}
+  topics.archive:
+    args: {"topicId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  topics.makeDefault:
+    args: {"topicId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  topics.restore:
+    args: {"topicId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  topics.enrollExisting:
+    args: {"topicId":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}

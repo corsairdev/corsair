@@ -1,0 +1,1583 @@
+---
+title: "Creem webhooks"
+sidebarTitle: "Webhooks"
+description: "Creem incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Creem plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/creem/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `checkout`
+  - `completed` (`checkout.completed`)
+- `credits`
+  - `autoRecharged` (`credits.autoRecharged`)
+  - `consumed` (`credits.consumed`)
+  - `granted` (`credits.granted`)
+  - `reversed` (`credits.reversed`)
+- `customerCredits`
+  - `exhausted` (`customerCredits.exhausted`)
+- `dispute`
+  - `created` (`dispute.created`)
+- `marketplace`
+  - `grantRequested` (`marketplace.grantRequested`)
+- `refund`
+  - `created` (`refund.created`)
+- `subscription`
+  - `active` (`subscription.active`)
+  - `canceled` (`subscription.canceled`)
+  - `expired` (`subscription.expired`)
+  - `paid` (`subscription.paid`)
+  - `pastDue` (`subscription.pastDue`)
+  - `paused` (`subscription.paused`)
+  - `scheduledCancel` (`subscription.scheduledCancel`)
+  - `trialing` (`subscription.trialing`)
+  - `unpaid` (`subscription.unpaid`)
+  - `update` (`subscription.update`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Checkout
+
+### Completed
+
+`checkout.completed`
+
+Creem reported checkout.completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `checkout.completed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: checkout.completed,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        checkout: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Credits
+
+### Auto Recharged
+
+`credits.autoRecharged`
+
+Creem reported credits.auto_recharged.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `credits.auto_recharged` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: credits.auto_recharged,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        credits: {
+            autoRecharged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Consumed
+
+`credits.consumed`
+
+Creem reported credits.consumed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `credits.consumed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: credits.consumed,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        credits: {
+            consumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Granted
+
+`credits.granted`
+
+Creem reported credits.granted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `credits.granted` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: credits.granted,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        credits: {
+            granted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reversed
+
+`credits.reversed`
+
+Creem reported credits.reversed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `credits.reversed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: credits.reversed,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        credits: {
+            reversed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Customer Credits
+
+### Exhausted
+
+`customerCredits.exhausted`
+
+Creem reported customer_credits.exhausted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `customer_credits.exhausted` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: customer_credits.exhausted,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        customerCredits: {
+            exhausted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Dispute
+
+### Created
+
+`dispute.created`
+
+Creem reported dispute.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `dispute.created` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: dispute.created,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        dispute: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Marketplace
+
+### Grant Requested
+
+`marketplace.grantRequested`
+
+Creem reported marketplace.grant.requested.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `marketplace.grant.requested` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  storeId: string,
+  grantId: string,
+  operationId: string,
+  action: provision | top_up | revoke | revoke_credit,
+  deadlineAt?: string | null,
+  listingId: string,
+  productId: string,
+  test?: boolean,
+  reason?: refund | chargeback | undelivered | test | null,
+  order?: {
+    id: string,
+    status: string,
+    amountMinor: number,
+    currency: string,
+    transactionId: string | null,
+    paidAt: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: marketplace.grant.requested,
+  created_at: number,
+  object: {
+    storeId: string,
+    grantId: string,
+    operationId: string,
+    action: provision | top_up | revoke | revoke_credit,
+    deadlineAt?: string | null,
+    listingId: string,
+    productId: string,
+    test?: boolean,
+    reason?: refund | chargeback | undelivered | test | null,
+    order?: {
+      id: string,
+      status: string,
+      amountMinor: number,
+      currency: string,
+      transactionId: string | null,
+      paidAt: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        marketplace: {
+            grantRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Refund
+
+### Created
+
+`refund.created`
+
+Creem reported refund.created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `refund.created` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: refund.created,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        refund: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Active
+
+`subscription.active`
+
+Creem reported subscription.active.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.active` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.active,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            active: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Canceled
+
+`subscription.canceled`
+
+Creem reported subscription.canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.canceled` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.canceled,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`subscription.expired`
+
+Creem reported subscription.expired.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.expired` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.expired,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paid
+
+`subscription.paid`
+
+Creem reported subscription.paid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.paid` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.paid,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Past Due
+
+`subscription.pastDue`
+
+Creem reported subscription.past_due.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.past_due` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.past_due,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            pastDue: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused
+
+`subscription.paused`
+
+Creem reported subscription.paused.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.paused` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.paused,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scheduled Cancel
+
+`subscription.scheduledCancel`
+
+Creem reported subscription.scheduled_cancel.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.scheduled_cancel` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.scheduled_cancel,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            scheduledCancel: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Trialing
+
+`subscription.trialing`
+
+Creem reported subscription.trialing.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.trialing` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.trialing,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            trialing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unpaid
+
+`subscription.unpaid`
+
+Creem reported subscription.unpaid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.unpaid` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.unpaid,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            unpaid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update
+
+`subscription.update`
+
+Creem reported subscription.update.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `eventType` | `subscription.update` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  id: string,
+  object?: string,
+  status?: string | null,
+  account_id?: string | null,
+  product_id?: string | null,
+  subscription_id?: string | null,
+  transaction_id?: string | null,
+  currency?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  eventType: subscription.update,
+  created_at: number,
+  object: {
+    id: string,
+    object?: string,
+    status?: string | null,
+    account_id?: string | null,
+    product_id?: string | null,
+    subscription_id?: string | null,
+    transaction_id?: string | null,
+    currency?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+creem({
+    webhookHooks: {
+        subscription: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
