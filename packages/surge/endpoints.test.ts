@@ -266,3 +266,56 @@ it('accepts pending campaigns and optional conversation phone labels from the pr
 		}).conversation?.phone_number?.name,
 	).toBeUndefined();
 });
+
+it('distinguishes a broken response stream from malformed JSON without leaking details', async () => {
+	const broken = () =>
+		new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.error(new Error(key));
+			},
+		});
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(broken()))
+		.mockResolvedValueOnce(new Response('{'))
+		.mockResolvedValueOnce(new Response(broken(), { status: 401 }));
+	await expect(api.accounts.list({})).rejects.toThrow(
+		/^Surge connection failed or timed out$/,
+	);
+	await expect(api.accounts.list({})).rejects.toThrow(
+		/Invalid Surge .* response/,
+	);
+	await expect(api.accounts.list({})).rejects.toMatchObject({ status: 401 });
+	expect(wire).toHaveBeenCalledTimes(3);
+});
+
+it('accepts mobile numbers after purchase and in message conversations', async () => {
+	const number = {
+		number: '+61491570156',
+		type: 'mobile',
+		id: 'pn_1',
+		campaign: null,
+		campaign_id: null,
+		metadata: {},
+		name: null,
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(number));
+	await expect(
+		api.phoneNumbers.purchase({
+			account_id: 'acct_1',
+			body: { type: 'mobile', country: 'AU' },
+		}),
+	).resolves.toMatchObject(number);
+	expect(wire).toHaveBeenCalledTimes(1);
+	const message = surgeEndpointSchemas['messages.get'].output.parse({
+		created_at: '2026-01-03T00:00:00Z',
+		conversation: {
+			id: 'cnv_1',
+			contact: { id: 'ct_1', phone_number: '+61491570157' },
+			phone_number: number,
+		},
+	});
+	expect(message.conversation?.phone_number?.type).toBe('mobile');
+});

@@ -134,6 +134,7 @@ function parseBody(body: unknown): unknown {
 	}
 }
 
+// Routing precedes schema validation, so the untrusted body has no event type yet.
 function actionOf(body: unknown): Action | null {
 	const event = parseBody(body);
 	if (!event || typeof event !== 'object' || !('type' in event)) return null;

@@ -4,6 +4,8 @@ import { send } from '../client';
 import type { SurgeContext } from '../index';
 
 function operation<
+	// Only the endpoint's input schema knows its parameters. Keep those types
+	// on I and require a record here so the shared transport can enumerate it.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -609,7 +611,14 @@ const outputConversationPhoneNumber = z.object({
 	metadata: outputMetadata,
 	name: z.string().nullable().optional(),
 	number: z.string(),
-	type: z.enum(['alphanumeric', 'demo', 'local', 'short_code', 'toll_free']),
+	type: z.enum([
+		'alphanumeric',
+		'demo',
+		'local',
+		'mobile',
+		'short_code',
+		'toll_free',
+	]),
 });
 const outputConversation = z.object({
 	contact: outputContact,
@@ -650,7 +659,7 @@ const outputPhoneNumber = z.object({
 	metadata: outputMetadata,
 	name: z.string().nullable(),
 	number: z.string(),
-	type: z.enum(['alphanumeric', 'local', 'short_code', 'toll_free']),
+	type: z.enum(['alphanumeric', 'local', 'mobile', 'short_code', 'toll_free']),
 });
 const inputPhoneNumberUpdateParams = z.strictObject({
 	caller_id_name_id: z.string().nullable().optional(),

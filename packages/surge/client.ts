@@ -32,7 +32,12 @@ async function read(response: Response): Promise<unknown> {
 		chunks.push(value);
 	}
 	const text = Buffer.concat(chunks).toString('utf8');
-	return response.ok ? JSON.parse(text) : text;
+	if (!response.ok) return text;
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
 }
 type KeyScope = {
 	tenantId: string;
@@ -65,6 +70,8 @@ export async function send(
 	key: string,
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 	path: string,
+	// Each operation validates its own fields. This shared transport accepts
+	// path segments, query values and JSON bodies with different shapes.
 	args: Record<string, unknown>,
 ) {
 	if (!key?.trim() || /[\r\n\x00]/.test(key))
@@ -103,7 +110,11 @@ export async function send(
 		} catch {
 			throw new Error('Surge connection failed or timed out');
 		}
-		const body = await read(response).catch(() => undefined);
+		const body = await read(response).catch(() => {
+			// A broken error stream must not mask an HTTP status such as 401 or 429.
+			if (response.ok) throw new Error('Surge connection failed or timed out');
+			return undefined;
+		});
 		if (response.ok) return body;
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
