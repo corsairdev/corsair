@@ -1,12 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { MittiContext } from '../index';
+import type { MittiContext, MittiPluginOptions } from '../index';
 
 // https://developer.mitti.com/reference/webhooks
 // Each event can include both its specific trigger and parent categories.
@@ -78,20 +80,29 @@ function verify(
 	return timingSafeEqual(expected, Buffer.from(value, 'hex'));
 }
 
+// A one-use handoff between the guard and this receiver. Only a fresh,
+// internal request can carry verification across an asynchronous caller hook.
+const verified = new WeakSet<WebhookRequest>();
+
 function receiver<T>(schema: z.ZodType<T>): CorsairWebhook<MittiContext, T, T> {
 	return {
 		// A trusted Hub delivery can omit the provider header. Untrusted deliveries
 		// must authenticate before their event data is returned.
 		match: (request) => schema.safeParse(parseBody(request.body)).success,
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			const fromHook = verified.delete(request);
+			if (
+				!fromHook &&
+				request.hubVerified !== true &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,
 					error: 'Invalid webhook credential',
 				};
 			const payload =
-				request.rawBody === undefined
+				fromHook || request.rawBody === undefined
 					? request.payload
 					: parseBody(request.rawBody);
 			const result = schema.safeParse(payload);
@@ -151,3 +162,74 @@ export const webhookContract = {
 	verify,
 	eventName: (request) => eventName(request.rawBody),
 } as const satisfies PluginWebhookContract;
+
+type DeliveryResult<T> = BeforeHookResult<MittiContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<MittiContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: MittiContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: MittiContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: MittiContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			const signingKey = ctx.key;
+			const next = await before(
+				{ ...ctx },
+				{
+					...args,
+					headers: structuredClone(args.headers),
+					payload: result.data,
+				},
+			);
+			if (next.continue === false) return next;
+			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
+			const request = { ...args, payload: next.args.payload };
+			if (next.ctx.key === signingKey) verified.add(request);
+			return { ...next, args: request };
+		},
+	};
+}
+
+export function authenticatedHooks(
+	hooks: MittiPluginOptions['webhookHooks'],
+): MittiPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		inspection: {
+			assetUpdated: guard(
+				mittiWebhooks.inspection.assetUpdated,
+				hooks.inspection?.assetUpdated,
+			),
+			started: guard(
+				mittiWebhooks.inspection.started,
+				hooks.inspection?.started,
+			),
+			completionChanged: guard(
+				mittiWebhooks.inspection.completionChanged,
+				hooks.inspection?.completionChanged,
+			),
+		},
+		action: {
+			assetUpdated: guard(
+				mittiWebhooks.action.assetUpdated,
+				hooks.action?.assetUpdated,
+			),
+		},
+	};
+}
