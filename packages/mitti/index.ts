@@ -1,12 +1,16 @@
 import type {
+	BeforeHookResult,
 	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	CorsairWebhook,
 	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	WebhookRequest,
+	WebhookResponse,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
@@ -72,7 +76,7 @@ export function mitti<const T extends MittiPluginOptions>(
 		hooks: options.hooks,
 		endpoints: mittiEndpoints,
 		webhooks: mittiWebhooks,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
 		webhookSchemas: mittiWebhookSchemas,
 		endpointMeta: mittiEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof mittiEndpoints
@@ -109,3 +113,61 @@ export {
 	mittiEndpointInputSchemas,
 	mittiEndpointOutputSchemas,
 } from './endpoints/types';
+
+type DeliveryResult<T> = BeforeHookResult<MittiContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<MittiContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: MittiContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: MittiContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: MittiContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			return before(ctx, { ...args, payload: result.data });
+		},
+	};
+}
+
+function authenticatedHooks(
+	hooks: MittiPluginOptions['webhookHooks'],
+): MittiPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		inspection: {
+			assetUpdated: guard(
+				mittiWebhooks.inspection.assetUpdated,
+				hooks.inspection?.assetUpdated,
+			),
+			started: guard(
+				mittiWebhooks.inspection.started,
+				hooks.inspection?.started,
+			),
+			completionChanged: guard(
+				mittiWebhooks.inspection.completionChanged,
+				hooks.inspection?.completionChanged,
+			),
+		},
+		action: {
+			assetUpdated: guard(
+				mittiWebhooks.action.assetUpdated,
+				hooks.action?.assetUpdated,
+			),
+		},
+	};
+}
