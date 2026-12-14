@@ -155,11 +155,10 @@ const outputFormOverviewDto = z.object({
 	routePath: z.string().nullish(),
 	domain: z.string().nullish(),
 });
-const outputBuiltInFieldRef = z.object({
-	builtInField: outputBuiltInField.nullish(),
-});
-const outputCustomFieldRef = z.object({ fieldId: outputUUID.nullish() });
-const outputFieldRef = z.union([outputBuiltInFieldRef, outputCustomFieldRef]);
+const outputFieldRef = z.union([
+	z.object({ builtInField: outputBuiltInField }),
+	z.object({ fieldId: outputUUID.min(1) }),
+]);
 const outputFormInputControl = z.enum([
 	'TEXT_INPUT',
 	'TEXTAREA',
@@ -525,44 +524,35 @@ const outputSubscriber = z.object({
 	lastImportedAtUtc: outputInstant.nullish(),
 	gdprAgreement: z.string().nullish(),
 });
-const inputFieldValueKind = z.enum([
-	'TEXT',
-	'EMAIL',
-	'NUMBER',
-	'DATE',
-	'BOOLEAN',
-	'SINGLE_OPTION',
-	'MULTI_OPTION',
-]);
 const inputTextFieldValueRequest = z.strictObject({
-	kind: inputFieldValueKind,
+	kind: z.literal('TEXT'),
 	text: z.string().min(1),
 });
 const inputEmailFieldValueRequest = z.strictObject({
-	kind: inputFieldValueKind,
+	kind: z.literal('EMAIL'),
 	text: z.string().min(1),
 });
 const inputNumberFieldValueRequest = z.strictObject({
-	kind: inputFieldValueKind,
+	kind: z.literal('NUMBER'),
 	number: z.number(),
 });
 const inputDateFieldValueRequest = z.strictObject({
-	kind: inputFieldValueKind,
+	kind: z.literal('DATE'),
 	date: inputLocalDate,
 });
 const inputBooleanFieldValueRequest = z.strictObject({
-	kind: inputFieldValueKind,
+	kind: z.literal('BOOLEAN'),
 	booleanValue: z.boolean(),
 });
 const inputSingleOptionFieldValueRequest = z.strictObject({
-	kind: inputFieldValueKind,
+	kind: z.literal('SINGLE_OPTION'),
 	optionId: inputUUID,
 });
 const inputMultiOptionFieldValueRequest = z.strictObject({
-	kind: inputFieldValueKind,
+	kind: z.literal('MULTI_OPTION'),
 	optionIds: z.array(z.uuid()),
 });
-const inputFieldValueRequest = z.union([
+const inputFieldValueRequest = z.discriminatedUnion('kind', [
 	inputTextFieldValueRequest,
 	inputEmailFieldValueRequest,
 	inputNumberFieldValueRequest,
@@ -593,46 +583,37 @@ const inputAddSubscriber = z.strictObject({
 	subscriberStatus: inputSubscriberStatus.optional(),
 	topicIds: z.array(z.uuid()).optional(),
 });
-const outputFieldValueKind = z.enum([
-	'TEXT',
-	'EMAIL',
-	'NUMBER',
-	'DATE',
-	'BOOLEAN',
-	'SINGLE_OPTION',
-	'MULTI_OPTION',
-]);
 const outputTextFieldValueResponse = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('TEXT'),
 	text: z.string(),
 });
 const outputEmailFieldValueResponse = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('EMAIL'),
 	text: z.string(),
 });
 const outputNumberFieldValueResponse = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('NUMBER'),
 	number: z.number(),
 });
 const outputDateFieldValueResponse = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('DATE'),
 	date: outputLocalDate,
 });
 const outputBooleanFieldValueResponse = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('BOOLEAN'),
 	booleanValue: z.boolean(),
 });
 const outputSingleOptionFieldValueResponse = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('SINGLE_OPTION'),
 	optionId: outputUUID,
 	labels: z.array(z.string()),
 });
 const outputMultiOptionFieldValueResponse = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('MULTI_OPTION'),
 	optionIds: z.array(z.string()),
 	labels: z.array(z.string()),
 });
-const outputFieldValueResponse = z.union([
+const outputFieldValueResponse = z.discriminatedUnion('kind', [
 	outputTextFieldValueResponse,
 	outputEmailFieldValueResponse,
 	outputNumberFieldValueResponse,
@@ -690,34 +671,34 @@ const inputReplaceSubscriberData = z.strictObject({
 	tags: z.array(z.uuid()),
 });
 const outputTextFieldValueRequest = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('TEXT'),
 	text: z.string(),
 });
 const outputEmailFieldValueRequest = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('EMAIL'),
 	text: z.string(),
 });
 const outputNumberFieldValueRequest = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('NUMBER'),
 	number: z.number(),
 });
 const outputDateFieldValueRequest = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('DATE'),
 	date: outputLocalDate,
 });
 const outputBooleanFieldValueRequest = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('BOOLEAN'),
 	booleanValue: z.boolean(),
 });
 const outputSingleOptionFieldValueRequest = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('SINGLE_OPTION'),
 	optionId: outputUUID,
 });
 const outputMultiOptionFieldValueRequest = z.object({
-	kind: outputFieldValueKind,
+	kind: z.literal('MULTI_OPTION'),
 	optionIds: z.array(z.string()),
 });
-const outputFieldValueRequest = z.union([
+const outputFieldValueRequest = z.discriminatedUnion('kind', [
 	outputTextFieldValueRequest,
 	outputEmailFieldValueRequest,
 	outputNumberFieldValueRequest,

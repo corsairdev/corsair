@@ -2069,3 +2069,76 @@ it('supports unused null operands in Maildroppa expressions', () => {
 		maildroppaEndpointInputSchemas['subscribers.filter'].parse({ body }),
 	).toEqual({ body });
 });
+
+it('accepts an empty enrollment stream without retrying', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('', { status: 202 }));
+	expect(
+		await api.topics.enrollExisting({
+			topicId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+		}),
+	).toEqual({ status: 202 });
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('keeps custom and built-in identifiers in form embeddings', async () => {
+	const formId = 'e85fe415-70f1-4aab-84b7-387ffa301ffa';
+	const fixture = {
+		id: formId,
+		inputFields: [
+			{
+				fieldRef: { fieldId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379' },
+				optionValues: [],
+			},
+			{ fieldRef: { builtInField: 'EMAIL' }, optionValues: [] },
+		],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(fixture));
+	expect(await api.forms.embedding({ formId })).toEqual(fixture);
+});
+it('rejects mismatched field kinds on requests and both response shapes', async () => {
+	const subscriberId = 'e85fe415-70f1-4aab-84b7-387ffa301ffa';
+	const fieldId = 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379';
+	const value = { kind: 'NUMBER', text: '5' };
+	expect(
+		maildroppaEndpointInputSchemas['subscribers.setField'].safeParse({
+			subscriberId,
+			fieldId,
+			body: { value },
+		}).success,
+	).toBe(false);
+	const fields = [{ fieldId, value }];
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ fields }))
+		.mockResolvedValueOnce(
+			Response.json({ fields, tags: [] }, { headers: { ETag: '"revision"' } }),
+		);
+	await expect(api.subscribers.fields({ subscriberId })).rejects.toThrow(
+		/response/,
+	);
+	await expect(api.subscribers.getData({ subscriberId })).rejects.toThrow(
+		/response/,
+	);
+});
+it('narrows numeric values by their kind in each response family', async () => {
+	const subscriberId = 'e85fe415-70f1-4aab-84b7-387ffa301ffa';
+	const fields = [
+		{
+			fieldId: 'fcdd4650-7018-48b7-8d42-1fc8ab8bd379',
+			value: { kind: 'NUMBER', number: 5 },
+		},
+	];
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ fields }))
+		.mockResolvedValueOnce(
+			Response.json({ fields, tags: [] }, { headers: { ETag: '"revision"' } }),
+		);
+	const field = (await api.subscribers.fields({ subscriberId })).fields[0]
+		?.value;
+	const data = (await api.subscribers.getData({ subscriberId })).data
+		.fields?.[0]?.value;
+	expect(field?.kind === 'NUMBER' && field.number).toBe(5);
+	expect(data?.kind === 'NUMBER' && data.number).toBe(5);
+});
