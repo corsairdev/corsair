@@ -671,6 +671,7 @@ export const BaseProviders = [
 	'hibob',
 	'higgsfield',
 	'highlevel',
+	'hireflix',
 	'hitpay',
 	'hive',
 	'hlrlookup',
@@ -2205,6 +2206,7 @@ export const ProviderDisplayNames = {
 	hibob: 'HiBob',
 	higgsfield: 'Higgsfield',
 	highlevel: 'HighLevel',
+	hireflix: 'Hireflix',
 	hitpay: 'HitPay',
 	hive: 'Hive',
 	hlrlookup: 'HLRLookup',
@@ -3746,6 +3748,7 @@ export type AllProviders =
 	| 'hibob'
 	| 'higgsfield'
 	| 'highlevel'
+	| 'hireflix'
 	| 'hitpay'
 	| 'hive'
 	| 'hlrlookup'
