@@ -58,6 +58,85 @@ const resourceId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/);
 const newId = z.union([resourceId, z.literal('unique()')]);
 const columnKey = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,254}$/);
 const queries = z.array(text.max(4096)).max(100);
+// A limit, cursor, sort or projection does not restrict which rows may
+// be mutated. Only recognized row predicates satisfy the bulk safety check.
+const predicates = new Set([
+	'equal',
+	'notEqual',
+	'lessThan',
+	'lessThanEqual',
+	'greaterThan',
+	'greaterThanEqual',
+	'startsWith',
+	'notStartsWith',
+	'endsWith',
+	'notEndsWith',
+	'search',
+	'notSearch',
+	'regex',
+	'contains',
+	'containsAny',
+	'containsAll',
+	'notContains',
+	'distanceEqual',
+	'distanceNotEqual',
+	'distanceGreaterThan',
+	'distanceLessThan',
+	'intersects',
+	'notIntersects',
+	'crosses',
+	'notCrosses',
+	'overlaps',
+	'notOverlaps',
+	'touches',
+	'notTouches',
+	'covers',
+	'notCovers',
+	'spatialEquals',
+	'notSpatialEquals',
+]);
+// JSON query values can contain nested AND/OR groups and spatial coordinates.
+function isPredicate(query: unknown): boolean {
+	if (
+		!query ||
+		typeof query !== 'object' ||
+		!('method' in query) ||
+		typeof query.method !== 'string'
+	)
+		return false;
+	const { method } = query;
+	const values =
+		'values' in query && Array.isArray(query.values) ? query.values : [];
+	if (method === 'and' || method === 'or')
+		return values.length >= 2 && values.every(isPredicate);
+	if (method === 'exists' || method === 'notExists')
+		return (
+			values.length > 0 &&
+			values.every((value) => typeof value === 'string' && value.trim() !== '')
+		);
+	if (
+		!('attribute' in query) ||
+		typeof query.attribute !== 'string' ||
+		!query.attribute.trim()
+	)
+		return false;
+	if (method === 'isNull' || method === 'isNotNull') return true;
+	if (method === 'elemMatch')
+		return values.length > 0 && values.every(isPredicate);
+	if (method === 'between' || method === 'notBetween')
+		return values.length === 2;
+	return predicates.has(method) && values.length > 0;
+}
+const mutationQueries = queries.refine((items) => {
+	try {
+		return items.map((item) => JSON.parse(item)).some(isPredicate);
+	} catch {
+		return false;
+	}
+}, 'Include a row filter in bulk mutations');
+const numericSetting = z.union([z.number(), z.string().regex(/^-?\d+$/)]);
+const point = z.array(z.number());
+const line = z.array(point);
 // Columns come from the customer's table schema. Permit JSON values
 // on write and preserve these dynamic columns on row reads below.
 const data = z.record(z.string(), z.json());
@@ -73,6 +152,23 @@ const row = z
 	})
 	.catchall(z.json());
 const column = z.object({
+	$createdAt: text.nullish(),
+	$updatedAt: text.nullish(),
+	format: z.string().nullish(),
+	default: z
+		.union([z.string(), z.number(), z.boolean(), point, line, z.array(line)])
+		.nullish(),
+	encrypt: z.boolean().nullish(),
+	min: numericSetting.nullish(),
+	max: numericSetting.nullish(),
+	relatedTable: text.nullish(),
+	relationType: z
+		.enum(['oneToOne', 'oneToMany', 'manyToOne', 'manyToMany'])
+		.nullish(),
+	twoWay: z.boolean().nullish(),
+	twoWayKey: z.string().nullish(),
+	onDelete: z.enum(['cascade', 'restrict', 'setNull']).nullish(),
+	side: z.enum(['parent', 'child']).nullish(),
 	key: text,
 	type: text,
 	status: text,
@@ -142,6 +238,11 @@ const executionResult = z.object({
 	scheduledAt: z.string().nullish(),
 });
 const bucketResult = z.object({
+	$permissions: z.array(z.string()).nullish(),
+	compression: z.enum(['none', 'gzip', 'zstd']).nullish(),
+	stripMetadata: z.boolean().nullish(),
+	transformations: z.boolean().nullish(),
+	totalSize: numericSetting.nullish(),
 	$id: text,
 	$createdAt: z.string().nullish(),
 	$updatedAt: z.string().nullish(),
@@ -1598,16 +1699,14 @@ const operations = {
 		z.strictObject({
 			databaseId: resourceId,
 			tableId: resourceId,
-			body: z
-				.strictObject({
-					data: data,
-					queries: queries,
-					transactionId: resourceId.nullable().optional(),
-				})
-				.refine((b) => b.queries.length > 0),
+			body: z.strictObject({
+				data: data,
+				queries: mutationQueries,
+				transactionId: resourceId.nullable().optional(),
+			}),
 		}),
 		z.object({ total: z.int().nonnegative(), rows: z.array(row) }),
-		'Apply a bulk update to rows matching the supplied queries.',
+		'Apply a bulk update to rows matching at least one required row filter. Pagination alone is insufficient.',
 		'destructive',
 	),
 	'rows.deleteMany': operation(
@@ -1617,11 +1716,11 @@ const operations = {
 		z.strictObject({
 			databaseId: resourceId,
 			tableId: resourceId,
-			queries: queries.min(1),
+			queries: mutationQueries,
 			transactionId: resourceId.optional(),
 		}),
 		z.object({ total: z.int().nonnegative(), rows: z.array(row) }),
-		'Apply a bulk deletion to rows matching the supplied queries.',
+		'Apply a bulk deletion to rows matching at least one required row filter. Pagination alone is insufficient.',
 		'destructive',
 	),
 	'rows.query': operation(

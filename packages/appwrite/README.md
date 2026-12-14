@@ -89,13 +89,13 @@ pnpm add @corsair-dev/appwrite
 | `rows.create` | `appwrite.api.rows.create` | `write` | Create row. |
 | `rows.decrement` | `appwrite.api.rows.decrement` | `destructive` | Decrement row column. |
 | `rows.delete` | `appwrite.api.rows.delete` | `destructive` | Delete row. |
-| `rows.deleteMany` | `appwrite.api.rows.deleteMany` | `destructive` | Apply a bulk deletion to rows matching the supplied queries. |
+| `rows.deleteMany` | `appwrite.api.rows.deleteMany` | `destructive` | Apply a bulk deletion to rows matching at least one required row filter. Pagination alone is insufficient. |
 | `rows.get` | `appwrite.api.rows.get` | `read` | Get row. |
 | `rows.increment` | `appwrite.api.rows.increment` | `destructive` | Increment row column. |
 | `rows.list` | `appwrite.api.rows.list` | `read` | List rows. |
 | `rows.query` | `appwrite.api.rows.query` | `read` | Create query. |
 | `rows.update` | `appwrite.api.rows.update` | `write` | Update row. |
-| `rows.updateMany` | `appwrite.api.rows.updateMany` | `destructive` | Apply a bulk update to rows matching the supplied queries. |
+| `rows.updateMany` | `appwrite.api.rows.updateMany` | `destructive` | Apply a bulk update to rows matching at least one required row filter. Pagination alone is insufficient. |
 | `rows.upsert` | `appwrite.api.rows.upsert` | `write` | Upsert a row. |
 | `rows.upsertMany` | `appwrite.api.rows.upsertMany` | `destructive` | Upsert rows. |
 | `tables.create` | `appwrite.api.tables.create` | `write` | Create table. |

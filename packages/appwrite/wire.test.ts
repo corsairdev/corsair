@@ -4243,3 +4243,159 @@ it('projects safe user and webhook fields from successful responses', async () =
 		enabled: true,
 	});
 });
+
+const table = { databaseId: 'main', tableId: 'tasks' };
+const limitQuery = JSON.stringify({ method: 'limit', values: [5] });
+const titleFilter = {
+	method: 'equal',
+	attribute: 'title',
+	values: ['example'],
+};
+it.each(
+	[
+		[limitQuery],
+		['not-json'],
+		['{}'],
+		['{"method":"equal","attribute":"title","values":[]}'],
+		['{"method":"isNull"}'],
+		[
+			JSON.stringify({
+				method: 'or',
+				values: [titleFilter, { method: 'limit', values: [1] }],
+			}),
+		],
+		[
+			'select',
+			'cursorBefore',
+			'cursorAfter',
+			'orderAsc',
+			'orderDesc',
+			'orderRandom',
+			'offset',
+		].map((method) =>
+			JSON.stringify({ method, attribute: 'title', values: [1] }),
+		),
+	].map((queries) => ({ queries })),
+)(
+	'blocks unfiltered bulk mutations before dispatch (%#)',
+	async ({ queries }) => {
+		const wire = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.rows.updateMany({
+				...table,
+				body: { data: { title: 'new' }, queries },
+			}),
+		).rejects.toThrow(/input/);
+		await expect(api.rows.deleteMany({ ...table, queries })).rejects.toThrow(
+			/input/,
+		);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
+it('allows a limit alongside a compound row filter', async () => {
+	const compound = JSON.stringify({
+		method: 'and',
+		values: [titleFilter, { method: 'isNull', attribute: 'done' }],
+	});
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ total: 0, rows: [] }));
+	await api.rows.deleteMany({ ...table, queries: [limitQuery, compound] });
+	expect(
+		new URL(String(wire.mock.calls[0]?.[0])).searchParams.get('queries[1]'),
+	).toBe(compound);
+});
+it('preserves exact row integers at the JSON boundary', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				'{"$id":"one","$databaseId":"main","$tableId":"tasks","id":9007199254740993,"safe":9007199254740991,"nested":[-9223372036854775808,9223372036854775807],"text":"9007199254740992"}',
+			),
+		);
+	await expect(api.rows.get({ ...table, rowId: 'one' })).resolves.toMatchObject(
+		{
+			id: '9007199254740993',
+			safe: 9007199254740991,
+			nested: ['-9223372036854775808', '9223372036854775807'],
+			text: '9007199254740992',
+		},
+	);
+});
+it('preserves documented column settings and strips unknown response properties', async () => {
+	const columns = [
+		{
+			key: 'title',
+			type: 'varchar',
+			status: 'available',
+			default: 'draft',
+			encrypt: true,
+			size: 40,
+		},
+		{
+			key: 'link',
+			type: 'relationship',
+			status: 'available',
+			relatedTable: 'owners',
+			relationType: 'oneToMany',
+			onDelete: 'cascade',
+			twoWay: true,
+			twoWayKey: 'tasks',
+			side: 'parent',
+		},
+		{
+			key: 'amount',
+			type: 'double',
+			status: 'available',
+			min: 0,
+			max: 9.9,
+			default: 1.2,
+		},
+		{ key: 'shape', type: 'point', status: 'available', default: [1, 2] },
+		{
+			key: 'role',
+			type: 'string',
+			format: 'enum',
+			status: 'available',
+			elements: ['a', 'b'],
+			default: 'a',
+		},
+	];
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			total: columns.length,
+			columns: columns.map((c) => ({ ...c, undocumented: true })),
+		}),
+	);
+	await expect(api.columns.list(table)).resolves.toEqual({
+		total: columns.length,
+		columns,
+	});
+});
+it('returns bucket permissions and image settings', async () => {
+	const settings = {
+		$id: 'demo',
+		$permissions: ['read("any")'],
+		compression: 'gzip',
+		stripMetadata: true,
+		transformations: false,
+		totalSize: 21,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...settings, unexpected: true }));
+	await expect(api.buckets.get({ bucketId: 'demo' })).resolves.toEqual(
+		settings,
+	);
+});
+it('cancels unexpected acknowledgements and keeps the status error if cleanup fails', async () => {
+	const cancel = jest.fn().mockRejectedValue(new Error('cleanup failure'));
+	const body = new ReadableStream<Uint8Array>({ cancel });
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(body, { status: 200 }));
+	await expect(api.rows.delete({ ...table, rowId: 'one' })).rejects.toThrow(
+		'Invalid Appwrite response status',
+	);
+	expect(cancel).toHaveBeenCalledTimes(1);
+});

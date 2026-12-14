@@ -37,7 +37,22 @@ async function read(response: Response): Promise<unknown> {
 	// Malformed JSON reaches the endpoint's response validation. Failures
 	// while reading the stream instead propagate to the transport handler.
 	try {
-		return JSON.parse(text);
+		// The reviver's source is the exact numeric token, before conversion
+		// to a double. Never return a silently rounded Appwrite BigInt.
+		return JSON.parse(
+			text,
+			(_key: string, value: unknown, context?: { source?: string }) => {
+				if (
+					typeof value !== 'number' ||
+					!Number.isInteger(value) ||
+					Number.isSafeInteger(value)
+				)
+					return value;
+				if (!context?.source)
+					throw new Error('Exact integer decoding unavailable');
+				return /^-?\d+$/.test(context.source) ? context.source : value;
+			},
+		);
 	} catch {
 		return undefined;
 	}
@@ -148,9 +163,10 @@ export async function send(
 			throw new Error('Appwrite connection failed or timed out');
 		}
 		if (response.ok && receiptStatus !== undefined) {
+			// Do not let stream cleanup mask an unexpected HTTP status.
+			await response.body?.cancel().catch(() => undefined);
 			if (response.status !== receiptStatus)
 				throw new Error('Invalid Appwrite response status');
-			await response.body?.cancel();
 			return { status: response.status };
 		}
 		const result = await read(response).catch(() => {
