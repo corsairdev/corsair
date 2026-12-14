@@ -67,12 +67,13 @@ export type RequestArgs = Record<
 >;
 export async function send(
 	key: string,
-	method: 'GET',
+	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 	path: string,
 	args: RequestArgs,
+	payload?: object,
 ) {
 	if (!key?.trim()) throw new AuthMissingError('terraform', 'api_key');
-	const resource = path.replace(/[{]([a-zA-Z_]+)[}]/g, (_, field: string) =>
+	const resource = path.replace(/[{]([a-zA-Z_0-9]+)[}]/g, (_, field: string) =>
 		encodeURIComponent(String(args[field])),
 	);
 	const queryNames: Record<string, string> = {
@@ -94,8 +95,7 @@ export async function send(
 
 	headers.set('Authorization', 'Bearer ' + key);
 	headers.set('Content-Type', 'application/vnd.api+json');
-	// This GET client uses fetch directly. Keep the retry budget here so
-	// the shared handler cannot replay a whole round of requests.
+	// Retry refused requests only. A failed connection can mask a completed write.
 	let remainingWait = 30000;
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -105,10 +105,12 @@ export async function send(
 				headers,
 				redirect: 'manual',
 				signal: AbortSignal.timeout(30000),
+				body: JSON.stringify(payload),
 			});
 		} catch {
 			throw new Error('Terraform connection failed or timed out');
 		}
+		if (response.status === 204) return { status: 204 };
 		const body = await read(response).catch(() => undefined);
 		const failed =
 			body !== null &&

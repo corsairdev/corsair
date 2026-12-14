@@ -8,8 +8,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
-
 import {
 	terraformEndpointMeta,
 	terraformEndpointSchemas,
@@ -17,6 +17,12 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { TerraformSchema } from './schema';
+import {
+	matchWebhook,
+	terraformWebhookSchemas,
+	terraformWebhooks,
+	webhookContract,
+} from './webhooks';
 
 export const terraformAuthConfig = {
 	api_key: {},
@@ -25,6 +31,7 @@ export const terraformAuthConfig = {
 export type TerraformPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: TerraformPlugin<TerraformPluginOptions>['webhookHooks'];
 	hooks?: TerraformPlugin<TerraformPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof terraformEndpoints>;
@@ -42,7 +49,7 @@ export type TerraformPlugin<T extends TerraformPluginOptions> = CorsairPlugin<
 	'terraform',
 	typeof TerraformSchema,
 	typeof terraformEndpoints,
-	{},
+	typeof terraformWebhooks,
 	T,
 	'api_key',
 	typeof terraformAuthConfig
@@ -64,12 +71,15 @@ export function terraform<const T extends TerraformPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: terraformEndpoints,
-		webhooks: {},
+		webhooks: terraformWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: terraformWebhookSchemas,
 		endpointMeta: terraformEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof terraformEndpoints
 		>,
 		endpointSchemas: terraformEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
+		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -86,6 +96,12 @@ export function terraform<const T extends TerraformPluginOptions>(
 			>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await ctx.keys?.get_webhook_signature?.();
+				if (!secret?.trim())
+					throw new AuthMissingError('terraform', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			return resolveApiKey(ctx, options.key);
 		},

@@ -126,7 +126,169 @@ const applySchema = z.object({
 	attributes: z.object(counts),
 });
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+	encode?: (args: z.output<I>) => object,
+) {
+	const endpoint: CorsairEndpoint<
+		TerraformContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid Terraform ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid Terraform ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = encode
+			? encode(result.data)
+			: Object.keys(fields).length
+				? fields
+				: undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success)
+			throw new Error('Invalid Terraform ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const projectName = z
+	.string()
+	.min(3)
+	.max(40)
+	.regex(/^[a-zA-Z0-9_-][a-zA-Z0-9 _-]*[a-zA-Z0-9_-]$/);
+const projectDescription = z.string().max(256);
+const projectResult = z.object({ data: projectSchema });
+const workspaceResult = z.object({ data: workspaceSchema });
+
 const operations = {
+	'projects.create': mutation(
+		'projects.create',
+		'POST',
+		'/api/v2/organizations/{organization}/projects',
+		z.strictObject({
+			organization: identifier,
+			name: projectName,
+			description: projectDescription.optional(),
+		}),
+		projectResult,
+		'write',
+		'Create a project in an organization.',
+		(args) => ({
+			data: {
+				type: 'projects',
+				attributes: { name: args.name, description: args.description },
+			},
+		}),
+	),
+	'projects.update': mutation(
+		'projects.update',
+		'PATCH',
+		'/api/v2/projects/{projectId}',
+		z
+			.strictObject({
+				projectId: identifier,
+				name: projectName.optional(),
+				description: projectDescription.optional(),
+			})
+			.refine(
+				(v) => v.name !== undefined || v.description !== undefined,
+				'Supply a new name or description.',
+			),
+		projectResult,
+		'write',
+		'Change a project name or description by ID.',
+		(args) => ({
+			data: {
+				type: 'projects',
+				attributes: { name: args.name, description: args.description },
+			},
+		}),
+	),
+	'workspaces.create': mutation(
+		'workspaces.create',
+		'POST',
+		'/api/v2/organizations/{organization}/workspaces',
+		z.strictObject({
+			organization: identifier,
+			name: identifier,
+			description: z.string().optional(),
+			projectId: identifier.optional(),
+		}),
+		workspaceResult,
+		'write',
+		'Create a workspace in an organization.',
+		(args) => ({
+			data: {
+				type: 'workspaces',
+				attributes: { name: args.name, description: args.description },
+				relationships: args.projectId
+					? { project: { data: { type: 'projects', id: args.projectId } } }
+					: undefined,
+			},
+		}),
+	),
+	'workspaces.update': mutation(
+		'workspaces.update',
+		'PATCH',
+		'/api/v2/workspaces/{workspaceId}',
+		z
+			.strictObject({
+				workspaceId: identifier,
+				name: identifier.optional(),
+				description: z.string().optional(),
+			})
+			.refine(
+				(v) => v.name !== undefined || v.description !== undefined,
+				'Supply a new name or description.',
+			),
+		workspaceResult,
+		'write',
+		'Change a workspace name or description by ID.',
+		(args) => ({
+			data: {
+				type: 'workspaces',
+				attributes: { name: args.name, description: args.description },
+			},
+		}),
+	),
+	'projects.delete': mutation(
+		'projects.delete',
+		'DELETE',
+		'/api/v2/projects/{projectId}',
+		z.strictObject({ projectId: identifier }),
+		z.object({ status: z.literal(204) }),
+		'destructive',
+		'Delete a project containing no workspaces or stacks.',
+	),
+	'workspaces.safeDelete': mutation(
+		'workspaces.safeDelete',
+		'POST',
+		'/api/v2/workspaces/{workspaceId}/actions/safe-delete',
+		z.strictObject({ workspaceId: identifier }),
+		z.object({ status: z.literal(204) }),
+		'destructive',
+		'Delete an empty workspace. HCP Terraform refuses this action when the workspace still manages resources.',
+	),
+
 	'organizations.list': operation(
 		'organizations.list',
 		'GET',
@@ -236,10 +398,16 @@ export const terraformEndpoints = {
 		get: operations['organizations.get'].endpoint,
 	},
 	projects: {
+		create: operations['projects.create'].endpoint,
+		update: operations['projects.update'].endpoint,
+		delete: operations['projects.delete'].endpoint,
 		list: operations['projects.list'].endpoint,
 		get: operations['projects.get'].endpoint,
 	},
 	workspaces: {
+		create: operations['workspaces.create'].endpoint,
+		update: operations['workspaces.update'].endpoint,
+		safeDelete: operations['workspaces.safeDelete'].endpoint,
 		list: operations['workspaces.list'].endpoint,
 		get: operations['workspaces.get'].endpoint,
 		byName: operations['workspaces.byName'].endpoint,
