@@ -97,6 +97,12 @@ describe('dictionary endpoints', () => {
 		expect(mockRequest).toHaveBeenCalled();
 	});
 
+	it('accepts a decomposed accented word', async () => {
+		mockRequest.mockResolvedValue([]);
+		await calls().words.define(ctx(), { word: 'cafe\u0301' });
+		expect(mockRequest).toHaveBeenCalled();
+	});
+
 	it('rejects a word with a slash', async () => {
 		await expect(calls().words.define(ctx(), { word: '../x' })).rejects.toThrow(
 			'word is invalid',

@@ -18,7 +18,7 @@ const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
 const WORD = /^[\p{L}\p{N}][\p{L}\p{N}' .-]{0,63}$/u;
 
 export function dictionaryWord(value: string): string {
-	const word = value.trim().toLowerCase();
+	const word = value.normalize('NFC').trim().toLowerCase();
 	if (!WORD.test(word)) throw new Error('word is invalid');
 	return word;
 }
