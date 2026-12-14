@@ -238,7 +238,9 @@ function guard<T>(
 			if (next.continue === false) return next;
 			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
 			const request = { ...args, payload: next.args.payload };
-			if (next.ctx.key === signingKey) verified.add(request);
+			// Hub authentication does not depend on the provider signing key.
+			if (args.hubVerified === true || next.ctx.key === signingKey)
+				verified.add(request);
 			return { ...next, args: request };
 		},
 	};
