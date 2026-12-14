@@ -252,8 +252,8 @@ async function deliveryAccountId(
 	ctx: SurgeContext,
 	id: string,
 ): Promise<string | undefined> {
-	if (!ctx.database || (await ctx.keys?.get_webhook_account_id()) !== id)
-		return undefined;
+	if (!ctx.database) return undefined;
+	const stored = async () => (await ctx.keys?.get_webhook_account_id()) === id;
 	const accounts = ctx.database.db
 		.selectFrom('corsair_accounts as a')
 		.innerJoin('corsair_integrations as i', 'i.id', 'a.integration_id')
@@ -267,14 +267,21 @@ async function deliveryAccountId(
 		'hasExplicitAccount' in ctx && ctx.hasExplicitAccount === false;
 	if (!resolve) {
 		// Without a mapping, require exactly one Surge account across all tenants.
-		const rows = await accounts.limit(2).execute();
-		const only = rows[0];
-		if (rows.length !== 1 || !only || only.tenant_id !== tenant)
-			return undefined;
-		return unscoped || only.id === (await ctx.$getAccountId())
-			? only.id
-			: undefined;
+		const sole = async () => {
+			const rows = await accounts.limit(2).execute();
+			const only = rows[0];
+			return rows.length === 1 && only?.tenant_id === tenant
+				? only.id
+				: undefined;
+		};
+		// The key read names no row. Finding the same sole row before and after
+		// it ties the stored Surge account ID to that row across a reconnect.
+		const only = await sole();
+		if (!only || !(await stored())) return undefined;
+		if (!unscoped && only !== (await ctx.$getAccountId())) return undefined;
+		return (await sole()) === only ? only : undefined;
 	}
+	if (!(await stored())) return undefined;
 	const mapped = await resolve(id);
 	if (!mapped) return undefined;
 	if (!unscoped)
@@ -300,6 +307,10 @@ export const webhookContract = {
 // Hub-verified requests have no plugin-side account lookup.
 const verified = new WeakMap<WebhookRequest, string | null>();
 
+// A refusal from the guard, returned as is: a second lookup could accept the
+// delivery after skipping the caller's before hook.
+const refused = new WeakMap<WebhookRequest, WebhookResponse>();
+
 // A retained client's unscoped resolver can cache a deleted row. Keep the
 // accepted row private to this response, even for an after-only hook.
 const deliveryRows = new WeakMap<WebhookResponse, string>();
@@ -320,6 +331,11 @@ function receiver<T>(
 		// Hub can identify the plugin and remove the provider signature before routing.
 		match: (request) => actionOf(request.body) === action,
 		handler: async (ctx, request): Promise<WebhookResponse<T>> => {
+			const refusal = refused.get(request);
+			if (refusal) {
+				refused.delete(request);
+				return { ...refusal, data: undefined };
+			}
 			const accepted = verified.get(request);
 			verified.delete(request);
 			const fromHook = accepted !== undefined;
@@ -504,9 +520,13 @@ function guard<T>(
 			before &&
 			(async (ctx: SurgeContext, args: WebhookRequest<T>) => {
 				// Core invokes before first. These receivers only authenticate and parse.
-				// On failure, let the normal handler return its original 401 or 400.
+				// On failure, the handler returns this 401, 400 or 403 without a second lookup.
 				const result = await receiver.handler(ctx, args);
-				if (!result.success || result.data === undefined) return { ctx, args };
+				if (!result.success || result.data === undefined) {
+					const request = { ...args };
+					refused.set(request, result);
+					return { ctx, args: request };
+				}
 
 				const next = await before(hookContext(ctx, result), {
 					...args,
@@ -518,7 +538,13 @@ function guard<T>(
 				const request = { ...args, payload: next.args.payload };
 				// This internal request was authenticated before the hook changed its working key.
 				verified.set(request, deliveryRows.get(result) ?? null);
-				return { ...next, args: request };
+				// The hook saw the pinned row. Recheck against the live binding so a
+				// reconnect during the hook fails closed instead of passing a stale mapping.
+				return {
+					...next,
+					ctx: { ...next.ctx, $getAccountId: ctx.$getAccountId },
+					args: request,
+				};
 			}),
 	};
 }

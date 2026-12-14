@@ -1,6 +1,11 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
-import { createCorsair } from 'corsair/core';
+import {
+	createCorsair,
+	decryptConfig,
+	decryptDEK,
+	encryptConfig,
+} from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { surge } from './index';
 import { matchWebhook, surgeWebhookSchemas, webhookContract } from './webhooks';
@@ -475,6 +480,197 @@ it('does not switch the accepted account between before and after', async () => 
 		expect(await deliver()).toMatchObject({ success: true });
 		expect(before.mock.calls).toEqual([['surge-account'], [replacement]]);
 		expect(after.mock.calls).toEqual([[replacement, 'verified']]);
+	} finally {
+		cleanup();
+	}
+});
+
+it('returns the first refusal instead of running only the after hook on a second lookup', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'surge');
+		const row = (
+			await db
+				.selectFrom('corsair_accounts')
+				.select('id')
+				.executeTakeFirstOrThrow()
+		).id;
+		let lookups = 0;
+		const before = jest.fn(),
+			after = jest.fn();
+		const app = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			plugins: [
+				surge({
+					// The mapping appears between the guard's lookup and a retry.
+					resolveWebhookAccount: () => (lookups++ === 0 ? null : row),
+					webhookHooks: {
+						call: {
+							ended: {
+								async before(ctx, args) {
+									before(await ctx.$getAccountId());
+									return { ctx, args };
+								},
+								async after(ctx) {
+									after(await ctx.$getAccountId());
+								},
+							},
+						},
+					},
+				}),
+			],
+		});
+		await app.surge.keys.issue_new_dek();
+		await app.surge.keys.set_webhook_signature(secret);
+		await app.surge.keys.set_webhook_account_id('acct_1');
+		const req = signed(JSON.stringify(payload));
+		const deliver = async () =>
+			(await processWebhook(app, req.headers, req.rawBody)).response;
+		expect(await deliver()).toMatchObject({ success: false, statusCode: 403 });
+		expect(lookups).toBe(1);
+		expect(before).not.toHaveBeenCalled();
+		expect(after).not.toHaveBeenCalled();
+		expect(await deliver()).toMatchObject({ success: true });
+		expect(before.mock.calls).toEqual([[row]]);
+		expect(after.mock.calls).toEqual([[row]]);
+	} finally {
+		cleanup();
+	}
+});
+
+it('rechecks a scoped delivery against the live binding after a reconnect during the hook', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'surge');
+		const kek = Buffer.alloc(32, 7).toString('base64');
+		const original = (
+			await db
+				.selectFrom('corsair_accounts')
+				.select('id')
+				.executeTakeFirstOrThrow()
+		).id;
+		const replacement = 'reconnected-row';
+		let mapping = original;
+		const before = jest.fn(),
+			after = jest.fn();
+		const app = createCorsair({
+			database: db,
+			kek,
+			multiTenancy: true,
+			multiAccount: true,
+			plugins: [
+				surge({
+					resolveWebhookAccount: () => mapping,
+					webhookHooks: {
+						call: {
+							ended: {
+								async before(ctx, args) {
+									const id = await ctx.$getAccountId();
+									before(id);
+									if (id !== replacement)
+										// The same named account reconnects as a new row.
+										await db
+											.updateTable('corsair_accounts')
+											.set({ id: replacement })
+											.where('id', '=', id)
+											.execute();
+									return { ctx, args, passToAfter: 'kept' };
+								},
+								async after(ctx, _response, marker) {
+									after(await ctx.$getAccountId(), marker);
+								},
+							},
+						},
+					},
+				}),
+			],
+		});
+		const keys = app.withTenant('default').surge.keys;
+		await keys.issue_new_dek();
+		await keys.set_webhook_signature(secret);
+		await keys.set_webhook_account_id('acct_1');
+		// Name the account so a scoped client follows it to the reconnected row.
+		const stored = await db
+			.selectFrom('corsair_accounts')
+			.select(['config', 'dek'])
+			.where('id', '=', original)
+			.executeTakeFirstOrThrow();
+		const dek = await decryptDEK(stored.dek as string, kek);
+		const config =
+			typeof stored.config === 'string'
+				? JSON.parse(stored.config)
+				: stored.config;
+		const plain = await decryptConfig(config, dek);
+		await db
+			.updateTable('corsair_accounts')
+			.set({
+				config: await encryptConfig({ ...plain, account_ref: 'team' }, dek),
+			})
+			.where('id', '=', original)
+			.execute();
+		const scoped = app.withTenant('default', { accounts: { surge: 'team' } });
+		const req = signed(JSON.stringify(payload));
+		const deliver = async () =>
+			(await processWebhook(scoped, req.headers, req.rawBody)).response;
+		// The resolver still maps the signed account to the deleted row.
+		expect(await deliver()).toMatchObject({ success: false, statusCode: 403 });
+		expect(after).not.toHaveBeenCalled();
+		mapping = replacement;
+		expect(await deliver()).toMatchObject({ success: true });
+		expect(before.mock.calls).toEqual([[original], [replacement]]);
+		expect(after.mock.calls).toEqual([[replacement, 'kept']]);
+	} finally {
+		cleanup();
+	}
+});
+
+it('ties the stored Surge account ID to the sole row that receives the delivery', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'surge');
+		const app = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 7).toString('base64'),
+			plugins: [surge()],
+		});
+		const keys = app.surge.keys;
+		await keys.issue_new_dek();
+		await keys.set_webhook_signature(secret);
+		await keys.set_webhook_account_id('acct_1');
+		const original = await db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.executeTakeFirstOrThrow();
+		const read = keys.get_webhook_account_id.bind(keys);
+		let swap = true;
+		// A reconnect to another Surge account lands right after the stored ID is read.
+		jest.spyOn(keys, 'get_webhook_account_id').mockImplementation(async () => {
+			const value = await read();
+			if (swap) {
+				swap = false;
+				await db
+					.deleteFrom('corsair_accounts')
+					.where('id', '=', original.id)
+					.execute();
+				await db
+					.insertInto('corsair_accounts')
+					.values({ ...original, id: 'other-surge-account' })
+					.execute();
+			}
+			return value;
+		});
+		const req = signed(JSON.stringify(payload));
+		expect(
+			(await processWebhook(app, req.headers, req.rawBody)).response,
+		).toMatchObject({ success: false, statusCode: 403 });
+		// A fresh delivery checks the replacement's own stored ID.
+		const deliver = async () =>
+			(await processWebhook(app, req.headers, req.rawBody)).response;
+		await keys.set_webhook_account_id('acct_2');
+		expect(await deliver()).toMatchObject({ success: false, statusCode: 403 });
+		await keys.set_webhook_account_id('acct_1');
+		expect(await deliver()).toMatchObject({ success: true });
 	} finally {
 		cleanup();
 	}
