@@ -1,0 +1,1315 @@
+---
+title: "Hireflix API reference"
+sidebarTitle: "API"
+description: "API reference for the Hireflix plugin in Corsair: every `hireflix.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the account and company for the current key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  id: string,
+  name: string,
+  company: {
+    id: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Interviews
+
+### comment
+
+`interviews.comment`
+
+Add a review comment to an interview.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.interviews.comment({ interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa', comment: 'Review sample work.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+| `comment` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentInterview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="commentInterview full type">
+
+```text
+{
+  id: string,
+  comments: {
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`interviews.delete`
+
+Permanently delete one interview.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.interviews.delete({ interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteInterview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deleteInterview full type">
+
+```text
+{
+  deletedInterviewId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### discard
+
+`interviews.discard`
+
+Discard the interview and return its new stage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.interviews.discard({ interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discardInterview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discardInterview full type">
+
+```text
+{
+  id: string,
+  stage: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`interviews.get`
+
+Read interview stage, step results, latest videos and available transcripts.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.interviews.get({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="interview full type">
+
+```text
+{
+  id: string,
+  stage: string,
+  stepExecutions: {
+    id?: string,
+    status?: string | null,
+    latestAnswer?: {
+      video?: {
+        url?: string | null,
+        durationInSeconds?: number | null,
+        transcription?: {
+          languageCode?: string | null,
+          text?: string | null,
+          vttSubtitles?: string | null
+        } | null
+      } | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### invite
+
+`interviews.invite`
+
+Invite a candidate to a position. Notifications are sent unless explicitly disabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.interviews.invite({
+	positionId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	email: 'candidate@example.org',
+	firstName: 'Sam',
+	disableNotifications: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `firstName` | `string` | Yes | — |
+| `lastName` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `disableNotifications` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inviteCandidateToInterview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inviteCandidateToInterview full type">
+
+```text
+{
+  id: string,
+  urls: {
+    public: string,
+    short?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`interviews.list`
+
+Page through interviews for a position until the results array is empty.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.interviews.list({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa', lastCursor: '', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `lastCursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  interviewList: {
+    lastCursor: string | null,
+    results: {
+      id: string,
+      stage: string,
+      candidate?: {
+        firstName?: string | null,
+        lastName?: string | null,
+        email?: string | null
+      } | null
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### score
+
+`interviews.score`
+
+Set a score in half-point increments or pass null to clear the score.
+
+**Risk:** `write`
+
+```ts
+await corsair.hireflix.api.interviews.score({ interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa', score: 4.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+| `score` | `number \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scoreInterview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="scoreInterview full type">
+
+```text
+{
+  id: string,
+  score: {
+    value: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### share
+
+`interviews.share`
+
+Create a temporary external link to the interview.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.interviews.share({ interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa', durationInDays: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+| `durationInDays` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareInterview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shareInterview full type">
+
+```text
+{
+  id: string,
+  externalLink: {
+    url: string,
+    expires: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### shortlist
+
+`interviews.shortlist`
+
+Shortlist the interview and return its new stage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.interviews.shortlist({ interviewId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shortlistInterview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shortlistInterview full type">
+
+```text
+{
+  id: string,
+  stage: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### tracking
+
+`interviews.tracking`
+
+Read invitation delivery, open and click history.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.interviews.tracking({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interview` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="interview full type">
+
+```text
+{
+  id: string,
+  trackingHistory: {
+    channel: string,
+    event: string,
+    date: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Positions
+
+### archive
+
+`positions.archive`
+
+Archive a position and keep past interviews.
+
+**Risk:** `write`
+
+```ts
+await corsair.hireflix.api.positions.archive({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivePosition` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="archivePosition full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    tags?: string[] | null,
+    archivedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`positions.create`
+
+Create a position with video questions, recording limits and an optional outro.
+
+**Risk:** `write`
+
+```ts
+await corsair.hireflix.api.positions.create({
+	input: {
+		name: 'Designer',
+		steps: [{
+			QA: {
+				title: 'Describe a recent project',
+				answerFormat: {
+					video: {},
+				},
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name: string,
+  tags?: string[],
+  steps: {
+    QA: {
+      title: string,
+      description?: string,
+      answerFormat: {
+        video: {
+          maxDurationSeconds?: number,
+          timeToThinkSeconds?: number,
+          numAllowedRetakes?: number
+        }
+      }
+    }
+  }[],
+  outro?: {
+    title: string,
+    subtitle: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createPosition` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="createPosition full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    tags?: string[] | null,
+    archivedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`positions.delete`
+
+Permanently delete a position.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.positions.delete({ positionId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletePosition` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deletePosition full type">
+
+```text
+{
+  data: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`positions.get`
+
+Get one position by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.positions.get({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  id: string,
+  name: string,
+  tags?: string[] | null,
+  archivedAtISO?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`positions.list`
+
+List accessible positions with tags and archive times.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.positions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="positions full type">
+
+```text
+{
+  id: string,
+  name: string,
+  tags?: string[] | null,
+  archivedAtISO?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`positions.update`
+
+Rename a position and optionally change its tags and visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.positions.update({
+	positionId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	name: 'Designer',
+	tags: ['design'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tags` | `string[]` | No | — |
+| `public` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatePosition` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updatePosition full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    tags?: string[] | null,
+    archivedAtISO?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### clone
+
+`templates.clone`
+
+Clone an existing email template with a new name.
+
+**Risk:** `write`
+
+```ts
+await corsair.hireflix.api.templates.clone({ templateId: 'aaaaaaaaaaaaaaaaaaaaaaaa', name: 'Welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloneTemplate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cloneTemplate full type">
+
+```text
+{
+  id: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`templates.get`
+
+Read a notification template with its subject and body.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.templates.get({ templateId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  get: {
+    id: string,
+    name: string,
+    template: {
+      subject: JsonValue,
+      body: JsonValue
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+List email templates and their default flags.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  list: {
+    id: string,
+    name: string,
+    isDefault?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`templates.update`
+
+Replace an email template using the editor block format.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.templates.update({
+	input: {
+		id: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+		name: 'Welcome',
+		subject: {
+			blocks: [],
+			entityMap: {},
+		},
+		body: {
+			blocks: [],
+			entityMap: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  name: string,
+  subject: {
+    blocks: Record<string, JsonValue>[],
+    entityMap: Record<string, JsonValue>
+  },
+  body: {
+    blocks: Record<string, JsonValue>[],
+    entityMap: Record<string, JsonValue>
+  },
+  replyTo?: {
+    enabled: boolean,
+    email: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateEmailTemplate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updateEmailTemplate full type">
+
+```text
+{
+  id: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Send selected interview events to an HTTPS destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.webhooks.create({
+	url: 'https://example.org/events',
+	events: ['INTERVIEW_FINISH'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `events` | `(INTERVIEW_CREATE \| INTERVIEW_DELETE \| INTERVIEW_FINISH \| INTERVIEW_RESUBMITTED \| INTERVIEW_SCORE_UPDATED \| INTERVIEW_STATUS_CHANGE)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createWebhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="createWebhook full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.webhooks.delete({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteWebhook` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Read one webhook subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.webhooks.get({ id: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  get: {
+    id: string,
+    url: string,
+    events: string[],
+    active: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List webhook subscriptions without retrieving signing keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  list: {
+    id: string,
+    url: string,
+    events: string[],
+    active: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### logs
+
+`webhooks.logs`
+
+Inspect delivery status and time without candidate payloads.
+
+**Risk:** `read`
+
+```ts
+await corsair.hireflix.api.webhooks.logs({ webhookId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  logs: {
+    id: string,
+    date: number,
+    status: string,
+    emitter: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Change the URL, event selection and active state for a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hireflix.api.webhooks.update({
+	id: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	url: 'https://example.org/events',
+	events: ['INTERVIEW_FINISH'],
+	active: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `events` | `(INTERVIEW_CREATE \| INTERVIEW_DELETE \| INTERVIEW_FINISH \| INTERVIEW_RESUBMITTED \| INTERVIEW_SCORE_UPDATED \| INTERVIEW_STATUS_CHANGE)[]` | Yes | — |
+| `active` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateWebhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updateWebhook full type">
+
+```text
+{
+  id: string,
+  url: string,
+  events: string[],
+  active: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
