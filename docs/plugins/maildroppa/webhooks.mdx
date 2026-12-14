@@ -1,0 +1,661 @@
+---
+title: "Maildroppa webhooks"
+sidebarTitle: "Webhooks"
+description: "Maildroppa incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Maildroppa plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/maildroppa/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `form`
+  - `submitted` (`form.submitted`)
+- `subscriber`
+  - `created` (`subscriber.created`)
+  - `tagAdded` (`subscriber.tagAdded`)
+  - `tagRemoved` (`subscriber.tagRemoved`)
+  - `unsubscribed` (`subscriber.unsubscribed`)
+  - `updated` (`subscriber.updated`)
+- `webhook`
+  - `test` (`webhook.test`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Form
+
+### Submitted
+
+`form.submitted`
+
+Receive the signed form.submitted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `form.submitted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `schema_version` | `1` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `livemode` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber?: {
+    id: string,
+    status?: string | null
+  } | null,
+  tag?: {
+    id: string
+  } | null,
+  form?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: form.submitted,
+  id: string,
+  schema_version: 1,
+  created_at: string,
+  livemode: boolean,
+  data: {
+    subscriber?: {
+      id: string,
+      status?: string | null
+    } | null,
+    tag?: {
+      id: string
+    } | null,
+    form?: {
+      id: string
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+maildroppa({
+    webhookHooks: {
+        form: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriber
+
+### Created
+
+`subscriber.created`
+
+Receive the signed subscriber.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.created` | Yes | — |
+| `id` | `string` | Yes | — |
+| `schema_version` | `1` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `livemode` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber?: {
+    id: string,
+    status?: string | null
+  } | null,
+  tag?: {
+    id: string
+  } | null,
+  form?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.created,
+  id: string,
+  schema_version: 1,
+  created_at: string,
+  livemode: boolean,
+  data: {
+    subscriber?: {
+      id: string,
+      status?: string | null
+    } | null,
+    tag?: {
+      id: string
+    } | null,
+    form?: {
+      id: string
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+maildroppa({
+    webhookHooks: {
+        subscriber: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Added
+
+`subscriber.tagAdded`
+
+Receive the signed subscriber.tag_added event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.tag_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `schema_version` | `1` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `livemode` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber?: {
+    id: string,
+    status?: string | null
+  } | null,
+  tag?: {
+    id: string
+  } | null,
+  form?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.tag_added,
+  id: string,
+  schema_version: 1,
+  created_at: string,
+  livemode: boolean,
+  data: {
+    subscriber?: {
+      id: string,
+      status?: string | null
+    } | null,
+    tag?: {
+      id: string
+    } | null,
+    form?: {
+      id: string
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+maildroppa({
+    webhookHooks: {
+        subscriber: {
+            tagAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Removed
+
+`subscriber.tagRemoved`
+
+Receive the signed subscriber.tag_removed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.tag_removed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `schema_version` | `1` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `livemode` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber?: {
+    id: string,
+    status?: string | null
+  } | null,
+  tag?: {
+    id: string
+  } | null,
+  form?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.tag_removed,
+  id: string,
+  schema_version: 1,
+  created_at: string,
+  livemode: boolean,
+  data: {
+    subscriber?: {
+      id: string,
+      status?: string | null
+    } | null,
+    tag?: {
+      id: string
+    } | null,
+    form?: {
+      id: string
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+maildroppa({
+    webhookHooks: {
+        subscriber: {
+            tagRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsubscribed
+
+`subscriber.unsubscribed`
+
+Receive the signed subscriber.unsubscribed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.unsubscribed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `schema_version` | `1` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `livemode` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber?: {
+    id: string,
+    status?: string | null
+  } | null,
+  tag?: {
+    id: string
+  } | null,
+  form?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.unsubscribed,
+  id: string,
+  schema_version: 1,
+  created_at: string,
+  livemode: boolean,
+  data: {
+    subscriber?: {
+      id: string,
+      status?: string | null
+    } | null,
+    tag?: {
+      id: string
+    } | null,
+    form?: {
+      id: string
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+maildroppa({
+    webhookHooks: {
+        subscriber: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`subscriber.updated`
+
+Receive the signed subscriber.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriber.updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `schema_version` | `1` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `livemode` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber?: {
+    id: string,
+    status?: string | null
+  } | null,
+  tag?: {
+    id: string
+  } | null,
+  form?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: subscriber.updated,
+  id: string,
+  schema_version: 1,
+  created_at: string,
+  livemode: boolean,
+  data: {
+    subscriber?: {
+      id: string,
+      status?: string | null
+    } | null,
+    tag?: {
+      id: string
+    } | null,
+    form?: {
+      id: string
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+maildroppa({
+    webhookHooks: {
+        subscriber: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhook
+
+### Test
+
+`webhook.test`
+
+Receive the signed webhook.test event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `webhook.test` | Yes | — |
+| `id` | `string` | Yes | — |
+| `schema_version` | `1` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `livemode` | `boolean` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber?: {
+    id: string,
+    status?: string | null
+  } | null,
+  tag?: {
+    id: string
+  } | null,
+  form?: {
+    id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: webhook.test,
+  id: string,
+  schema_version: 1,
+  created_at: string,
+  livemode: boolean,
+  data: {
+    subscriber?: {
+      id: string,
+      status?: string | null
+    } | null,
+    tag?: {
+      id: string
+    } | null,
+    form?: {
+      id: string
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+maildroppa({
+    webhookHooks: {
+        webhook: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

@@ -1,0 +1,615 @@
+---
+title: "Maildroppa API: Segments"
+sidebarTitle: "Segments"
+description: "Maildroppa API reference for Segments: 7 `maildroppa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maildroppa API reference](/plugins/maildroppa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`segments.count`
+
+Count segment subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.segments.count({ segmentId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberCount` | `number` | Yes | — |
+
+
+
+---
+
+## create
+
+`segments.create`
+
+Create a segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.maildroppa.api.segments.create({
+	body: {
+		name: 'Weekly updates',
+		expression: {
+			conditionGroups: [{
+				conditions: [{
+					subjectType: 'FIELD',
+					fieldRef: { type: 'BUILT_IN', builtInField: 'FIRST_NAME' },
+					operator: 'TEXT_CONTAINS',
+					operand: { kind: 'TEXT', text: 'Ann' },
+				}],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  expression: {
+    conditionGroups: {
+      conditions: {
+        subjectType: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES,
+        fieldRef?: Record<string, JsonValue> | null,
+        operator: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED,
+        operand?: {
+          kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE,
+          text?: string | null,
+          number?: number | null,
+          date?: string | null,
+          optionIds?: string[],
+          segmentId?: string | null,
+          purchase?: {
+            sourceId?: string | null,
+            scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP,
+            products?: {
+              productId?: string,
+              variantId?: string
+            }[],
+            groupId?: string,
+            period?: {
+              kind?: LAST_DAYS | DATE_RANGE,
+              days?: number,
+              from?: string,
+              to?: string
+            },
+            count?: number,
+            currency?: string,
+            amount?: number,
+            couponCode?: string,
+            timeZoneId?: string
+          } | null
+        }
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `expression` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expression full type">
+
+```text
+{
+  conditionGroups?: {
+    conditions?: {
+      subjectType?: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES | null,
+      fieldRef?: Record<string, JsonValue> | null,
+      operator?: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED | null,
+      operand?: {
+        kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE | null,
+        text?: string | null,
+        number?: number | null,
+        date?: string | null,
+        optionIds?: string[] | null,
+        segmentId?: string | null,
+        purchase?: {
+          sourceId?: string | null,
+          scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP | null,
+          products?: {
+            productId?: string | null,
+            variantId?: string | null
+          }[] | null,
+          groupId?: string | null,
+          period?: {
+            kind?: LAST_DAYS | DATE_RANGE | null,
+            days?: number | null,
+            from?: string | null,
+            to?: string | null
+          } | null,
+          count: number,
+          currency?: string | null,
+          amount?: number | null,
+          couponCode?: string | null,
+          timeZoneId?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete a segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maildroppa.api.segments.delete({ segmentId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Retrieve a segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.segments.get({ segmentId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `expression` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expression full type">
+
+```text
+{
+  conditionGroups?: {
+    conditions?: {
+      subjectType?: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES | null,
+      fieldRef?: Record<string, JsonValue> | null,
+      operator?: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED | null,
+      operand?: {
+        kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE | null,
+        text?: string | null,
+        number?: number | null,
+        date?: string | null,
+        optionIds?: string[] | null,
+        segmentId?: string | null,
+        purchase?: {
+          sourceId?: string | null,
+          scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP | null,
+          products?: {
+            productId?: string | null,
+            variantId?: string | null
+          }[] | null,
+          groupId?: string | null,
+          period?: {
+            kind?: LAST_DAYS | DATE_RANGE | null,
+            days?: number | null,
+            from?: string | null,
+            to?: string | null
+          } | null,
+          count: number,
+          currency?: string | null,
+          amount?: number | null,
+          couponCode?: string | null,
+          timeZoneId?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+Retrieve all segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.segments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  expression?: {
+    conditionGroups?: {
+      conditions?: {
+        subjectType?: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES | null,
+        fieldRef?: Record<string, JsonValue> | null,
+        operator?: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED | null,
+        operand?: {
+          kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE | null,
+          text?: string | null,
+          number?: number | null,
+          date?: string | null,
+          optionIds?: string[] | null,
+          segmentId?: string | null,
+          purchase?: {
+            sourceId?: string | null,
+            scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP | null,
+            products?: {
+              productId?: string | null,
+              variantId?: string | null
+            }[] | null,
+            groupId?: string | null,
+            period?: {
+              kind?: LAST_DAYS | DATE_RANGE | null,
+              days?: number | null,
+              from?: string | null,
+              to?: string | null
+            } | null,
+            count: number,
+            currency?: string | null,
+            amount?: number | null,
+            couponCode?: string | null,
+            timeZoneId?: string | null
+          } | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`segments.preview`
+
+Preview a segment expression.
+
+**Risk:** `read`
+
+```ts
+await corsair.maildroppa.api.segments.preview({
+	body: {
+		conditionGroups: [{
+			conditions: [{
+				subjectType: 'FIELD',
+				fieldRef: { type: 'BUILT_IN', builtInField: 'FIRST_NAME' },
+				operator: 'TEXT_CONTAINS',
+				operand: { kind: 'TEXT', text: 'Ann' },
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conditionGroups: {
+    conditions: {
+      subjectType: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES,
+      fieldRef?: Record<string, JsonValue> | null,
+      operator: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED,
+      operand?: {
+        kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE,
+        text?: string | null,
+        number?: number | null,
+        date?: string | null,
+        optionIds?: string[],
+        segmentId?: string | null,
+        purchase?: {
+          sourceId?: string | null,
+          scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP,
+          products?: {
+            productId?: string,
+            variantId?: string
+          }[],
+          groupId?: string,
+          period?: {
+            kind?: LAST_DAYS | DATE_RANGE,
+            days?: number,
+            from?: string,
+            to?: string
+          },
+          count?: number,
+          currency?: string,
+          amount?: number,
+          couponCode?: string,
+          timeZoneId?: string
+        } | null
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matchingCount` | `number \| null` | No | — |
+| `unknownCount` | `number \| null` | No | — |
+| `reachableCount` | `number \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `captureScopes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  firstName?: string | null,
+  subscriberStatus?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="captureScopes full type">
+
+```text
+{
+  sourceId?: string | null,
+  sourceName?: string | null,
+  timeZone?: string | null,
+  capturedOrdersFromUtc?: string | null,
+  capturedOrdersToUtc?: string | null,
+  baselineOpen?: boolean | null,
+  attributionStartedAtUtc?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Update a segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.maildroppa.api.segments.update({
+	segmentId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		name: 'Weekly updates',
+		expression: {
+			conditionGroups: [{
+				conditions: [{
+					subjectType: 'FIELD',
+					fieldRef: { type: 'BUILT_IN', builtInField: 'FIRST_NAME' },
+					operator: 'TEXT_CONTAINS',
+					operand: { kind: 'TEXT', text: 'Ann' },
+				}],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  expression: {
+    conditionGroups: {
+      conditions: {
+        subjectType: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES,
+        fieldRef?: Record<string, JsonValue> | null,
+        operator: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED,
+        operand?: {
+          kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE,
+          text?: string | null,
+          number?: number | null,
+          date?: string | null,
+          optionIds?: string[],
+          segmentId?: string | null,
+          purchase?: {
+            sourceId?: string | null,
+            scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP,
+            products?: {
+              productId?: string,
+              variantId?: string
+            }[],
+            groupId?: string,
+            period?: {
+              kind?: LAST_DAYS | DATE_RANGE,
+              days?: number,
+              from?: string,
+              to?: string
+            },
+            count?: number,
+            currency?: string,
+            amount?: number,
+            couponCode?: string,
+            timeZoneId?: string
+          } | null
+        }
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `expression` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expression full type">
+
+```text
+{
+  conditionGroups?: {
+    conditions?: {
+      subjectType?: FIELD | TAGS | TOPICS | SEGMENT | PURCHASES | null,
+      fieldRef?: Record<string, JsonValue> | null,
+      operator?: RESPONDED_WITHIN_DAYS | NO_RESPONSE_FOR_DAYS | DELIVERED_WITHOUT_RESPONSE_AT_LEAST | TEXT_EQUALS | TEXT_NOT_EQUALS | TEXT_EQUALS_IGNORE_CASE | TEXT_STARTS_WITH | TEXT_ENDS_WITH | TEXT_CONTAINS | NUMBER_EQUALS | NUMBER_NOT_EQUALS | NUMBER_GREATER_THAN | NUMBER_LESS_THAN | NUMBER_GREATER_OR_EQUAL | NUMBER_LESS_OR_EQUAL | DATE_EQUALS | DATE_NOT_EQUALS | DATE_BEFORE | DATE_AFTER | DATE_BEFORE_OR_EQUAL | DATE_EQUAL_OR_AFTER | BOOLEAN_IS_TRUE | BOOLEAN_IS_FALSE | OPTION_IS_ANY_OF | OPTION_IS_NONE_OF | OPTION_CONTAINS_ANY | OPTION_CONTAINS_NONE | TOPIC_OPTED_OUT | CONTAINED_IN | NOT_CONTAINED_IN | IS_EMPTY | IS_NOT_EMPTY | PURCHASED | NOT_PURCHASED | PURCHASE_COUNT_AT_LEAST | PURCHASE_COUNT_AT_MOST | PURCHASE_COUNT_EQUALS | FIRST_PURCHASE_IN_PERIOD | LAST_PURCHASE_IN_PERIOD | LAST_PURCHASE_BEFORE_PERIOD | ORDER_VALUE_AT_LEAST | ORDER_VALUE_AT_MOST | COUPON_USED | null,
+      operand?: {
+        kind?: NONE | TEXT | NUMBER | DATE | OPTIONS | SEGMENT | PURCHASE | null,
+        text?: string | null,
+        number?: number | null,
+        date?: string | null,
+        optionIds?: string[] | null,
+        segmentId?: string | null,
+        purchase?: {
+          sourceId?: string | null,
+          scopeKind?: ALL_PRODUCTS | PRODUCTS | VARIANTS | GROUP | null,
+          products?: {
+            productId?: string | null,
+            variantId?: string | null
+          }[] | null,
+          groupId?: string | null,
+          period?: {
+            kind?: LAST_DAYS | DATE_RANGE | null,
+            days?: number | null,
+            from?: string | null,
+            to?: string | null
+          } | null,
+          count: number,
+          currency?: string | null,
+          amount?: number | null,
+          couponCode?: string | null,
+          timeZoneId?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
