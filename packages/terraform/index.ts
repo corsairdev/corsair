@@ -1,12 +1,16 @@
 import type {
+	BeforeHookResult,
 	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	CorsairWebhook,
 	KeyBuilderContext,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	WebhookRequest,
+	WebhookResponse,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
@@ -72,7 +76,7 @@ export function terraform<const T extends TerraformPluginOptions>(
 		hooks: options.hooks,
 		endpoints: terraformEndpoints,
 		webhooks: terraformWebhooks,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: authenticatedHooks(options.webhookHooks),
 		webhookSchemas: terraformWebhookSchemas,
 		endpointMeta: terraformEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof terraformEndpoints
@@ -112,3 +116,64 @@ export {
 	terraformEndpointInputSchemas,
 	terraformEndpointOutputSchemas,
 } from './endpoints/types';
+
+type DeliveryResult<T> = BeforeHookResult<TerraformContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<TerraformContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: TerraformContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: TerraformContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: TerraformContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			return before(ctx, { ...args, payload: result.data });
+		},
+	};
+}
+
+function authenticatedHooks(
+	hooks: TerraformPluginOptions['webhookHooks'],
+): TerraformPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		run: {
+			changed: guard(terraformWebhooks.run.changed, hooks.run?.changed),
+		},
+		notification: {
+			verification: guard(
+				terraformWebhooks.notification.verification,
+				hooks.notification?.verification,
+			),
+		},
+		workspace: {
+			assessment: guard(
+				terraformWebhooks.workspace.assessment,
+				hooks.workspace?.assessment,
+			),
+			destroyReminder: guard(
+				terraformWebhooks.workspace.destroyReminder,
+				hooks.workspace?.destroyReminder,
+			),
+			destroyResults: guard(
+				terraformWebhooks.workspace.destroyResults,
+				hooks.workspace?.destroyResults,
+			),
+		},
+	};
+}
