@@ -2065,3 +2065,129 @@ it('rejects empty bulk selectors and missing event filters', async () => {
 	).rejects.toThrow(/input/);
 	expect(wire).not.toHaveBeenCalled();
 });
+
+// Provider examples in https://docs.didit.me/sessions-api/retrieve-session
+const timeline = {
+	events: [
+		{
+			event_type: 'WORKFLOW_BRANCH_EVALUATED',
+			sent_at: 1789336414007,
+			details: {
+				node_id: 'branch-1',
+				matched_branch_id: null,
+				fallback: true,
+				next_node_id: 'status-1',
+			},
+		},
+	],
+	workflow_terminal_node_id: 'status-1',
+	workflow_version: 2,
+	workflow_type: 'KYC',
+	workflow_version_id: 'v2',
+	features: [{ feature: 'OCR', node_id: 'feature_ocr' }],
+	activity_reviews: [{ comment: 'Reviewed' }],
+	blocklisted: { document: false },
+	cost_breakdown: [
+		{
+			usage_type: 'OCR',
+			price: '0.50',
+			details: {},
+			created_at: '2026-10-01T08:31:04Z',
+		},
+	],
+	session_type: 'HOSTED',
+	api_service: null,
+	has_device_nfc_support: false,
+};
+const history = {
+	resubmissions: [
+		{
+			number: 1,
+			created_at: '2026-10-01T08:31:04.512Z',
+			previous_status: 'In Review',
+			nodes: [{ node_id: 'feature_ocr', feature: 'OCR' }],
+			reasons: { feature_ocr: 'Image blurry' },
+			requested_by: {
+				name: 'Reviewer',
+				email: 'review@example.org',
+				type: 'USER',
+			},
+			results: {
+				id_verifications: [
+					{
+						node_id: 'feature_ocr',
+						status: 'Declined',
+						warnings: [{ risk: 'IMAGE_TOO_BLURRY', log_type: 'error' }],
+					},
+				],
+			},
+		},
+	],
+};
+it.each([
+	['events', timeline],
+	['resubmissions', history],
+	['events,resubmissions', { ...timeline, ...history }],
+] as const)(
+	'preserves the requested session expansion %s',
+	async (include, section) => {
+		const sessionId = 'aa000000-0000-4000-9000-000000000001';
+		const body = {
+			session_id: sessionId,
+			status: 'In Review',
+			id_verifications: [{ node_id: 'feature_ocr', status: 'Approved' }],
+			...section,
+		};
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(body));
+		expect(await api.sessions.get({ sessionId, include })).toEqual(body);
+		expect(
+			new URL(String(wire.mock.calls[0]?.[0])).searchParams.get('include'),
+		).toBe(include);
+	},
+);
+it('retains earlier business results with no event timeline and nullable reviewer fields', async () => {
+	const sessionId = 'aa000000-0000-4000-9000-000000000001';
+	const body = {
+		session_id: sessionId,
+		session_kind: 'business',
+		status: 'Approved',
+		features: ['KYB_DOCUMENTS'],
+		resubmissions: [
+			{
+				number: 1,
+				created_at: '2026-10-01T08:31:04Z',
+				previous_status: 'In Review',
+				nodes: [{ node_id: 'doc', feature: 'KYB_DOCUMENTS' }],
+				reasons: null,
+				requested_by: null,
+				results: {
+					document_verifications: [{ node_id: 'doc', status: 'Declined' }],
+				},
+			},
+		],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(body));
+	expect(
+		await api.sessions.get({ sessionId, include: 'events,resubmissions' }),
+	).toEqual(body);
+});
+it.each([
+	{ events: [{ event_type: 'LOG', sent_at: 'yesterday' }] },
+	{
+		resubmissions: [
+			{ ...history.resubmissions[0], results: { id_verifications: 'bad' } },
+		],
+	},
+])('rejects malformed session history %#', async (section) => {
+	const sessionId = 'aa000000-0000-4000-9000-000000000001';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ session_id: sessionId, status: 'Approved', ...section }),
+		);
+	await expect(
+		api.sessions.get({ sessionId, include: 'events,resubmissions' }),
+	).rejects.toThrow(/response/);
+});

@@ -1535,12 +1535,12 @@ await corsair.didit.api.sessions.delete({ retain_face_embeddings: false, session
 
 `sessions.get`
 
-Read the decision and verification reports for a session.
+Read verification reports and optionally include events, prior submissions or both.
 
 **Risk:** `read`
 
 ```ts
-await corsair.didit.api.sessions.get({ sessionId: 'aa000000-0000-4000-9000-000000000001' });
+await corsair.didit.api.sessions.get({ sessionId: 'aa000000-0000-4000-9000-000000000001', include: 'events,resubmissions' });
 ```
 
 **Input**
@@ -1578,15 +1578,114 @@ await corsair.didit.api.sessions.get({ sessionId: 'aa000000-0000-4000-9000-00000
 | `registry_checks` | `Record<string, JsonValue>[] \| null` | No | — |
 | `key_people_checks` | `Record<string, JsonValue>[] \| null` | No | — |
 | `document_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
-| `reviews` | `Record<string, JsonValue>[] \| null` | No | — |
+| `geolocation_checks` | `Record<string, JsonValue>[] \| null` | No | — |
 | `signatures` | `Record<string, JsonValue>[] \| null` | No | — |
 | `bank_verifications` | `Record<string, JsonValue>[] \| null` | No | — |
 | `document_ai_documents` | `Record<string, JsonValue>[] \| null` | No | — |
 | `questionnaire_responses` | `Record<string, JsonValue>[] \| null` | No | — |
 | `database_validations` | `Record<string, JsonValue>[] \| null` | No | — |
+| `reviews` | `Record<string, JsonValue>[] \| null` | No | — |
+| `resubmissions` | `object[]` | No | — |
+| `features` | `object[] \| null` | No | — |
+| `events` | `object[]` | No | — |
+| `activity_reviews` | `Record<string, JsonValue>[] \| null` | No | — |
+| `blocklisted` | `JsonValue` | No | — |
+| `cost_breakdown` | `object[] \| null` | No | — |
+| `workflow_type` | `string \| null` | No | — |
+| `workflow_version` | `number \| null` | No | — |
+| `workflow_version_id` | `string \| null` | No | — |
+| `workflow_terminal_node_id` | `string \| null` | No | — |
+| `api_service` | `string \| null` | No | — |
+| `session_type` | `string \| null` | No | — |
+| `has_device_nfc_support` | `boolean \| null` | No | — |
 | `metadata` | `JsonValue` | No | — |
 | `decision_trace` | `Record<string, JsonValue> \| null` | No | — |
 | `fraud_check` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resubmissions full type">
+
+```text
+{
+  number: number,
+  created_at: string,
+  previous_status: string,
+  nodes: {
+    node_id: string,
+    feature: string
+  }[],
+  reasons?: Record<string, string> | null,
+  requested_by?: {
+    name?: string | null,
+    email?: string | null,
+    type?: string | null
+  } | null,
+  results: {
+    id_verifications?: Record<string, JsonValue>[] | null,
+    nfc_verifications?: Record<string, JsonValue>[] | null,
+    liveness_checks?: Record<string, JsonValue>[] | null,
+    face_matches?: Record<string, JsonValue>[] | null,
+    phone_verifications?: Record<string, JsonValue>[] | null,
+    email_verifications?: Record<string, JsonValue>[] | null,
+    poa_verifications?: Record<string, JsonValue>[] | null,
+    aml_screenings?: Record<string, JsonValue>[] | null,
+    ip_analyses?: Record<string, JsonValue>[] | null,
+    registry_checks?: Record<string, JsonValue>[] | null,
+    key_people_checks?: Record<string, JsonValue>[] | null,
+    document_verifications?: Record<string, JsonValue>[] | null,
+    geolocation_checks?: Record<string, JsonValue>[] | null,
+    signatures?: Record<string, JsonValue>[] | null,
+    bank_verifications?: Record<string, JsonValue>[] | null,
+    document_ai_documents?: Record<string, JsonValue>[] | null,
+    questionnaire_responses?: Record<string, JsonValue>[] | null,
+    database_validations?: Record<string, JsonValue>[] | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+(string | {
+  feature: string,
+  node_id?: string | null
+})[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  uuid?: string,
+  event_type: string,
+  sent_at: number,
+  created_at?: string,
+  component?: string | null,
+  feature_step?: string | null,
+  step?: string | null,
+  details?: Record<string, JsonValue> | null,
+  ip_address?: string | null,
+  user_agent?: string | null,
+  device_info?: Record<string, JsonValue> | null,
+  file_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="cost_breakdown full type">
+
+```text
+{
+  usage_type: string,
+  price: number | string,
+  details?: JsonValue,
+  created_at: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 

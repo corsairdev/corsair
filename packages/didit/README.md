@@ -43,7 +43,7 @@ pnpm add @corsair-dev/didit
 | `lists.update` | `didit.api.lists.update` | `write` | Rename a list and edit its description. |
 | `sessions.create` | `didit.api.sessions.create` | `destructive` | Start a billable verification and return its private verification link. |
 | `sessions.delete` | `didit.api.sessions.delete` | `destructive` | Permanently delete the session with explicit retention settings. |
-| `sessions.get` | `didit.api.sessions.get` | `read` | Read the decision and verification reports for a session. |
+| `sessions.get` | `didit.api.sessions.get` | `read` | Read verification reports and optionally include events, prior submissions or both. |
 | `sessions.list` | `didit.api.sessions.list` | `read` | Find verification sessions by workflow, time, status, identity and review filters. |
 | `sessions.updateStatus` | `didit.api.sessions.updateStatus` | `destructive` | Approve, decline or request resubmission after human review. |
 | `users.changeStatus` | `didit.api.users.changeStatus` | `destructive` | Change the user lifecycle state. Blocking also updates the blocklist. |

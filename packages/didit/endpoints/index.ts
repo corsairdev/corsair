@@ -131,7 +131,9 @@ const session = z.object({
 	expires_at: z.string().nullish(),
 	environment: z.string().nullish(),
 });
-const decision = session.extend({
+// The earlier results use the same per-feature arrays as the current decision.
+// A resubmission contains only the steps that the reviewer sent back.
+const reports = {
 	id_verifications: z.array(record).nullish(),
 	nfc_verifications: z.array(record).nullish(),
 	liveness_checks: z.array(record).nullish(),
@@ -144,12 +146,76 @@ const decision = session.extend({
 	registry_checks: z.array(record).nullish(),
 	key_people_checks: z.array(record).nullish(),
 	document_verifications: z.array(record).nullish(),
-	reviews: z.array(record).nullish(),
+	geolocation_checks: z.array(record).nullish(),
 	signatures: z.array(record).nullish(),
 	bank_verifications: z.array(record).nullish(),
 	document_ai_documents: z.array(record).nullish(),
 	questionnaire_responses: z.array(record).nullish(),
 	database_validations: z.array(record).nullish(),
+};
+const resubmission = z.object({
+	number: z.int().positive(),
+	created_at: text,
+	previous_status: text,
+	nodes: z.array(z.object({ node_id: text, feature: text })),
+	reasons: z.record(z.string(), z.string()).nullish(),
+	requested_by: z
+		.object({
+			name: z.string().nullish(),
+			email: z.string().nullish(),
+			type: z.string().nullish(),
+		})
+		.nullish(),
+	results: z.object(reports).catchall(z.json()),
+});
+// Workflow routing events omit the device fields. The details depend on the event type.
+const sessionEvent = z.object({
+	uuid: z.string().optional(),
+	event_type: text,
+	sent_at: z.int(),
+	created_at: z.string().optional(),
+	component: z.string().nullish(),
+	feature_step: z.string().nullish(),
+	step: z.string().nullish(),
+	details: record.nullish(),
+	ip_address: z.string().nullish(),
+	user_agent: z.string().nullish(),
+	device_info: record.nullish(),
+	file_url: z.string().nullish(),
+});
+const decision = session.extend({
+	...reports,
+	reviews: z.array(record).nullish(),
+	resubmissions: z.array(resubmission).optional(),
+	// KYC can expand the event timeline. KYB keeps the normal feature strings.
+	features: z
+		.array(
+			z.union([
+				z.string(),
+				z.object({ feature: text, node_id: z.string().nullish() }),
+			]),
+		)
+		.nullish(),
+	events: z.array(sessionEvent).optional(),
+	activity_reviews: z.array(record).nullish(),
+	blocklisted: z.json().optional(),
+	cost_breakdown: z
+		.array(
+			z.object({
+				usage_type: z.string(),
+				price: z.union([z.number(), z.string()]),
+				details: z.json().optional(),
+				created_at: z.string(),
+			}),
+		)
+		.nullish(),
+	workflow_type: z.string().nullish(),
+	workflow_version: z.int().nullish(),
+	workflow_version_id: z.string().nullish(),
+	workflow_terminal_node_id: z.string().nullish(),
+	api_service: z.string().nullish(),
+	session_type: z.string().nullish(),
+	has_device_nfc_support: z.boolean().nullish(),
 	metadata: z.json().optional(),
 	decision_trace: record.nullish(),
 	fraud_check: record.nullish(),
@@ -525,7 +591,7 @@ const operations = {
 		}),
 		decision,
 		'read',
-		'Read the decision and verification reports for a session.',
+		'Read verification reports and optionally include events, prior submissions or both.',
 	),
 	'sessions.updateStatus': operation(
 		'sessions.updateStatus',
