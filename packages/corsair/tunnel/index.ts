@@ -166,6 +166,9 @@ async function subscriptionClientFor(
 	);
 	if ('ack' in named) return named;
 	const { accountId } = named;
+	if (!accountId) {
+		return noAccount('This client cannot verify the named account', false);
+	}
 	// Bound by the identity the hub named (ref), not the row: a reconnect can give the row to another identity.
 	let scoped = corsair as {
 		withTenant?: (
@@ -177,7 +180,7 @@ async function subscriptionClientFor(
 		scoped = scoped.withTenant!(payload.tenantId, {
 			accounts: { [payload.plugin]: ref },
 		}) as typeof scoped;
-	} else if (accountId) {
+	} else {
 		const can = await clientCanRunAsOrThrow(
 			scoped,
 			payload.plugin,

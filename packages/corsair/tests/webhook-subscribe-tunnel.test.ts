@@ -158,6 +158,25 @@ describe('webhook.subscribe tunnel', () => {
 	});
 	afterEach(() => env.cleanup());
 
+	it.each(['webhook.subscribe', 'webhook.unsubscribe'])(
+		'refuses %s when a database-free client cannot verify the account',
+		async (type) => {
+			const client = createCorsair({
+				plugins: [{ ...vendor, keyBuilder: async () => 'static-key' }],
+			});
+			const payload = {
+				...sub('acct-b', 'default'),
+				subscription: { vendorId: 'v1', resource: '' },
+			};
+
+			expect(await run(client, type, payload)).toMatchObject({
+				status: 'failed',
+				retryable: false,
+			});
+			expect(seen).toEqual([]);
+		},
+	);
+
 	it('keeps subscribe off the names a script can reach on the client', () => {
 		const api = (corsair.withTenant('t1') as unknown as Record<string, object>)
 			.vendor!;
