@@ -395,6 +395,7 @@ export const BaseProviders = [
 	'devto',
 	'dialmycalls',
 	'dialpad',
+	'dictionary',
 	'didit',
 	'diffbot',
 	'dify',
@@ -1942,6 +1943,7 @@ export const ProviderDisplayNames = {
 	devto: 'DEV Community',
 	dialmycalls: 'DialMyCalls',
 	dialpad: 'Dialpad',
+	dictionary: 'Dictionary API',
 	didit: 'Didit',
 	diffbot: 'Diffbot',
 	dify: 'Dify',
@@ -3496,6 +3498,7 @@ export type AllProviders =
 	| 'devto'
 	| 'dialmycalls'
 	| 'dialpad'
+	| 'dictionary'
 	| 'didit'
 	| 'diffbot'
 	| 'dify'
