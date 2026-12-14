@@ -5,6 +5,7 @@ domain: kapso.ai
 recommendedAuth: api_key
 overviewNote: |
   Create a project API key under Integrations → API keys. The plugin uses [Kapso Platform v1](https://docs.kapso.ai/docs/introduction) and the WhatsApp proxy v24.0. For phone-number webhooks, choose v2 and turn buffering off. Preserve X-Webhook-Signature, X-Webhook-Event and X-Idempotency-Key. The event header is outside the signed body. Validate message status before acting and deduplicate on the idempotency key. [Webhook setup](https://docs.kapso.ai/docs/platform/webhooks/security).
+  Signed message hooks expose the message ID, reply context, business-scoped sender IDs, status, text length and media metadata. Customer text, phone numbers, exact locations and signed links stay out of events. To read message content, pass the verified message ID to messages.get on the same account.
   Store the API key with set_api_key and the webhook secret separately with set_webhook_signature on each account. The key option works only on the default tenant without an explicit account. Preserve the exact raw request body for verification.
   Requests use path and query fields at the top level. Pass the JSON payload under body. The SDK blocks mutations in readonly mode. Confirm held actions before continuing. Do not retry a send after a network timeout until you have checked its delivery status.
 examples:
@@ -171,11 +172,11 @@ apiExamples:
   username.getUsernameSuggestions:
     args: {"phone_number_id":"example"}
   threadControl.threadControl:
-    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp","action":"take"}}
+    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp","action":"take","to":"12025550120"}}
   calls.list:
     args: {"phone_number_id":"example","limit":1}
   calls.performCallAction:
-    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp","action":"connect"}}
+    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp","action":"reject","call_id":"wacid.123"}}
   media.getMediaUrl:
     args: {"media_id":"example","phone_number_id":"example"}
   media.delete:
@@ -183,9 +184,9 @@ apiExamples:
   templates.list:
     args: {"business_account_id":"example","limit":1}
   templates.createOrUpdateTemplate:
-    args: {"business_account_id":"example","body":{"name":"Weekly updates"}}
+    args: {"business_account_id":"example","body":{"name":"weekly_updates","language":"en_US","category":"UTILITY","components":[{"type":"BODY","text":"Your order is ready for pickup."}]}}
   templates.delete:
-    args: {"business_account_id":"example"}
+    args: {"name":"weekly_updates","business_account_id":"example"}
   templates.get:
     args: {"business_account_id":"example","template_id":"example"}
   whatsappBusinessProfile.getBusinessProfile:
@@ -193,7 +194,7 @@ apiExamples:
   whatsappBusinessProfile.updateBusinessProfile:
     args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp"}}
   callPermissions.get:
-    args: {"phone_number_id":"example"}
+    args: {"user_wa_id":"12025550120","phone_number_id":"example"}
   blockUsers.listBlockedUsers:
     args: {"phone_number_id":"example"}
   blockUsers.blockUsers:

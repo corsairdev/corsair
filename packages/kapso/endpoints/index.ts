@@ -14,6 +14,7 @@ function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 	output: O,
 	description: string,
 	riskLevel: 'read' | 'write' | 'destructive',
+	matchesRequest?: (request: z.output<I>, result: z.output<O>) => boolean,
 ) {
 	const endpoint: CorsairEndpoint<
 		KapsoContext,
@@ -26,7 +27,11 @@ function operation<I extends z.ZodType<RequestArgs>, O extends z.ZodType>(
 		}
 		const response = await send(ctx.key, method, path, parsed.data);
 		const result = output.safeParse(response);
-		if (!result.success) throw new Error(`Invalid Kapso ${id} response`);
+		if (
+			!result.success ||
+			(matchesRequest && !matchesRequest(parsed.data, result.data))
+		)
+			throw new Error(`Invalid Kapso ${id} response`);
 		return result.data;
 	};
 	return { endpoint, input, output, description, riskLevel };
@@ -433,6 +438,7 @@ const outputWhatsappPhoneNumberHealthResponse = z.object({
 			z.string(),
 			z.object({
 				passed: z.boolean().nullable().optional(),
+				overall_status: z.string().nullish(),
 				details: z.record(z.string(), z.json()).nullish(),
 				error: z.string().nullish(),
 			}),
@@ -655,7 +661,7 @@ const outputWhatsappMessage = z.object({
 		.object({
 			latitude: z.number().nullish(),
 			longitude: z.number().nullish(),
-			name: z.string(),
+			name: z.string().nullish(),
 			address: z.string().nullish(),
 		})
 		.nullish(),
@@ -1057,14 +1063,16 @@ const metaoutputSendMessageResponse = z.object({
 			user_id: z.string().nullable().optional(),
 		}),
 	),
-	messages: z.array(
-		z.object({
-			id: z.string(),
-			message_status: z
-				.enum(['accepted', 'held_for_quality_assessment'])
-				.nullish(),
-		}),
-	),
+	messages: z
+		.array(
+			z.object({
+				id: z.string().min(1),
+				message_status: z
+					.enum(['accepted', 'held_for_quality_assessment'])
+					.nullish(),
+			}),
+		)
+		.min(1),
 });
 const metainputMessageType = z.enum([
 	'text',
@@ -2636,8 +2644,8 @@ const operations = {
 		'/platform/v1/whatsapp/flows',
 		z.strictObject({ body: inputWhatsappFlowCreateRequest }),
 		outputWhatsappFlowResponse,
-		'Create flow.',
-		'write',
+		'Create a flow. Setting publish to true publishes it permanently.',
+		'destructive',
 	),
 	'flows.get': operation(
 		'flows.get',
@@ -2758,8 +2766,10 @@ const operations = {
 			metaoutputSendMessageResponse,
 			z.object({ success: z.literal(true) }),
 		]),
-		'Send a message.',
+		'Send a message or mark a message as read.',
 		'destructive',
+		({ body }, result) =>
+			'status' in body ? 'success' in result : 'messages' in result,
 	),
 	'messages.sendMarketingMessage': operation(
 		'messages.sendMarketingMessage',
@@ -2864,27 +2874,32 @@ const operations = {
 					(value) => value !== '' && value !== '.' && value !== '..',
 					'Invalid path parameter',
 				),
-			body: z.strictObject({
-				messaging_product: z.enum(['whatsapp']),
-				action: z.enum(['take', 'release', 'pass']),
-				to: z.string().optional(),
-				recipient: z.string().optional(),
-				control_pass: z
-					.strictObject({
-						target_role: z
-							.enum([
-								'escalation',
-								'ai_agent',
-								'customer_service',
-								'marketing',
-								'utility',
-								'ctwa',
-							])
-							.optional(),
-					})
-					.optional(),
-				metadata: z.string().max(2000).optional(),
-			}),
+			body: z
+				.strictObject({
+					messaging_product: z.enum(['whatsapp']),
+					action: z.enum(['take', 'release', 'pass']),
+					to: z.string().trim().min(1).optional(),
+					recipient: z.string().trim().min(1).optional(),
+					control_pass: z
+						.strictObject({
+							target_role: z
+								.enum([
+									'escalation',
+									'ai_agent',
+									'customer_service',
+									'marketing',
+									'utility',
+									'ctwa',
+								])
+								.optional(),
+						})
+						.optional(),
+					metadata: z.string().max(2000).optional(),
+				})
+				.refine(
+					({ to, recipient }) => Boolean(to || recipient),
+					'Provide to or recipient',
+				),
 		}),
 		z
 			.object({
@@ -2938,27 +2953,39 @@ const operations = {
 					(value) => value !== '' && value !== '.' && value !== '..',
 					'Invalid path parameter',
 				),
-			body: z.strictObject({
-				messaging_product: z.enum(['whatsapp']),
-				to: z.string().optional(),
-				call_id: z.string().optional(),
-				action: z.enum([
-					'connect',
-					'pre_accept',
-					'accept',
-					'reject',
-					'terminate',
-				]),
-				session: z
-					.strictObject({
-						sdp_type: z.enum(['offer', 'answer']).optional(),
-						sdp: z.string().optional(),
-					})
-					.optional(),
-				biz_opaque_callback_data: z.string().max(512).optional(),
-				recording: metainputCallCaptureOption.optional(),
-				transcription: metainputCallCaptureOption.optional(),
-			}),
+			body: z
+				.strictObject({
+					messaging_product: z.enum(['whatsapp']),
+					to: z.string().trim().min(1).optional(),
+					call_id: z.string().trim().min(1).optional(),
+					action: z.enum([
+						'connect',
+						'pre_accept',
+						'accept',
+						'reject',
+						'terminate',
+					]),
+					session: z
+						.strictObject({
+							sdp_type: z.enum(['offer', 'answer']),
+							sdp: z.string().refine((sdp) => sdp.trim().length > 0),
+						})
+						.optional(),
+					biz_opaque_callback_data: z.string().max(512).optional(),
+					recording: metainputCallCaptureOption.optional(),
+					transcription: metainputCallCaptureOption.optional(),
+				})
+				.refine(
+					({ action, to, call_id }) =>
+						Boolean(action === 'connect' ? to : call_id),
+					'Provide to for connect or call_id for an existing call',
+				)
+				.refine(({ action, session }) => {
+					if (action === 'connect') return session?.sdp_type === 'offer';
+					if (action === 'pre_accept' || action === 'accept')
+						return session?.sdp_type === 'answer';
+					return true;
+				}, 'Provide an SDP offer for connect or an SDP answer for pre_accept and accept'),
 		}),
 		z
 			.object({
@@ -3060,29 +3087,41 @@ const operations = {
 		'templates.createOrUpdateTemplate',
 		'POST',
 		'/meta/whatsapp/v24.0/{business_account_id}/message_templates',
-		z.strictObject({
-			business_account_id: z
-				.string()
-				.refine(
-					(value) => value !== '' && value !== '.' && value !== '..',
-					'Invalid path parameter',
-				),
-			hsm_id: z.string().optional(),
-			body: z
-				.strictObject({
-					name: z.string().min(1).optional(),
-					language: z.string().optional(),
-					category: z
-						.enum(['AUTHENTICATION', 'MARKETING', 'UTILITY'])
-						.optional(),
-					parameter_format: z.enum(['NAMED', 'POSITIONAL']).optional(),
-					components: z.array(z.record(z.string(), z.json())).optional(),
-				})
-				.refine(
-					(v) => Object.values(v).some((value) => value !== undefined),
-					'Provide at least one field',
-				),
-		}),
+		z
+			.strictObject({
+				business_account_id: z
+					.string()
+					.refine(
+						(value) => value !== '' && value !== '.' && value !== '..',
+						'Invalid path parameter',
+					),
+				hsm_id: z.string().trim().min(1).optional(),
+				body: z
+					.strictObject({
+						name: z.string().trim().min(1).optional(),
+						language: z.string().trim().min(1).optional(),
+						category: z
+							.enum(['AUTHENTICATION', 'MARKETING', 'UTILITY'])
+							.optional(),
+						parameter_format: z.enum(['NAMED', 'POSITIONAL']).optional(),
+						components: z.array(z.record(z.string(), z.json())).optional(),
+					})
+					.refine(
+						(v) => Object.values(v).some((value) => value !== undefined),
+						'Provide at least one field',
+					),
+			})
+			.refine(
+				({ hsm_id, body }) =>
+					Boolean(
+						hsm_id ||
+							(body.name &&
+								body.language &&
+								body.category &&
+								body.components?.length),
+					),
+				'Creating a template requires name, language, category and components',
+			),
 		z.union([
 			z.object({
 				id: z.string(),
@@ -3098,16 +3137,21 @@ const operations = {
 		'templates.delete',
 		'DELETE',
 		'/meta/whatsapp/v24.0/{business_account_id}/message_templates',
-		z.strictObject({
-			business_account_id: z
-				.string()
-				.refine(
-					(value) => value !== '' && value !== '.' && value !== '..',
-					'Invalid path parameter',
-				),
-			name: z.string().min(1).optional(),
-			hsm_id: z.string().optional(),
-		}),
+		z
+			.strictObject({
+				business_account_id: z
+					.string()
+					.refine(
+						(value) => value !== '' && value !== '.' && value !== '..',
+						'Invalid path parameter',
+					),
+				name: z.string().trim().min(1).optional(),
+				hsm_id: z.string().trim().min(1).optional(),
+			})
+			.refine(
+				({ name, hsm_id }) => Boolean(name || hsm_id),
+				'Provide name or hsm_id',
+			),
 		z.object({ success: z.boolean() }),
 		'Delete message template.',
 		'destructive',
@@ -3218,16 +3262,21 @@ const operations = {
 		'callPermissions.get',
 		'GET',
 		'/meta/whatsapp/v24.0/{phone_number_id}/call_permissions',
-		z.strictObject({
-			phone_number_id: z
-				.string()
-				.refine(
-					(value) => value !== '' && value !== '.' && value !== '..',
-					'Invalid path parameter',
-				),
-			user_wa_id: z.string().optional(),
-			recipient: z.string().optional(),
-		}),
+		z
+			.strictObject({
+				phone_number_id: z
+					.string()
+					.refine(
+						(value) => value !== '' && value !== '.' && value !== '..',
+						'Invalid path parameter',
+					),
+				user_wa_id: z.string().trim().min(1).optional(),
+				recipient: z.string().trim().min(1).optional(),
+			})
+			.refine(
+				({ user_wa_id, recipient }) => Boolean(user_wa_id || recipient),
+				'Provide user_wa_id or recipient',
+			),
 		z.object({
 			messaging_product: z.enum(['whatsapp']),
 			permission: z.object({

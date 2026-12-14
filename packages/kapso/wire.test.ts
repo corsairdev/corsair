@@ -2520,7 +2520,7 @@ it('flows.create sends the documented POST request', async () => {
 		body: { phone_number_id: 'example' },
 	});
 	expect(await api.flows.create(input)).toEqual(fixture);
-	expect(kapsoEndpointMeta['flows.create'].riskLevel).toBe('write');
+	expect(kapsoEndpointMeta['flows.create'].riskLevel).toBe('destructive');
 	expect(wire).toHaveBeenCalledTimes(1);
 	const [target, init] = wire.mock.calls[0]!;
 	const url = new URL(String(target));
@@ -2738,7 +2738,11 @@ it('flows.getFlowVersion sends the documented GET request', async () => {
 });
 
 it('messages.send sends the documented POST request', async () => {
-	const fixture = { messaging_product: 'whatsapp', contacts: [], messages: [] };
+	const fixture = {
+		messaging_product: 'whatsapp',
+		contacts: [{ wa_id: '12025550120' }],
+		messages: [{ id: 'wamid.123' }],
+	};
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
@@ -2779,7 +2783,11 @@ it('messages.send sends the documented POST request', async () => {
 });
 
 it('messages.sendMarketingMessage sends the documented POST request', async () => {
-	const fixture = { messaging_product: 'whatsapp', contacts: [], messages: [] };
+	const fixture = {
+		messaging_product: 'whatsapp',
+		contacts: [{ wa_id: '12025550120' }],
+		messages: [{ id: 'wamid.123' }],
+	};
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
@@ -2953,7 +2961,7 @@ it('threadControl.threadControl sends the documented POST request', async () => 
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = kapsoEndpointInputSchemas['threadControl.threadControl'].parse({
 		phone_number_id: 'example',
-		body: { messaging_product: 'whatsapp', action: 'take' },
+		body: { messaging_product: 'whatsapp', action: 'take', to: '12025550120' },
 	});
 	expect(await api.threadControl.threadControl(input)).toEqual(fixture);
 	expect(kapsoEndpointMeta['threadControl.threadControl'].riskLevel).toBe(
@@ -2979,6 +2987,7 @@ it('threadControl.threadControl sends the documented POST request', async () => 
 	expect(JSON.parse(String(init?.body))).toEqual({
 		messaging_product: 'whatsapp',
 		action: 'take',
+		to: '12025550120',
 	});
 });
 
@@ -3020,7 +3029,11 @@ it('calls.performCallAction sends the documented POST request', async () => {
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = kapsoEndpointInputSchemas['calls.performCallAction'].parse({
 		phone_number_id: 'example',
-		body: { messaging_product: 'whatsapp', action: 'connect' },
+		body: {
+			messaging_product: 'whatsapp',
+			action: 'reject',
+			call_id: 'wacid.123',
+		},
 	});
 	expect(await api.calls.performCallAction(input)).toEqual(fixture);
 	expect(kapsoEndpointMeta['calls.performCallAction'].riskLevel).toBe(
@@ -3045,7 +3058,8 @@ it('calls.performCallAction sends the documented POST request', async () => {
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
 	expect(JSON.parse(String(init?.body))).toEqual({
 		messaging_product: 'whatsapp',
-		action: 'connect',
+		action: 'reject',
+		call_id: 'wacid.123',
 	});
 });
 
@@ -3148,7 +3162,15 @@ it('templates.createOrUpdateTemplate sends the documented POST request', async (
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = kapsoEndpointInputSchemas[
 		'templates.createOrUpdateTemplate'
-	].parse({ business_account_id: 'example', body: { name: 'Weekly updates' } });
+	].parse({
+		business_account_id: 'example',
+		body: {
+			name: 'weekly_updates',
+			language: 'en_US',
+			category: 'UTILITY',
+			components: [{ type: 'BODY', text: 'Your order is ready for pickup.' }],
+		},
+	});
 	expect(await api.templates.createOrUpdateTemplate(input)).toEqual(fixture);
 	expect(kapsoEndpointMeta['templates.createOrUpdateTemplate'].riskLevel).toBe(
 		'write',
@@ -3170,7 +3192,12 @@ it('templates.createOrUpdateTemplate sends the documented POST request', async (
 	expect(init?.method).toBe('POST');
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
-	expect(JSON.parse(String(init?.body))).toEqual({ name: 'Weekly updates' });
+	expect(JSON.parse(String(init?.body))).toEqual({
+		name: 'weekly_updates',
+		language: 'en_US',
+		category: 'UTILITY',
+		components: [{ type: 'BODY', text: 'Your order is ready for pickup.' }],
+	});
 });
 
 it('templates.delete sends the documented DELETE request', async () => {
@@ -3180,6 +3207,7 @@ it('templates.delete sends the documented DELETE request', async () => {
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = kapsoEndpointInputSchemas['templates.delete'].parse({
 		business_account_id: 'example',
+		name: 'weekly_updates',
 	});
 	expect(await api.templates.delete(input)).toEqual(fixture);
 	expect(kapsoEndpointMeta['templates.delete'].riskLevel).toBe('destructive');
@@ -3196,7 +3224,7 @@ it('templates.delete sends the documented DELETE request', async () => {
 				url.searchParams.getAll(k),
 			]),
 		),
-	).toEqual({});
+	).toEqual({ name: ['weekly_updates'] });
 	expect(init?.method).toBe('DELETE');
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
@@ -3319,6 +3347,7 @@ it('callPermissions.get sends the documented GET request', async () => {
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
 	const input = kapsoEndpointInputSchemas['callPermissions.get'].parse({
 		phone_number_id: 'example',
+		user_wa_id: '12025550120',
 	});
 	expect(await api.callPermissions.get(input)).toEqual(fixture);
 	expect(kapsoEndpointMeta['callPermissions.get'].riskLevel).toBe('read');
@@ -3335,7 +3364,7 @@ it('callPermissions.get sends the documented GET request', async () => {
 				url.searchParams.getAll(k),
 			]),
 		),
-	).toEqual({});
+	).toEqual({ user_wa_id: ['12025550120'] });
 	expect(init?.method).toBe('GET');
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('X-API-Key')).toBe(key);
@@ -3512,4 +3541,162 @@ it('recognizes an empty readable 202 after deleting an event definition', async 
 		}),
 	).toEqual({ status: 202 });
 	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('keeps degraded messaging health alongside checks without an overall status', async () => {
+	const fixture = {
+		status: 'degraded',
+		timestamp: '2026-11-01T12:00:00Z',
+		checks: {
+			messaging_health: { passed: false, overall_status: 'LIMITED' },
+			connection: { passed: true },
+		},
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(fixture));
+	expect(
+		await api.phoneNumbers.getPhoneNumberHealth({ phone_number_id: 'example' }),
+	).toEqual(fixture);
+});
+it('accepts unnamed locations on individual messages and message pages', async () => {
+	const message = {
+		id: 'example',
+		timestamp: '1730093200',
+		type: 'location',
+		location: { latitude: 0, longitude: 0 },
+		kapso: {
+			direction: 'inbound',
+			status: 'pending',
+			whatsapp_conversation_id: 'conv_123',
+		},
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: message }))
+		.mockResolvedValueOnce(Response.json({ data: [message], paging: {} }));
+	expect(await api.messages.get({ message_id: 'example' })).toEqual({
+		data: message,
+	});
+	expect(await api.messages.list({})).toEqual({ data: [message], paging: {} });
+});
+it('checks receipts against the submitted message action', async () => {
+	const ack = { success: true };
+	const receipt = {
+		messaging_product: 'whatsapp',
+		contacts: [],
+		messages: [{ id: 'msg_123' }],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(ack))
+		.mockResolvedValueOnce(Response.json(ack))
+		.mockResolvedValueOnce(Response.json(receipt))
+		.mockResolvedValueOnce(Response.json({ ...receipt, messages: [] }));
+	const read = {
+		phone_number_id: 'example',
+		body: {
+			messaging_product: 'whatsapp',
+			status: 'read',
+			message_id: 'msg_123',
+		},
+	} as const;
+	const send = {
+		phone_number_id: 'example',
+		body: {
+			messaging_product: 'whatsapp',
+			type: 'text',
+			text: { body: 'Order ready' },
+			to: '12025550120',
+		},
+	} as const;
+	expect(await api.messages.send(read)).toEqual(ack);
+	await expect(api.messages.send(send)).rejects.toThrow(/response/);
+	await expect(api.messages.send(read)).rejects.toThrow(/response/);
+	await expect(api.messages.send(send)).rejects.toThrow(/response/);
+});
+it('blocks create-and-publish before transport in cautious mode', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	const cautious = createCorsair({
+		plugins: [kapso({ key, permissions: { mode: 'cautious' } })],
+	});
+	await expect(
+		cautious.kapso.api.flows.create({
+			body: { phone_number_id: 'example', publish: true },
+		}),
+	).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
+});
+it.each(['take', 'release', 'pass'] as const)(
+	'requires the target for %s',
+	async (action) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}));
+		const input = {
+			phone_number_id: 'example',
+			body: { messaging_product: 'whatsapp', action },
+		} as const;
+		await expect(api.threadControl.threadControl(input)).rejects.toThrow(
+			/input/,
+		);
+		expect(wire).not.toHaveBeenCalled();
+		expect(
+			kapsoEndpointInputSchemas['threadControl.threadControl'].safeParse({
+				...input,
+				body: { ...input.body, recipient: 'US.123' },
+			}).success,
+		).toBe(true);
+	},
+);
+it.each(['connect', 'pre_accept', 'accept', 'reject', 'terminate'])(
+	'validates call target and session for %s',
+	(action) => {
+		const parse = (fields: Record<string, unknown>) =>
+			kapsoEndpointInputSchemas['calls.performCallAction'].safeParse({
+				phone_number_id: 'example',
+				body: { messaging_product: 'whatsapp', action, ...fields },
+			}).success;
+		const target =
+			action === 'connect' ? { to: '12025550120' } : { call_id: 'wacid.123' };
+		const session = {
+			sdp_type: action === 'connect' ? 'offer' : 'answer',
+			sdp: 'v=0',
+		};
+		const requiresSession = !['reject', 'terminate'].includes(action);
+		expect(parse({ session })).toBe(false);
+		expect(parse(target)).toBe(!requiresSession);
+		if (requiresSession) {
+			expect(parse({ ...target, session })).toBe(true);
+			expect(
+				parse({
+					...target,
+					session: {
+						...session,
+						sdp_type: session.sdp_type === 'offer' ? 'answer' : 'offer',
+					},
+				}),
+			).toBe(false);
+		}
+	},
+);
+it('rejects partial template creation but allows targeted template edits', () => {
+	const schema = kapsoEndpointInputSchemas['templates.createOrUpdateTemplate'];
+	const input = {
+		business_account_id: 'example',
+		body: { category: 'UTILITY' },
+	};
+	expect(schema.safeParse(input).success).toBe(false);
+	expect(schema.safeParse({ ...input, hsm_id: '123' }).success).toBe(true);
+});
+it('requires selectors for template deletion and call permission lookup', () => {
+	const del = kapsoEndpointInputSchemas['templates.delete'];
+	const perm = kapsoEndpointInputSchemas['callPermissions.get'];
+	expect(del.safeParse({ business_account_id: 'example' }).success).toBe(false);
+	expect(
+		del.safeParse({ business_account_id: 'example', hsm_id: '123' }).success,
+	).toBe(true);
+	expect(perm.safeParse({ phone_number_id: 'example' }).success).toBe(false);
+	expect(
+		perm.safeParse({ phone_number_id: 'example', recipient: 'US.123' }).success,
+	).toBe(true);
 });

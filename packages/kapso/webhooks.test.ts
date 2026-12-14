@@ -29,6 +29,8 @@ const routes = [
 				type: 'text',
 				timestamp: '1730093200',
 				from_user_id: 'user_123',
+				from_parent_user_id: 'org_123',
+				context: { id: 'wamid.123' },
 				text: { length: 5 },
 				kapso: {
 					status: 'received',
@@ -487,6 +489,7 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 				message: {
 					...payload.message,
 					from: 'private',
+					context: { id: 'wamid.123', from: 'private' },
 					text: { body: 'Hello' },
 					kapso: { ...payload.message.kapso, content: 'Hello' },
 				},

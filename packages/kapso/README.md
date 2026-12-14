@@ -57,7 +57,7 @@ pnpm add @corsair-dev/kapso
 | `events.listProjectEventDefinitions` | `kapso.api.events.listProjectEventDefinitions` | `read` | List project event definitions. |
 | `events.listProjectEvents` | `kapso.api.events.listProjectEvents` | `read` | List project events. |
 | `events.updateProjectEventDefinition` | `kapso.api.events.updateProjectEventDefinition` | `destructive` | Update a project event definition. |
-| `flows.create` | `kapso.api.flows.create` | `write` | Create flow. |
+| `flows.create` | `kapso.api.flows.create` | `destructive` | Create a flow. Setting publish to true publishes it permanently. |
 | `flows.createFlowVersion` | `kapso.api.flows.createFlowVersion` | `write` | Create flow version. |
 | `flows.get` | `kapso.api.flows.get` | `read` | Get flow. |
 | `flows.getFlowVersion` | `kapso.api.flows.getFlowVersion` | `read` | Get flow version. |
@@ -68,7 +68,7 @@ pnpm add @corsair-dev/kapso
 | `media.getMediaUrl` | `kapso.api.media.getMediaUrl` | `read` | Get media URL. |
 | `messages.get` | `kapso.api.messages.get` | `read` | Get message. |
 | `messages.list` | `kapso.api.messages.list` | `read` | List messages. |
-| `messages.send` | `kapso.api.messages.send` | `destructive` | Send a message. |
+| `messages.send` | `kapso.api.messages.send` | `destructive` | Send a message or mark a message as read. |
 | `messages.sendMarketingMessage` | `kapso.api.messages.sendMarketingMessage` | `destructive` | Send a marketing message. |
 | `phoneNumbers.createCustomerPhoneNumber` | `kapso.api.phoneNumbers.createCustomerPhoneNumber` | `write` | Connect phone number. |
 | `phoneNumbers.delete` | `kapso.api.phoneNumbers.delete` | `destructive` | Delete phone number. |
