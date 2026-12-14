@@ -1,6 +1,6 @@
 # @corsair-dev/clerk
 
-Audit Clerk organizations, member roles, role sets and permissions.
+Manage Clerk organizations and memberships and audit roles and permissions.
 
 ## Install
 
@@ -12,9 +12,15 @@ pnpm add @corsair-dev/clerk
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
+| `memberships.create` | `clerk.api.memberships.create` | `destructive` | Grant an existing user membership and a role. |
+| `memberships.delete` | `clerk.api.memberships.delete` | `destructive` | Remove a user from an organization. |
 | `memberships.list` | `clerk.api.memberships.list` | `read` | Inspect user IDs, roles and permissions within an organization. Date filters use Unix milliseconds. |
+| `memberships.update` | `clerk.api.memberships.update` | `destructive` | Change the role of an organization member. |
+| `organizations.create` | `clerk.api.organizations.create` | `write` | Create an organization with an optional founding member. |
+| `organizations.delete` | `clerk.api.organizations.delete` | `destructive` | Permanently delete an organization and remove its memberships and invitations. |
 | `organizations.get` | `clerk.api.organizations.get` | `read` | Read organization limits and its assigned role set. |
 | `organizations.list` | `clerk.api.organizations.list` | `read` | List organizations and optionally include member counts. |
+| `organizations.update` | `clerk.api.organizations.update` | `write` | Update the name, slug or membership limit. |
 | `permissions.get` | `clerk.api.permissions.get` | `read` | Read a single organization permission by ID. |
 | `permissions.list` | `clerk.api.permissions.list` | `read` | Search the instance for organization permissions. |
 | `roles.get` | `clerk.api.roles.get` | `read` | Read a single organization role by ID. |
@@ -28,7 +34,7 @@ Authentication depends on how you configure the plugin factory. See the full ref
 
 ## Webhooks
 
-No webhooks.
+Handles 6 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

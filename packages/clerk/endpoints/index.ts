@@ -91,7 +91,125 @@ const roleSet = z.object({
 	creator_role: roleItem.nullish(),
 });
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		ClerkContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid Clerk ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid Clerk ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = Object.keys(fields).length ? fields : undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success) throw new Error('Invalid Clerk ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const orgName = z.string().trim().min(1);
+const orgSlug = z.string().trim().min(1);
+const orgFields = {
+	name: orgName,
+	slug: orgSlug.optional(),
+	max_allowed_memberships: z.int().nonnegative().optional(),
+};
+const orgMember = { organization_id: identifier, user_id: identifier };
+const roleKey = z.string().trim().min(1);
+
 const operations = {
+	'organizations.create': mutation(
+		'organizations.create',
+		'POST',
+		'/v1/organizations',
+		z.strictObject({ ...orgFields, created_by: identifier.optional() }),
+		organization,
+		'write',
+		'Create an organization with an optional founding member.',
+	),
+	'organizations.update': mutation(
+		'organizations.update',
+		'PATCH',
+		'/v1/organizations/{organization_id}',
+		z
+			.strictObject({
+				organization_id: identifier,
+				...orgFields,
+				name: orgName.optional(),
+			})
+			.refine(
+				(v) =>
+					v.name !== undefined ||
+					v.slug !== undefined ||
+					v.max_allowed_memberships !== undefined,
+			),
+		organization,
+		'write',
+		'Update the name, slug or membership limit.',
+	),
+	'organizations.delete': mutation(
+		'organizations.delete',
+		'DELETE',
+		'/v1/organizations/{organization_id}',
+		z.strictObject({ organization_id: identifier }),
+		z.object({
+			object: z.string(),
+			deleted: z.literal(true),
+			id: identifier.nullish(),
+		}),
+		'destructive',
+		'Permanently delete an organization and remove its memberships and invitations.',
+	),
+	'memberships.create': mutation(
+		'memberships.create',
+		'POST',
+		'/v1/organizations/{organization_id}/memberships',
+		z.strictObject({ ...orgMember, role: roleKey }),
+		membership,
+		'destructive',
+		'Grant an existing user membership and a role.',
+	),
+	'memberships.update': mutation(
+		'memberships.update',
+		'PATCH',
+		'/v1/organizations/{organization_id}/memberships/{user_id}',
+		z.strictObject({ ...orgMember, role: roleKey }),
+		membership,
+		'destructive',
+		'Change the role of an organization member.',
+	),
+	'memberships.delete': mutation(
+		'memberships.delete',
+		'DELETE',
+		'/v1/organizations/{organization_id}/memberships/{user_id}',
+		z.strictObject(orgMember),
+		membership,
+		'destructive',
+		'Remove a user from an organization.',
+	),
+
 	'organizations.list': operation(
 		'organizations.list',
 		'GET',
@@ -195,10 +313,18 @@ const operations = {
 };
 export const clerkEndpoints = {
 	organizations: {
+		create: operations['organizations.create'].endpoint,
+		update: operations['organizations.update'].endpoint,
+		delete: operations['organizations.delete'].endpoint,
 		list: operations['organizations.list'].endpoint,
 		get: operations['organizations.get'].endpoint,
 	},
-	memberships: { list: operations['memberships.list'].endpoint },
+	memberships: {
+		create: operations['memberships.create'].endpoint,
+		update: operations['memberships.update'].endpoint,
+		delete: operations['memberships.delete'].endpoint,
+		list: operations['memberships.list'].endpoint,
+	},
 	roles: {
 		list: operations['roles.list'].endpoint,
 		get: operations['roles.get'].endpoint,

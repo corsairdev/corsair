@@ -8,8 +8,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
-
 import {
 	clerkEndpointMeta,
 	clerkEndpointSchemas,
@@ -17,6 +17,12 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { ClerkSchema } from './schema';
+import {
+	clerkWebhookSchemas,
+	clerkWebhooks,
+	matchWebhook,
+	webhookContract,
+} from './webhooks';
 
 export const clerkAuthConfig = {
 	api_key: {},
@@ -25,6 +31,7 @@ export const clerkAuthConfig = {
 export type ClerkPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: ClerkPlugin<ClerkPluginOptions>['webhookHooks'];
 	hooks?: ClerkPlugin<ClerkPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof clerkEndpoints>;
@@ -42,7 +49,7 @@ export type ClerkPlugin<T extends ClerkPluginOptions> = CorsairPlugin<
 	'clerk',
 	typeof ClerkSchema,
 	typeof clerkEndpoints,
-	{},
+	typeof clerkWebhooks,
 	T,
 	'api_key',
 	typeof clerkAuthConfig
@@ -64,12 +71,15 @@ export function clerk<const T extends ClerkPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: clerkEndpoints,
-		webhooks: {},
+		webhooks: clerkWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: clerkWebhookSchemas,
 		endpointMeta: clerkEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof clerkEndpoints
 		>,
 		endpointSchemas: clerkEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
+		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -83,6 +93,12 @@ export function clerk<const T extends ClerkPluginOptions>(
 			ctx: KeyBuilderContext<ClerkPluginOptions, typeof clerkAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await ctx.keys?.get_webhook_signature?.();
+				if (!secret?.trim())
+					throw new AuthMissingError('clerk', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			return resolveApiKey(ctx, options.key);
 		},

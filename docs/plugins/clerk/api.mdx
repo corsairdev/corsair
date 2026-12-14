@@ -10,6 +10,103 @@ description: "API reference for the Clerk plugin in Corsair: every `clerk.api.*`
 
 ## Memberships
 
+### create
+
+`memberships.create`
+
+Grant an existing user membership and a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clerk.api.memberships.create({ organization_id: 'org_123', user_id: 'user_1', role: 'org:member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `role_name` | `string \| null` | No | — |
+| `permissions` | `string[]` | Yes | — |
+| `public_user_data` | `object \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="public_user_data full type">
+
+```text
+{
+  user_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`memberships.delete`
+
+Remove a user from an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clerk.api.memberships.delete({ organization_id: 'org_123', user_id: 'user_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `role_name` | `string \| null` | No | — |
+| `permissions` | `string[]` | Yes | — |
+| `public_user_data` | `object \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="public_user_data full type">
+
+```text
+{
+  user_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### list
 
 `memberships.list`
@@ -67,7 +164,130 @@ await corsair.clerk.api.memberships.list({ organization_id: 'org_123', limit: 10
 
 ---
 
+### update
+
+`memberships.update`
+
+Change the role of an organization member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clerk.api.memberships.update({ organization_id: 'org_123', user_id: 'user_1', role: 'org:member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `role_name` | `string \| null` | No | — |
+| `permissions` | `string[]` | Yes | — |
+| `public_user_data` | `object \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="public_user_data full type">
+
+```text
+{
+  user_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Organizations
+
+### create
+
+`organizations.create`
+
+Create an organization with an optional founding member.
+
+**Risk:** `write`
+
+```ts
+await corsair.clerk.api.organizations.create({ name: 'Demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | No | — |
+| `max_allowed_memberships` | `number` | No | — |
+| `created_by` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `members_count` | `number \| null` | No | — |
+| `pending_invitations_count` | `number \| null` | No | — |
+| `max_allowed_memberships` | `number \| null` | No | — |
+| `missing_member_with_elevated_permissions` | `boolean \| null` | No | — |
+| `role_set_key` | `string \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`organizations.delete`
+
+Permanently delete an organization and remove its memberships and invitations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clerk.api.organizations.delete({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+| `id` | `string \| null` | No | — |
+
+
+
+---
 
 ### get
 
@@ -161,6 +381,48 @@ await corsair.clerk.api.organizations.list({ limit: 10, offset: 0, include_membe
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### update
+
+`organizations.update`
+
+Update the name, slug or membership limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.clerk.api.organizations.update({ organization_id: 'org_123', name: 'Demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `max_allowed_memberships` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `members_count` | `number \| null` | No | — |
+| `pending_invitations_count` | `number \| null` | No | — |
+| `max_allowed_memberships` | `number \| null` | No | — |
+| `missing_member_with_elevated_permissions` | `boolean \| null` | No | — |
+| `role_set_key` | `string \| null` | No | — |
+| `created_at` | `number` | Yes | — |
+| `updated_at` | `number` | Yes | — |
 
 
 
