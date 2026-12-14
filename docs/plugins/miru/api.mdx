@@ -1,0 +1,2502 @@
+---
+title: "Miru API reference"
+sidebarTitle: "API"
+description: "API reference for the Miru plugin in Corsair: every `miru.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Calibrations
+
+### get
+
+`calibrations.get`
+
+Get calibration.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.calibrations.get({ calibration_id: 'cal_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calibration_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `calibration` | Yes | — |
+| `id` | `string` | Yes | — |
+| `device_id` | `string \| null` | No | — |
+| `component` | `string \| null` | No | — |
+| `serial_number` | `string \| null` | No | — |
+| `digest` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `report_id` | `string \| null` | No | — |
+| `reported_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`calibrations.list`
+
+List calibrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.calibrations.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:asc \| created_at:desc \| reported_at:asc \| reported_at:desc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `device_id` | `string[]` | No | — |
+| `component` | `string[]` | No | — |
+| `serial_number` | `string[]` | No | — |
+| `report_id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: calibration,
+  id: string,
+  device_id?: string | null,
+  component?: string | null,
+  serial_number?: string | null,
+  digest?: string | null,
+  format?: string | null,
+  report_id?: string | null,
+  reported_at?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Config Instances
+
+### create
+
+`configInstances.create`
+
+Create config instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.configInstances.create({
+	body: {
+		config_schema_id: 'cfg_sch_123',
+		content: { format: 'json', data: '{"label":"demo"}' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  config_schema_id: string,
+  slot_key?: string,
+  content: {
+    format: json | yaml | jsonc | xml | csv | text,
+    data: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `config_instance` | Yes | — |
+| `id` | `string` | Yes | — |
+| `config_type_name` | `string \| null` | No | — |
+| `slot_key` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `config_schema_id` | `string \| null` | No | — |
+| `config_type_id` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`configInstances.get`
+
+Get config instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.configInstances.get({ config_instance_id: 'cfg_inst_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config_instance_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `config_instance` | Yes | — |
+| `id` | `string` | Yes | — |
+| `config_type_name` | `string \| null` | No | — |
+| `slot_key` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `config_schema_id` | `string \| null` | No | — |
+| `config_type_id` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`configInstances.list`
+
+List config instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.configInstances.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:desc \| created_at:asc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `config_schema_id` | `string[]` | No | — |
+| `config_type_id` | `string[]` | No | — |
+| `slot_key` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: config_instance,
+  id: string,
+  config_type_name?: string | null,
+  slot_key?: string | null,
+  created_at?: string | null,
+  config_schema_id?: string | null,
+  config_type_id?: string | null,
+  created_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Config Schemas
+
+### create
+
+`configSchemas.create`
+
+Create config schema.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.configSchemas.create({
+	body: {
+		config_type_ref: { slug: 'display' },
+		language: 'jsonschema',
+		format: 'json',
+		documents: [{ name: 'display.json', data: '{"type":"object"}' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  config_type_ref: {
+    id?: string,
+    slug?: string
+  },
+  instance_slots?: {
+    key: string,
+    name: string,
+    filepath: string,
+    required: boolean,
+    description?: string
+  }[],
+  instance_format?: json | yaml | jsonc | xml | csv | text,
+  language: jsonschema | cue | opaque,
+  format: json | yaml | cue,
+  documents: {
+    name: string,
+    data: string
+  }[],
+  git_commit?: {
+    commit_ref: {
+      id?: string,
+      sha?: string
+    },
+    schema_filepaths: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `config_schema` | Yes | — |
+| `id` | `string` | Yes | — |
+| `digest` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `config_type_name` | `string \| null` | No | — |
+| `instance_format` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `config_type_id` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`configSchemas.get`
+
+Get config schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.configSchemas.get({ config_schema_id: 'cfg_sch_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config_schema_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `config_schema` | Yes | — |
+| `id` | `string` | Yes | — |
+| `digest` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `config_type_name` | `string \| null` | No | — |
+| `instance_format` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `config_type_id` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`configSchemas.list`
+
+List config schemas.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.configSchemas.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:desc \| created_at:asc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `config_type_id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: config_schema,
+  id: string,
+  digest?: string | null,
+  os?: string | null,
+  config_type_name?: string | null,
+  instance_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  config_type_id?: string | null,
+  language?: string | null,
+  format?: string | null,
+  created_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Config Types
+
+### create
+
+`configTypes.create`
+
+Create config type.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.configTypes.create({
+	body: { name: 'Display', slug: 'display' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  slug: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `config_type` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`configTypes.get`
+
+Get config type.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.configTypes.get({ config_type_id: 'cfg_typ_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config_type_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `config_type` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`configTypes.list`
+
+List config types.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.configTypes.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:desc \| created_at:asc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `name` | `string[]` | No | — |
+| `slug` | `string[]` | No | — |
+| `archived` | `false \| true \| any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: config_type,
+  id: string,
+  name?: string | null,
+  slug?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_id?: string | null,
+  archived_at?: string | null,
+  archived_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`configTypes.update`
+
+Update config type.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.configTypes.update({
+	config_type_id: 'cfg_typ_123',
+	body: { name: 'Lab' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config_type_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `config_type` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Deployments
+
+### archive
+
+`deployments.archive`
+
+Archive deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.miru.api.deployments.archive({ deployment_id: 'dpl_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `deployment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `activity_status` | `string \| null` | No | — |
+| `error_status` | `string \| null` | No | — |
+| `target_status` | `string \| null` | No | — |
+| `device_id` | `string \| null` | No | — |
+| `release_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `staged_at` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `deployed_at` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `staged_by_id` | `string \| null` | No | — |
+| `queued_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`deployments.create`
+
+Stage or deploy a configuration. Pass parent_id to enforce the expected target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.miru.api.deployments.create({
+	body: {
+		target_status: 'staged',
+		description: 'Test display',
+		release_id: 'rls_123',
+		parent_id: null,
+		device_id: 'dvc_123',
+		config_instance_ids: ['cfg_inst_123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target_status: staged | deployed,
+  description: string,
+  release_id: string,
+  parent_id?: string | null,
+  device_id: string,
+  config_instance_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `deployment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `activity_status` | `string \| null` | No | — |
+| `error_status` | `string \| null` | No | — |
+| `target_status` | `string \| null` | No | — |
+| `device_id` | `string \| null` | No | — |
+| `release_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `staged_at` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `deployed_at` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `staged_by_id` | `string \| null` | No | — |
+| `queued_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### deploy
+
+`deployments.deploy`
+
+Queue a staged deployment for delivery to the device.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.miru.api.deployments.deploy({ deployment_id: 'dpl_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `deployment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `activity_status` | `string \| null` | No | — |
+| `error_status` | `string \| null` | No | — |
+| `target_status` | `string \| null` | No | — |
+| `device_id` | `string \| null` | No | — |
+| `release_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `staged_at` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `deployed_at` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `staged_by_id` | `string \| null` | No | — |
+| `queued_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`deployments.get`
+
+Get deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.deployments.get({ deployment_id: 'dpl_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `deployment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `activity_status` | `string \| null` | No | — |
+| `error_status` | `string \| null` | No | — |
+| `target_status` | `string \| null` | No | — |
+| `device_id` | `string \| null` | No | — |
+| `release_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `staged_at` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `deployed_at` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `staged_by_id` | `string \| null` | No | — |
+| `queued_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`deployments.list`
+
+List deployments.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.deployments.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:desc \| created_at:asc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `target_status` | `(staged \| deployed \| archived)[]` | No | — |
+| `activity_status` | `(drifted \| staged \| queued \| deployed \| removing \| archived)[]` | No | — |
+| `error_status` | `(none \| failed \| retrying)[]` | No | — |
+| `device_id` | `string[]` | No | — |
+| `release_id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: deployment,
+  id: string,
+  description?: string | null,
+  status?: string | null,
+  activity_status?: string | null,
+  error_status?: string | null,
+  target_status?: string | null,
+  device_id?: string | null,
+  release_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: string | null,
+  staged_at?: string | null,
+  queued_at?: string | null,
+  deployed_at?: string | null,
+  archived_at?: string | null,
+  created_by_id?: string | null,
+  staged_by_id?: string | null,
+  queued_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDrifts
+
+`deployments.listDrifts`
+
+List deployments that drifted from the target configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.deployments.listDrifts({ deployment_id: 'dpl_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: deployment,
+  id: string,
+  description?: string | null,
+  status?: string | null,
+  activity_status?: string | null,
+  error_status?: string | null,
+  target_status?: string | null,
+  device_id?: string | null,
+  release_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_id?: string | null,
+  staged_at?: string | null,
+  queued_at?: string | null,
+  deployed_at?: string | null,
+  archived_at?: string | null,
+  created_by_id?: string | null,
+  staged_by_id?: string | null,
+  queued_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Devices
+
+### archive
+
+`devices.archive`
+
+Archive device.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.miru.api.devices.archive({ device_id: 'dvc_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `device` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `agent_version` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `arch` | `string \| null` | No | — |
+| `os_version` | `string \| null` | No | — |
+| `kernel_version` | `string \| null` | No | — |
+| `last_connected_at` | `string \| null` | No | — |
+| `last_disconnected_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`devices.create`
+
+Create device.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.devices.create({
+	body: { name: 'Lab' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `device` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `agent_version` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `arch` | `string \| null` | No | — |
+| `os_version` | `string \| null` | No | — |
+| `kernel_version` | `string \| null` | No | — |
+| `last_connected_at` | `string \| null` | No | — |
+| `last_disconnected_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`devices.delete`
+
+Delete device.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.miru.api.devices.delete({ device_id: 'dvc_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `device` | Yes | — |
+| `id` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`devices.get`
+
+Get device.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.devices.get({ device_id: 'dvc_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `device` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `agent_version` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `arch` | `string \| null` | No | — |
+| `os_version` | `string \| null` | No | — |
+| `kernel_version` | `string \| null` | No | — |
+| `last_connected_at` | `string \| null` | No | — |
+| `last_disconnected_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`devices.list`
+
+List devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.devices.list({
+	offset: 0,
+	limit: 10,
+	status: ['online', 'offline'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:desc \| created_at:asc \| status:asc \| status:desc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `name` | `string[]` | No | — |
+| `agent_version` | `string[]` | No | — |
+| `current_release_id` | `string[]` | No | — |
+| `group_id` | `string[]` | No | — |
+| `status` | `(inactive \| activating \| online \| offline \| archived)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: device,
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  agent_version?: string | null,
+  os?: string | null,
+  arch?: string | null,
+  os_version?: string | null,
+  kernel_version?: string | null,
+  last_connected_at?: string | null,
+  last_disconnected_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  group_id?: string | null,
+  created_by_id?: string | null,
+  archived_at?: string | null,
+  archived_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ping
+
+`devices.ping`
+
+Ask a device to respond within a timeout of up to ten seconds.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.devices.ping({
+	device_id: 'dvc_123',
+	body: { timeout_nanos: 1000000000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timeout_nanos: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `success \| timeout` | Yes | — |
+| `round_trip_nanos` | `number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`devices.update`
+
+Update device.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.devices.update({
+	device_id: 'dvc_123',
+	body: { name: 'Lab' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `device` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `agent_version` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `arch` | `string \| null` | No | — |
+| `os_version` | `string \| null` | No | — |
+| `kernel_version` | `string \| null` | No | — |
+| `last_connected_at` | `string \| null` | No | — |
+| `last_disconnected_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+## File Rules
+
+### get
+
+`fileRules.get`
+
+Get file rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.fileRules.get({ file_rule_id: 'file_rule_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `file_rule` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `digest` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`fileRules.list`
+
+List file rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.fileRules.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:asc \| created_at:desc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `bucket` | `string[]` | No | — |
+| `upload_collection_id` | `string[]` | No | — |
+| `upload_collection_slug` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: file_rule,
+  id: string,
+  name?: string | null,
+  digest?: string | null,
+  os?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Git Commits
+
+### create
+
+`gitCommits.create`
+
+Create git commit.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.gitCommits.create({
+	body: { sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', message: 'Change display label', origin: 'https://example.org/team/display.git' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sha: string,
+  message: string,
+  origin: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `git_commit` | Yes | — |
+| `id` | `string` | Yes | — |
+| `sha` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `repository_owner` | `string \| null` | No | — |
+| `repository_name` | `string \| null` | No | — |
+| `repository_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`gitCommits.get`
+
+Get git commit.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.gitCommits.get({ git_commit_id: 'git_commit_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `git_commit_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `git_commit` | Yes | — |
+| `id` | `string` | Yes | — |
+| `sha` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `repository_owner` | `string \| null` | No | — |
+| `repository_name` | `string \| null` | No | — |
+| `repository_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`gitCommits.list`
+
+List git commits.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.gitCommits.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:desc \| created_at:asc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `sha` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: git_commit,
+  id: string,
+  sha?: string | null,
+  message?: string | null,
+  repository_owner?: string | null,
+  repository_name?: string | null,
+  repository_type?: string | null,
+  created_at?: string | null,
+  created_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Groups
+
+### create
+
+`groups.create`
+
+Create group.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.groups.create({
+	body: { name: 'Test fleet' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  parent_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `group` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`groups.get`
+
+Get group.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.groups.get({ group_id: 'grp_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `group` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`groups.list`
+
+List groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.groups.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:asc \| created_at:desc \| updated_at:asc \| updated_at:desc \| name:asc \| name:desc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `name` | `string[]` | No | — |
+| `parent_id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: group,
+  id: string,
+  name?: string | null,
+  parent_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`groups.move`
+
+Move group.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.groups.move({
+	group_id: 'grp_123',
+	body: { parent_id: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parent_id: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `group` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`groups.update`
+
+Update group.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.groups.update({
+	group_id: 'grp_123',
+	body: { name: 'Lab' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `group` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Principal
+
+### getSelf
+
+`principal.getSelf`
+
+Read the authenticated principal.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.principal.getSelf({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `principal` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## Releases
+
+### archive
+
+`releases.archive`
+
+Archive release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.miru.api.releases.archive({ release_id: 'rls_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `release` | Yes | — |
+| `id` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `git_commit_id` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`releases.create`
+
+Create release.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.releases.create({
+	body: {
+		version: 'v1.0.0',
+		config_schema_ids: ['cfg_sch_123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  version: string,
+  description?: string | null,
+  config_schema_ids: string[],
+  git_commit_ref?: {
+    id?: string,
+    sha?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `release` | Yes | — |
+| `id` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `git_commit_id` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`releases.delete`
+
+Delete release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.miru.api.releases.delete({ release_id: 'rls_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `release` | Yes | — |
+| `id` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`releases.get`
+
+Get release.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.releases.get({ release_id: 'rls_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `release` | Yes | — |
+| `id` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `git_commit_id` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`releases.list`
+
+List releases.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.releases.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:desc \| created_at:asc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `version` | `string[]` | No | — |
+| `archived` | `false \| true \| any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: release,
+  id: string,
+  version?: string | null,
+  description?: string | null,
+  git_commit_id?: string | null,
+  os?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_id?: string | null,
+  archived_at?: string | null,
+  archived_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unarchive
+
+`releases.unarchive`
+
+Unarchive release.
+
+**Risk:** `write`
+
+```ts
+await corsair.miru.api.releases.unarchive({ release_id: 'rls_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `release` | Yes | — |
+| `id` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `git_commit_id` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Upload Collections
+
+### get
+
+`uploadCollections.get`
+
+Get upload collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.uploadCollections.get({ upload_collection_id: 'upl_col_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_collection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `upload_collection` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by_id` | `string \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `archived_by_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`uploadCollections.list`
+
+List upload collections.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.uploadCollections.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:asc \| created_at:desc \| updated_at:asc \| updated_at:desc \| name:asc \| name:desc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `name` | `string[]` | No | — |
+| `slug` | `string[]` | No | — |
+| `archived` | `false \| true \| any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: upload_collection,
+  id: string,
+  name?: string | null,
+  slug?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by_id?: string | null,
+  archived_at?: string | null,
+  archived_by_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Uploads
+
+### get
+
+`uploads.get`
+
+Get upload.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.uploads.get({ upload_id: 'upl_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `upload` | Yes | — |
+| `id` | `string` | Yes | — |
+| `device_id` | `string \| null` | No | — |
+| `file_rule_id` | `string \| null` | No | — |
+| `upload_collection_id` | `string \| null` | No | — |
+| `upload_collection_name` | `string \| null` | No | — |
+| `digest` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `release_id` | `string \| null` | No | — |
+| `deployment_id` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `bundle_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`uploads.list`
+
+List uploads.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.uploads.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:asc \| created_at:desc \| uploaded_at:asc \| uploaded_at:desc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+| `device_id` | `string[]` | No | — |
+| `file_rule_id` | `string[]` | No | — |
+| `upload_collection_id` | `string[]` | No | — |
+| `status` | `(pending \| uploaded)[]` | No | — |
+| `bundle_id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: upload,
+  id: string,
+  device_id?: string | null,
+  file_rule_id?: string | null,
+  upload_collection_id?: string | null,
+  upload_collection_name?: string | null,
+  digest?: string | null,
+  size?: number | null,
+  status?: string | null,
+  release_id?: string | null,
+  deployment_id?: string | null,
+  uploaded_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  bundle_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Get user.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.users.get({ user_id: 'usr_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `user` | Yes | — |
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`users.list`
+
+List users.
+
+**Risk:** `read`
+
+```ts
+await corsair.miru.api.users.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `order_by` | `(id:asc \| id:desc \| created_at:desc \| created_at:asc \| first_name:asc \| first_name:desc \| last_name:asc \| last_name:desc)[]` | No | — |
+| `expand` | `total_count` | No | — |
+| `id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `total_count` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: user,
+  id: string,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

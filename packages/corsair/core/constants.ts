@@ -894,6 +894,7 @@ export const BaseProviders = [
 	'minimax',
 	'mireye',
 	'miro',
+	'miru',
 	'missive',
 	'mistralai',
 	'mitti',
@@ -2419,6 +2420,7 @@ export const ProviderDisplayNames = {
 	minimax: 'MiniMax',
 	mireye: 'Mireye',
 	miro: 'Miro',
+	miru: 'Miru',
 	missive: 'Missive',
 	mistralai: 'Mistral AI',
 	mitti: 'Mitti',
@@ -3951,6 +3953,7 @@ export type AllProviders =
 	| 'minimax'
 	| 'mireye'
 	| 'miro'
+	| 'miru'
 	| 'missive'
 	| 'mistralai'
 	| 'mitti'
