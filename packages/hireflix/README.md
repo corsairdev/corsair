@@ -13,7 +13,7 @@ pnpm add @corsair-dev/hireflix
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.get` | `hireflix.api.account.get` | `read` | Read the account and company for the current key. |
-| `interviews.comment` | `hireflix.api.interviews.comment` | `destructive` | Add a review comment to an interview. |
+| `interviews.comment` | `hireflix.api.interviews.comment` | `destructive` | Set a review comment or pass null to remove your current comment. |
 | `interviews.delete` | `hireflix.api.interviews.delete` | `destructive` | Permanently delete one interview. |
 | `interviews.discard` | `hireflix.api.interviews.discard` | `destructive` | Discard the interview and return its new stage. |
 | `interviews.get` | `hireflix.api.interviews.get` | `read` | Read interview stage, step results, latest videos and available transcripts. |
@@ -38,7 +38,7 @@ pnpm add @corsair-dev/hireflix
 | `webhooks.get` | `hireflix.api.webhooks.get` | `read` | Read one webhook subscription. |
 | `webhooks.list` | `hireflix.api.webhooks.list` | `read` | List webhook subscriptions without retrieving signing keys. |
 | `webhooks.logs` | `hireflix.api.webhooks.logs` | `read` | Inspect delivery status and time without candidate payloads. |
-| `webhooks.update` | `hireflix.api.webhooks.update` | `destructive` | Change the URL, event selection and active state for a webhook. |
+| `webhooks.update` | `hireflix.api.webhooks.update` | `destructive` | Change individual webhook settings. Pass active=false to pause deliveries. Supplying events replaces all subscriptions. |
 
 ## Auth
 

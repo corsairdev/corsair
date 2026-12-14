@@ -434,7 +434,7 @@ const operations = {
 	),
 	'interviews.comment': operation(
 		'interviews.comment',
-		`mutation Comment($interviewId: ID!, $comment: String!) {
+		`mutation Comment($interviewId: ID!, $comment: String) {
   commentInterview(input: {interviewId: $interviewId, comment: $comment}) {
     ... on InterviewType {
       id
@@ -444,7 +444,7 @@ const operations = {
     }
   }
 }`,
-		z.strictObject({ interviewId: id, comment: id }),
+		z.strictObject({ interviewId: id, comment: id.nullable() }),
 		z.object({
 			commentInterview: z.object({
 				id,
@@ -452,7 +452,7 @@ const operations = {
 			}),
 		}),
 		'destructive',
-		'Add a review comment to an interview.',
+		'Set a review comment or pass null to remove your current comment.',
 	),
 	'interviews.share': operation(
 		'interviews.share',
@@ -655,7 +655,7 @@ const operations = {
 	),
 	'webhooks.update': operation(
 		'webhooks.update',
-		`mutation UpdateWebhook($id: ID!, $url: String!, $events: [WebhookEventType!]!, $active: Boolean!) {
+		`mutation UpdateWebhook($id: ID!, $url: String, $events: [WebhookEventType!], $active: Boolean) {
   updateWebhook(input: {id: $id, url: $url, events: $events, active: $active}) {
     id
     url
@@ -663,10 +663,15 @@ const operations = {
     active
   }
 }`,
-		z.strictObject({ id, url: callback, events, active: z.boolean() }),
+		z.strictObject({
+			id,
+			url: callback.optional(),
+			events: events.optional(),
+			active: z.boolean().optional(),
+		}),
 		z.object({ updateWebhook: webhook }),
 		'destructive',
-		'Change the URL, event selection and active state for a webhook.',
+		'Change individual webhook settings. Pass active=false to pause deliveries. Supplying events replaces all subscriptions.',
 	),
 	'webhooks.delete': operation(
 		'webhooks.delete',

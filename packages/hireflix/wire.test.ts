@@ -766,7 +766,7 @@ it('interviews.comment sends POST with destructive permissions', async () => {
 			comment: 'Review sample work.',
 		},
 		// https://docs.hireflix.com/tech/features/interviews/scoring-and-commenting-interviews
-		query: `mutation Comment($interviewId: ID!, $comment: String!) {
+		query: `mutation Comment($interviewId: ID!, $comment: String) {
   commentInterview(input: {interviewId: $interviewId, comment: $comment}) {
     ... on InterviewType {
       id
@@ -1321,7 +1321,7 @@ it('webhooks.update sends POST with destructive permissions', async () => {
 			active: true,
 		},
 		// https://docs.hireflix.com/tech/webhooks/updating-webhook
-		query: `mutation UpdateWebhook($id: ID!, $url: String!, $events: [WebhookEventType!]!, $active: Boolean!) {
+		query: `mutation UpdateWebhook($id: ID!, $url: String, $events: [WebhookEventType!], $active: Boolean) {
   updateWebhook(input: {id: $id, url: $url, events: $events, active: $active}) {
     id
     url
@@ -1449,4 +1449,40 @@ it('rejects partial responses, failed mutations and invalid scores', async () =>
 		api.interviews.score({ interviewId: 'abc', score: 4.2 }),
 	).rejects.toThrow(/input/);
 	expect(wire).toHaveBeenCalledTimes(2);
+});
+
+it('sends an explicit null to remove a comment', async () => {
+	const interviewId = 'a'.repeat(24);
+	const data = { commentInterview: { id: interviewId, comments: [] } };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data }));
+	await expect(
+		api.interviews.comment({ interviewId, comment: null }),
+	).resolves.toEqual(data);
+	const request = JSON.parse(String(wire.mock.calls[0]?.[1]?.body));
+	expect(request.variables).toEqual({ interviewId, comment: null });
+	expect(request.query).toContain('$comment: String)');
+});
+it('pauses a webhook without including the URL or replacing subscriptions', async () => {
+	const id = 'a'.repeat(24);
+	const data = {
+		updateWebhook: {
+			id,
+			active: false,
+			url: 'https://example.org/events',
+			events: ['interview.finish'],
+		},
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data }));
+	await expect(api.webhooks.update({ id, active: false })).resolves.toEqual(
+		data,
+	);
+	const request = JSON.parse(String(wire.mock.calls[0]?.[1]?.body));
+	expect(request.variables).toEqual({ id, active: false });
+	expect(request.query).toContain(
+		'$id: ID!, $url: String, $events: [WebhookEventType!], $active: Boolean)',
+	);
 });
