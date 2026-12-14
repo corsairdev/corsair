@@ -199,3 +199,33 @@ it('prefers stored credentials in the default scope', async () => {
 	).resolves.toBe('stored');
 	expect(wire).not.toHaveBeenCalled();
 });
+
+it('distinguishes a failed response stream from malformed JSON without leaking diagnostics', async () => {
+	const broken = (status: number) =>
+		new Response(
+			new ReadableStream({
+				start(controller) {
+					controller.error(new Error('private failed stream ' + key));
+				},
+			}),
+			{ status, headers: { 'Retry-After': '12' } },
+		);
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(broken(200))
+		.mockResolvedValueOnce(new Response('{'))
+		.mockResolvedValueOnce(broken(429));
+	const error = await api.devices
+		.list({ offset: 0, limit: 10, status: ['online', 'offline'] })
+		.catch(rejection);
+	expect(String(error)).toContain('connection failed');
+	expect(String(error)).not.toContain('private');
+	expect(String(error)).not.toContain(key);
+	await expect(
+		api.devices.list({ offset: 0, limit: 10, status: ['online', 'offline'] }),
+	).rejects.toThrow(/Invalid Miru .* response/);
+	await expect(
+		api.devices.list({ offset: 0, limit: 10, status: ['online', 'offline'] }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 12000 });
+	expect(wire).toHaveBeenCalledTimes(3);
+});
