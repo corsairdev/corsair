@@ -148,7 +148,26 @@ export function parseConnectSessionResponse(
 		result.expiresAt = session.expiresAt;
 	}
 
+	const setup = parseConnectSessionSetup(session.setup);
+	if (setup) result.setup = setup;
+
 	return result;
+}
+
+/** A malformed or empty `setup` is dropped: it only adds guidance, never decides anything. */
+function parseConnectSessionSetup(
+	value: unknown,
+): HubConnectSessionResult['setup'] {
+	if (!value || typeof value !== 'object') return undefined;
+	const raw = value as Record<string, unknown>;
+	const plugins = Array.isArray(raw.plugins)
+		? raw.plugins.filter(isNonEmptyString)
+		: [];
+	if (plugins.length === 0) return undefined;
+	return {
+		plugins,
+		redirectUri: isNonEmptyString(raw.redirectUri) ? raw.redirectUri : null,
+	};
 }
 
 export function parseProjectConnectionsResponse(
