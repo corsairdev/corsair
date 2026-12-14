@@ -82,6 +82,7 @@ const additional = z.object({
 	name: z.string().nullish(),
 	name_addition: z.string().nullish(),
 	subject: z.string().nullish(),
+	description: z.string().nullish(),
 });
 const relation = z.object({
 	id,
@@ -140,18 +141,25 @@ const addressFields = {
 	city: text.nullish(),
 	country_id: id.nullish(),
 };
+// bexio uses an empty string to clear optional phone numbers and email addresses.
+const email = z.union([z.email(), z.literal('')]).nullish();
 const contactFields = {
+	nr: z.union([z.string().regex(/^\d+$/), z.int().nonnegative()]).nullish(),
+	salutation_form: z.int().nullish(),
+	fax: z.string().nullish(),
+	url: z.string().nullish(),
+	skype_name: z.string().nullish(),
 	...addressFields,
 	contact_type_id: z.union([z.literal(1), z.literal(2)]),
 	name_1: text,
 	name_2: text.nullish(),
 	user_id: id,
 	owner_id: id,
-	mail: z.email().nullish(),
-	mail_second: z.email().nullish(),
-	phone_fixed: text.nullish(),
-	phone_mobile: text.nullish(),
-	phone_fixed_second: text.nullish(),
+	mail: email,
+	mail_second: email,
+	phone_fixed: z.string().nullish(),
+	phone_mobile: z.string().nullish(),
+	phone_fixed_second: z.string().nullish(),
 	language_id: id.nullish(),
 	remarks: z.string().nullish(),
 	birthday: z.iso.date().nullish(),
@@ -168,8 +176,8 @@ const addressInput = {
 	description: text.nullish(),
 };
 const relationFields = {
-	contact_id: id,
-	contact_sub_id: id,
+	contact_id: id.nullable(),
+	contact_sub_id: id.nullable(),
 	description: text.nullish(),
 };
 const acknowledged = z.object({ success: z.literal(true) });

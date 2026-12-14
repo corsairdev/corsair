@@ -321,3 +321,82 @@ it('rejects a malformed success and never replays an ambiguous write', async () 
 	).rejects.toThrow(/connection failed/);
 	expect(wire).toHaveBeenCalledTimes(2);
 });
+
+const form = {
+	contact_type_id: 1,
+	name_1: 'Example',
+	user_id: 2,
+	owner_id: 1,
+} as const;
+
+it.each(['create', 'update'] as const)(
+	'contacts.%s preserves writable fields',
+	async (action) => {
+		const body = {
+			...form,
+			nr: '0042',
+			salutation_form: 2,
+			fax: '',
+			url: 'https://example.org',
+			skype_name: 'example',
+		};
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ ...body, id: 41 }));
+		if (action === 'create') await api.contacts.create(body);
+		else await api.contacts.update({ ...body, contact_id: 41 });
+		expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(body);
+	},
+);
+
+it('clears phone numbers and nullable contact fields without dropping values', async () => {
+	const body = {
+		...form,
+		mail_second: '',
+		phone_fixed: '',
+		phone_mobile: '',
+		phone_fixed_second: '',
+		nr: null,
+		salutation_form: null,
+		fax: null,
+		url: null,
+		skype_name: null,
+	};
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ...body, id: 41 }));
+	await api.contacts.update({ ...body, contact_id: 41 });
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+
+it.each(['create', 'update'] as const)(
+	'relations.%s sends explicit null references',
+	async (action) => {
+		const body =
+			action === 'create'
+				? { contact_id: null, contact_sub_id: 12 }
+				: { contact_id: 12, contact_sub_id: null };
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ id: 8, ...body }));
+		if (action === 'create') await api.relations.create(body);
+		else await api.relations.update({ ...body, contact_relation_id: 8 });
+		expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(body);
+	},
+);
+
+it.each(['create', 'update'] as const)(
+	'addresses.%s retains the returned description',
+	async (action) => {
+		const address = { id: 7, description: 'Deliveries' };
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(address));
+		const args = { contact_id: 41, description: address.description };
+		const result =
+			action === 'create'
+				? await api.addresses.create(args)
+				: await api.addresses.update({ ...args, additional_address_id: 7 });
+		expect(result).toEqual(address);
+	},
+);
