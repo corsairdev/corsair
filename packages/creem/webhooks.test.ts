@@ -194,7 +194,7 @@ it('validates signed events before caller hooks and validates edited payloads ag
 								before(ctx, args) {
 									before();
 									return {
-										ctx,
+										ctx: { ...ctx, key: 'hook-working-key' },
 										args: { ...args, payload: { ...args.payload, id: '' } },
 									};
 								},
