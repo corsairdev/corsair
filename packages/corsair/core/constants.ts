@@ -337,6 +337,7 @@ export const BaseProviders = [
 	'crawl4ai',
 	'crawlbase',
 	'creatomate',
+	'creem',
 	'crisp',
 	'crowdin',
 	'crowterminal',
@@ -1865,6 +1866,7 @@ export const ProviderDisplayNames = {
 	crawl4ai: 'Crawl4AI',
 	crawlbase: 'Crawlbase',
 	creatomate: 'Creatomate',
+	creem: 'Creem',
 	crisp: 'Crisp',
 	crowdin: 'Crowdin',
 	crowterminal: 'CrowTerminal',
@@ -3400,6 +3402,7 @@ export type AllProviders =
 	| 'crawl4ai'
 	| 'crawlbase'
 	| 'creatomate'
+	| 'creem'
 	| 'crisp'
 	| 'crowdin'
 	| 'crowterminal'
