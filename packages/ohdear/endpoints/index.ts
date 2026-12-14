@@ -120,6 +120,7 @@ const ordered = (v: { startedAt: string; endedAt: string }) =>
 	v.startedAt < v.endedAt;
 
 function mutation<
+	// Each operation supplies its own Zod schema, so field types vary by operation.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -139,6 +140,7 @@ function mutation<
 		const result = input.safeParse(raw);
 		if (!result.success) throw new Error('Invalid OhDear ' + id + ' input');
 		const params: Record<string, string> = {};
+		// Keep the schema-validated values intact while separating path parameters from the body.
 		const fields: Record<string, unknown> = {};
 		for (const [field, value] of Object.entries(result.data)) {
 			if (path.includes('{' + field + '}')) {
