@@ -1,10 +1,13 @@
 displayName: bexio
-description: "Read bexio contacts, additional addresses and relationships."
+description: "Manage bexio contacts, additional addresses and relationships."
 category: crm
 domain: bexio.com
 recommendedAuth: oauth_2
 overviewNote: |
-  Create an OAuth app in the [developer portal](https://developer.bexio.com/) and register the callback URL. Select oauth_2 for third-party integrations. Request openid, contact_show and offline_access for renewable read access. Never share a personal token. Review [section 4.4](https://cdn.www.bexio.com/assets/content/documents/legal/bexio_marketplace_agb_EN.pdf) before connecting multiple businesses. To page through records, advance offset by the number returned. The show_archived filter selects archived contacts only.
+  The [bexio contacts API](https://docs.bexio.com/) requires contact_edit for mutations. Contact updates use the full contact form. Supply the current values for fields you want to keep.
+  The [bexio API reference](https://docs.bexio.com/) does not document outbound webhook delivery for contacts, additional addresses or relationships. Poll the relevant list endpoints to check for changes.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+  Create an OAuth app in the [developer portal](https://developer.bexio.com/) and register the callback URL. Select oauth_2 for third-party integrations. Request openid, contact_edit and offline_access. Reconnect existing read-only grants before editing contacts. Never share a personal token. Review [section 4.4](https://cdn.www.bexio.com/assets/content/documents/legal/bexio_marketplace_agb_EN.pdf) before connecting multiple businesses. To page through records, advance offset by the number returned. The show_archived filter selects archived contacts only.
   For personal use, select api_key and store your own personal token on the account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 examples:
   read:
@@ -12,6 +15,26 @@ examples:
     title: List contacts by offset or select archived contacts only
     args: {"limit": 10, "offset": 0, "order_by": "name_1"}
 apiExamples:
+  contacts.create:
+    args: {"contact_type_id": 1, "name_1": "Example", "owner_id": 1, "user_id": 2}
+  contacts.update:
+    args: {"contact_type_id": 1, "name_1": "Example", "owner_id": 1, "user_id": 2, "contact_id": 41}
+  contacts.delete:
+    args: {"contact_id": 41}
+  addresses.create:
+    args: {"contact_id": 41, "name": "Branch", "city": "Bern"}
+  addresses.update:
+    args: {"contact_id": 41, "name": "Branch", "city": "Bern", "additional_address_id": 41}
+  addresses.delete:
+    args: {"contact_id": 41, "additional_address_id": 41}
+  relations.create:
+    args: {"contact_id": 12, "contact_sub_id": 13}
+  relations.update:
+    args: {"contact_id": 12, "contact_sub_id": 13, "contact_relation_id": 41}
+  relations.delete:
+    args: {"contact_relation_id": 41}
+  contacts.restore:
+    args: {"contact_id": 41}
   contacts.list:
     args: {"limit": 10, "offset": 0, "order_by": "name_1"}
   contacts.get:

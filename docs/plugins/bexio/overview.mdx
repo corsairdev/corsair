@@ -1,17 +1,20 @@
 ---
 title: "bexio plugin"
 sidebarTitle: "Overview"
-description: "Read bexio contacts, additional addresses and relationships."
+description: "Manage bexio contacts, additional addresses and relationships."
 ---
 
 Use **bexio** through Corsair: one client, typed API calls.
 
-Create an OAuth app in the [developer portal](https://developer.bexio.com/) and register the callback URL. Select oauth_2 for third-party integrations. Request openid, contact_show and offline_access for renewable read access. Never share a personal token. Review [section 4.4](https://cdn.www.bexio.com/assets/content/documents/legal/bexio_marketplace_agb_EN.pdf) before connecting multiple businesses. To page through records, advance offset by the number returned. The show_archived filter selects archived contacts only.
+The [bexio contacts API](https://docs.bexio.com/) requires contact_edit for mutations. Contact updates use the full contact form. Supply the current values for fields you want to keep.
+The [bexio API reference](https://docs.bexio.com/) does not document outbound webhook delivery for contacts, additional addresses or relationships. Poll the relevant list endpoints to check for changes.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+Create an OAuth app in the [developer portal](https://developer.bexio.com/) and register the callback URL. Select oauth_2 for third-party integrations. Request openid, contact_edit and offline_access. Reconnect existing read-only grants before editing contacts. Never share a personal token. Review [section 4.4](https://cdn.www.bexio.com/assets/content/documents/legal/bexio_marketplace_agb_EN.pdf) before connecting multiple businesses. To page through records, advance offset by the number returned. The show_archived filter selects archived contacts only.
 For personal use, select api_key and store your own personal token on the account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 **What you get:**
 
-- 6 typed API operations
+- 16 typed API operations
 
 ## Setup
 
@@ -122,9 +125,12 @@ await tenant.bexio.api.contacts.list({ limit: 10, offset: 0, order_by: 'name_1' 
 ```
 
 
-**Write**
+**`addresses.create`**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/bexio/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bexio.api.addresses.create({});
+```
 
 
 See the full list on the [API](/plugins/bexio/api) page.

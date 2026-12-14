@@ -91,7 +91,199 @@ const relation = z.object({
 	updated_at: z.string().optional(),
 });
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		BexioContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid Bexio ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid Bexio ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = Object.keys(fields).length ? fields : undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success) throw new Error('Invalid Bexio ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const text = z.string().trim().min(1);
+const addressFields = {
+	street_name: text.nullish(),
+	house_number: text.nullish(),
+	address_addition: text.nullish(),
+	postcode: text.nullish(),
+	city: text.nullish(),
+	country_id: id.nullish(),
+};
+const contactFields = {
+	...addressFields,
+	contact_type_id: z.union([z.literal(1), z.literal(2)]),
+	name_1: text,
+	name_2: text.nullish(),
+	user_id: id,
+	owner_id: id,
+	mail: z.email().nullish(),
+	mail_second: z.email().nullish(),
+	phone_fixed: text.nullish(),
+	phone_mobile: text.nullish(),
+	phone_fixed_second: text.nullish(),
+	language_id: id.nullish(),
+	remarks: z.string().nullish(),
+	birthday: z.iso.date().nullish(),
+	salutation_id: id.nullish(),
+	title_id: id.nullish(),
+	contact_group_ids: text.nullish(),
+	contact_branch_ids: text.nullish(),
+};
+const addressInput = {
+	...addressFields,
+	name: text.optional(),
+	name_addition: text.nullish(),
+	subject: text.nullish(),
+	description: text.nullish(),
+};
+const relationFields = {
+	contact_id: id,
+	contact_sub_id: id,
+	description: text.nullish(),
+};
+const acknowledged = z.object({ success: z.literal(true) });
+
 const operations = {
+	'contacts.create': mutation(
+		'contacts.create',
+		'POST',
+		'/2.0/contact',
+		z.strictObject({ ...contactFields }),
+		contact,
+		'write',
+		'Create a bexio contact.',
+	),
+	'contacts.update': mutation(
+		'contacts.update',
+		'POST',
+		'/2.0/contact/{contact_id}',
+		z.strictObject({ ...contactFields, contact_id: id }),
+		contact,
+		'write',
+		'Update a bexio contact.',
+	),
+	'contacts.delete': mutation(
+		'contacts.delete',
+		'DELETE',
+		'/2.0/contact/{contact_id}',
+		z.strictObject({ contact_id: id }),
+		acknowledged,
+		'destructive',
+		'Delete a contact.',
+	),
+	'addresses.create': mutation(
+		'addresses.create',
+		'POST',
+		'/2.0/contact/{contact_id}/additional_address',
+		z
+			.strictObject({ ...addressInput, contact_id: id })
+			.refine((v) =>
+				Object.entries(v).some(
+					([key, value]) =>
+						!['contact_id', 'additional_address_id'].includes(key) &&
+						value !== undefined,
+				),
+			),
+		additional,
+		'write',
+		'Create a bexio additional address.',
+	),
+	'addresses.update': mutation(
+		'addresses.update',
+		'POST',
+		'/2.0/contact/{contact_id}/additional_address/{additional_address_id}',
+		z
+			.strictObject({
+				...addressInput,
+				contact_id: id,
+				additional_address_id: id,
+			})
+			.refine((v) =>
+				Object.entries(v).some(
+					([key, value]) =>
+						!['contact_id', 'additional_address_id'].includes(key) &&
+						value !== undefined,
+				),
+			),
+		additional,
+		'write',
+		'Update a bexio additional address.',
+	),
+	'addresses.delete': mutation(
+		'addresses.delete',
+		'DELETE',
+		'/2.0/contact/{contact_id}/additional_address/{additional_address_id}',
+		z.strictObject({ contact_id: id, additional_address_id: id }),
+		acknowledged,
+		'destructive',
+		'Delete an additional address.',
+	),
+	'relations.create': mutation(
+		'relations.create',
+		'POST',
+		'/2.0/contact_relation',
+		z.strictObject({ ...relationFields }),
+		z.union([relation, contact]),
+		'write',
+		'Create a bexio relationship.',
+	),
+	'relations.update': mutation(
+		'relations.update',
+		'POST',
+		'/2.0/contact_relation/{contact_relation_id}',
+		z.strictObject({ ...relationFields, contact_relation_id: id }),
+		relation,
+		'write',
+		'Update a bexio relationship.',
+	),
+	'relations.delete': mutation(
+		'relations.delete',
+		'DELETE',
+		'/2.0/contact_relation/{contact_relation_id}',
+		z.strictObject({ contact_relation_id: id }),
+		acknowledged,
+		'destructive',
+		'Delete a relationship.',
+	),
+	'contacts.restore': mutation(
+		'contacts.restore',
+		'PATCH',
+		'/2.0/contact/{contact_id}/restore',
+		z.strictObject({ contact_id: id }),
+		acknowledged,
+		'write',
+		'Restore an archived contact.',
+	),
+
 	'contacts.list': operation(
 		'contacts.list',
 		'GET',
@@ -152,14 +344,24 @@ const operations = {
 };
 export const bexioEndpoints = {
 	contacts: {
+		create: operations['contacts.create'].endpoint,
+		update: operations['contacts.update'].endpoint,
+		delete: operations['contacts.delete'].endpoint,
+		restore: operations['contacts.restore'].endpoint,
 		list: operations['contacts.list'].endpoint,
 		get: operations['contacts.get'].endpoint,
 	},
 	addresses: {
+		create: operations['addresses.create'].endpoint,
+		update: operations['addresses.update'].endpoint,
+		delete: operations['addresses.delete'].endpoint,
 		list: operations['addresses.list'].endpoint,
 		get: operations['addresses.get'].endpoint,
 	},
 	relations: {
+		create: operations['relations.create'].endpoint,
+		update: operations['relations.update'].endpoint,
+		delete: operations['relations.delete'].endpoint,
 		list: operations['relations.list'].endpoint,
 		get: operations['relations.get'].endpoint,
 	},

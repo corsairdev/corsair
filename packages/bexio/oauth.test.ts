@@ -28,7 +28,7 @@ it('refreshes the selected tenant after a 401 and retries the read with the new 
 				'https://auth.bexio.com/realms/bexio/protocol/openid-connect/auth',
 			tokenUrl:
 				'https://auth.bexio.com/realms/bexio/protocol/openid-connect/token',
-			scopes: ['openid', 'contact_show', 'offline_access'],
+			scopes: ['openid', 'contact_edit', 'offline_access'],
 			tokenAuthMethod: 'body',
 		});
 		const app = createCorsair({
