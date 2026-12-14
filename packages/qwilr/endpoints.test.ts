@@ -197,3 +197,26 @@ it('retries a temporary throttle but respects a long backoff', async () => {
 	).rejects.toMatchObject({ status: 429, retryAfter: 99000 });
 	expect(wire).toHaveBeenCalledTimes(2);
 });
+
+it('separates stream failures after headers from malformed JSON without exposing vendor data', async () => {
+	const interrupted = (status: number) =>
+		new Response(
+			new ReadableStream<Uint8Array>({
+				start(controller) {
+					controller.error(new Error(key));
+				},
+			}),
+			{ status },
+		);
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(interrupted(200))
+		.mockResolvedValueOnce(new Response('{'))
+		.mockResolvedValueOnce(interrupted(401));
+	await expect(api.pages.list({})).rejects.toMatchObject({
+		message: 'Qwilr connection failed or timed out',
+	});
+	await expect(api.pages.list({})).rejects.toThrow(/Invalid Qwilr.*response/);
+	await expect(api.pages.list({})).rejects.toMatchObject({ status: 401 });
+	expect(wire).toHaveBeenCalledTimes(3);
+});

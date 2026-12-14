@@ -14,8 +14,8 @@ function diagnosis(status: number) {
 	};
 	return reasons[status] ?? 'Unexpected HTTP response';
 }
-// Only the endpoint schema can establish the shape of untrusted vendor JSON.
-async function read(response: Response): Promise<unknown> {
+// Keep transport errors distinct from invalid JSON and preserve provider error statuses.
+async function readText(response: Response): Promise<string | undefined> {
 	const reader = response.body?.getReader();
 	if (!reader) return response.ok ? undefined : '';
 	const chunks: Uint8Array[] = [];
@@ -31,8 +31,24 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	const text = Buffer.concat(chunks).toString('utf8');
-	return response.ok ? JSON.parse(text) : text;
+
+	return Buffer.concat(chunks).toString('utf8');
+}
+// Each operation has a different response schema. Only its parser can narrow the JSON.
+async function read(response: Response): Promise<unknown> {
+	let text: string | undefined;
+	try {
+		text = await readText(response);
+	} catch {
+		if (response.ok) throw new Error('Qwilr connection failed or timed out');
+		return;
+	}
+	if (!response.ok || text === undefined) return text;
+	try {
+		return JSON.parse(text);
+	} catch {
+		throw new Error('Invalid Qwilr response');
+	}
 }
 type KeyScope = {
 	tenantId: string;
@@ -101,7 +117,7 @@ export async function send(
 			throw new Error('Qwilr connection failed or timed out');
 		}
 		if (response.status === 204) return { status: 204 };
-		const body = await read(response).catch(() => undefined);
+		const body = await read(response);
 		if (response.ok) return body;
 		const retry = response.headers.get('Retry-After');
 		const delay = retry
