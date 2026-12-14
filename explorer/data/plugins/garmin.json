@@ -85,7 +85,7 @@
     {
       "path": "garmin.api.activities.get",
       "shortPath": "activities.get",
-      "description": "Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out.",
+      "description": "Retrieves one recorded activity in full (an `activityId` from activities.search): summary metrics, metadata, measurements and split summaries. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -242,7 +242,7 @@
     {
       "path": "garmin.api.activities.search",
       "shortPath": "activities.search",
-      "description": "Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity.",
+      "description": "Lists the user's recorded activities and workouts (runs, trail runs, rides, hikes, swims, strength sessions), newest first. Filter by `startDate`/`endDate`, `activityType` (a parent type such as `running`), `activitySubType` (such as `trail_running`) or `search` text. Each summary carries distance, duration, pace, heart rate with time in each heart-rate zone (`hrTimeInZone_1` to `hrTimeInZone_5`), cadence, aerobic and anaerobic training effect, training load, VO2 max and `splitSummaries` (including run/walk detection splits `RWD_RUN`, `RWD_WALK`, `RWD_STAND`). Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -488,7 +488,7 @@
       },
       "output": {
         "kind": "inline",
-        "type": "{ date?: string | null, charged?: number | null, drained?: number | null, startTimestampGMT?: string | null, endTimestampGMT?: string | null, startTimestampLocal?: string | null, endTimestampLocal?: string | null, bodyBatteryValuesArray?: {}[][] | null, bodyBatteryValueDescriptorDTOList?: { bodyBatteryValueDescriptorIndex?: number | null, bodyBatteryValueDescriptorKey?: string | null }[] | null, bodyBatteryDynamicFeedbackEvent?: { eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, bodyBatteryActivityEvent?: { eventType?: string | null, eventStartTimeGmt?: string | null, timezoneOffset?: number | null, durationInMilliseconds?: number | null, bodyBatteryImpact?: number | null, feedbackType?: string | null, shortFeedback?: string | null }[] | null, endOfDayBodyBatteryDynamicFeedbackEvent?: { eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null }[]"
+        "type": "{ date?: string | null, charged?: number | null, drained?: number | null, startTimestampGMT?: string | number | null, endTimestampGMT?: string | number | null, startTimestampLocal?: string | number | null, endTimestampLocal?: string | number | null, bodyBatteryValuesArray?: (number | string | boolean | null)[][] | null, bodyBatteryValueDescriptorDTOList?: { bodyBatteryValueDescriptorIndex?: number | null, bodyBatteryValueDescriptorKey?: string | null }[] | null, bodyBatteryDynamicFeedbackEvent?: { eventTimestampGmt?: string | number | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, bodyBatteryActivityEvent?: { eventType?: string | null, eventStartTimeGmt?: string | null, timezoneOffset?: number | null, durationInMilliseconds?: number | null, bodyBatteryImpact?: number | null, feedbackType?: string | null, shortFeedback?: string | null }[] | null, endOfDayBodyBatteryDynamicFeedbackEvent?: { eventTimestampGmt?: string | number | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null }[]"
       }
     },
     {
@@ -888,7 +888,7 @@
           {
             "key": "lastSyncTimestampGMT",
             "optional": true,
-            "type": "string | null"
+            "type": "string | number | null"
           },
           {
             "key": "minAvgHeartRate",
@@ -995,13 +995,13 @@
           {
             "key": "bodyBatteryDynamicFeedbackEvent",
             "optional": true,
-            "type": "{ eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null",
+            "type": "{ eventTimestampGmt?: string | number | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null",
             "description": "Most recent Body Battery dynamic feedback event."
           },
           {
             "key": "endOfDayBodyBatteryDynamicFeedbackEvent",
             "optional": true,
-            "type": "{ eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null",
+            "type": "{ eventTimestampGmt?: string | number | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null",
             "description": "End of day Body Battery dynamic feedback event."
           },
           {
@@ -1098,7 +1098,7 @@
           {
             "key": "data",
             "optional": true,
-            "type": "{ uuid?: string | null, userProfilePk?: number | null, calendarDate?: string | null, source?: string | null, includesWellnessData?: boolean | null, includesActivityData?: boolean | null, wellnessChronology?: { startTimestampGmt?: string | null, startTimestampLocal?: string | null, endTimestampGmt?: string | null, endTimestampLocal?: string | null, totalDurationInMillis?: number | null } | null, movement?: { steps?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, pushes?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, floorsAscended?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, floorsDescended?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null } | string | null, calories?: { burnedResting?: number | null, burnedActive?: number | null, burnedTotal?: number | null, consumedGoal?: number | null, consumedValue?: number | null, consumedRemaining?: number | null } | null, heartRate?: { minValue?: number | null, maxValue?: number | null, restingValue?: number | null, alertCount?: number | null } | null, intensityMinutes?: { goal?: number | null, moderate?: number | null, vigorous?: number | null } | null, stress?: { avgLevel?: number | null, maxLevel?: number | null, restProportion?: number | null, activityProportion?: number | null, uncategorizedProportion?: number | null, lowStressProportion?: number | null, mediumStressProportion?: number | null, highStressProportion?: number | null, qualifier?: string | null, totalDurationInMillis?: number | null, restDurationInMillis?: number | null, activityDurationInMillis?: number | null, uncategorizedDurationInMillis?: number | null, lowStressDurationInMillis?: number | null, mediumStressDurationInMillis?: number | null, highStressDurationInMillis?: number | null } | null, bodyBattery?: { minValue?: number | null, maxValue?: number | null, chargedValue?: number | null, drainedValue?: number | null, latestValue?: number | null, endOfDayValue?: number | null, featureVersion?: string | null, dynamicFeedbackEvent?: { eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, endOfDayDynamicFeedbackEvent?: { eventTimestampGmt?: string | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, activityEvents?: { eventType?: string | null, eventStartTimeGmt?: string | null, eventStartTimeLocal?: string | null, bodyBatteryImpact?: number | null, feedbackType?: string | null, shortFeedback?: string | null, deviceId?: number | null, activityName?: string | null, activityType?: string | null, activityId?: number | null, durationInMillis?: number | null }[] | null } | null, hydration?: { goalInMl?: number | null, goalInFractionalMl?: number | null, consumedInFractionalMl?: number | null } | null, respiration?: { avgValue?: number | null, maxValue?: number | null, minValue?: number | null, latestValue?: number | null, latestTimestampGmt?: string | null, algorithmVersion?: number | null } | null, pulseOx?: { avgValue?: number | null, minValue?: number | null, latestValue?: number | null, latestTimestampGmt?: string | null, latestTimestampLocal?: string | null, avgAltitudeInMeters?: number | null } | null, jetLag?: { tripName?: string | null } | null }[] | null"
+            "type": "{ uuid?: string | null, userProfilePk?: number | null, calendarDate?: string | null, source?: string | null, includesWellnessData?: boolean | null, includesActivityData?: boolean | null, wellnessChronology?: { startTimestampGmt?: string | number | null, startTimestampLocal?: string | number | null, endTimestampGmt?: string | number | null, endTimestampLocal?: string | number | null, totalDurationInMillis?: number | null } | null, movement?: { steps?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, pushes?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, floorsAscended?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null, floorsDescended?: { goal?: number | null, value?: number | null, distanceInMeters?: number | null } | null } | string | null, calories?: { burnedResting?: number | null, burnedActive?: number | null, burnedTotal?: number | null, consumedGoal?: number | null, consumedValue?: number | null, consumedRemaining?: number | null } | null, heartRate?: { minValue?: number | null, maxValue?: number | null, restingValue?: number | null, alertCount?: number | null } | null, intensityMinutes?: { goal?: number | null, moderate?: number | null, vigorous?: number | null } | null, stress?: { avgLevel?: number | null, maxLevel?: number | null, restProportion?: number | null, activityProportion?: number | null, uncategorizedProportion?: number | null, lowStressProportion?: number | null, mediumStressProportion?: number | null, highStressProportion?: number | null, qualifier?: string | null, totalDurationInMillis?: number | null, restDurationInMillis?: number | null, activityDurationInMillis?: number | null, uncategorizedDurationInMillis?: number | null, lowStressDurationInMillis?: number | null, mediumStressDurationInMillis?: number | null, highStressDurationInMillis?: number | null } | null, bodyBattery?: { minValue?: number | null, maxValue?: number | null, chargedValue?: number | null, drainedValue?: number | null, latestValue?: number | null, endOfDayValue?: number | null, featureVersion?: string | null, dynamicFeedbackEvent?: { eventTimestampGmt?: string | number | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, endOfDayDynamicFeedbackEvent?: { eventTimestampGmt?: string | number | null, bodyBatteryLevel?: string | null, feedbackShortType?: string | null, feedbackLongType?: string | null } | null, activityEvents?: { eventType?: string | null, eventStartTimeGmt?: string | null, eventStartTimeLocal?: string | null, bodyBatteryImpact?: number | null, feedbackType?: string | null, shortFeedback?: string | null, deviceId?: number | null, activityName?: string | null, activityType?: string | null, activityId?: number | null, durationInMillis?: number | null }[] | null } | null, hydration?: { goalInMl?: number | null, goalInFractionalMl?: number | null, consumedInFractionalMl?: number | null } | null, respiration?: { avgValue?: number | null, maxValue?: number | null, minValue?: number | null, latestValue?: number | null, latestTimestampGmt?: string | number | null, algorithmVersion?: number | null } | null, pulseOx?: { avgValue?: number | null, minValue?: number | null, latestValue?: number | null, latestTimestampGmt?: string | number | null, latestTimestampLocal?: string | number | null, avgAltitudeInMeters?: number | null } | null, jetLag?: { tripName?: string | null } | null }[] | null"
           }
         ]
       }
@@ -1126,8 +1126,51 @@
         ]
       },
       "output": {
-        "kind": "inline",
-        "type": "{ chronologicalAge?: number | null, fitnessAge?: number | null, achievableFitnessAge?: number | null, previousFitnessAge?: number | null, components?: Record<string, { value?: number | null, targetValue?: number | null, improvementValue?: number | null, potentialAge?: number | null, priority?: number | null, stale?: boolean | null, staleInputs?: string[] | null, lastMeasurementDate?: string | null, numOfWeeksForIm?: number | null }> | null, lastUpdated?: string | null, invalidReason?: string | null }[]"
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chronologicalAge",
+            "optional": true,
+            "type": "number | null",
+            "description": "The user's actual age."
+          },
+          {
+            "key": "fitnessAge",
+            "optional": true,
+            "type": "number | null",
+            "description": "The user's calculated Fitness Age."
+          },
+          {
+            "key": "achievableFitnessAge",
+            "optional": true,
+            "type": "number | null",
+            "description": "The achievable Fitness Age for the user."
+          },
+          {
+            "key": "previousFitnessAge",
+            "optional": true,
+            "type": "number | null",
+            "description": "Previous Fitness Age for the user."
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "Record<string, { value?: number | null, targetValue?: number | null, improvementValue?: number | null, potentialAge?: number | null, priority?: number | null, stale?: boolean | null, staleInputs?: string[] | null, lastMeasurementDate?: string | null, numOfWeeksForIm?: number | null }> | null",
+            "description": "Details on the components that contributed to the user's Fitness Age. Components include Vigorous Days, Vigorous Minutes, Resting Heart Rate, BMI/Body Fat Percentage."
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string | null",
+            "description": "The timestamp when the Fitness Age information was last updated."
+          },
+          {
+            "key": "invalidReason",
+            "optional": true,
+            "type": "string | null",
+            "description": "If there is no Fitness Age available, the reason why it is missing will be provided."
+          }
+        ]
       }
     },
     {
@@ -1156,27 +1199,32 @@
           {
             "key": "calendarDate",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null"
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
+            "description": "Garmin documents an object; the API sends a date string or an epoch-millisecond number."
           },
           {
             "key": "startTimestampGMT",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null"
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
+            "description": "Garmin documents an object; the API sends a date string or an epoch-millisecond number."
           },
           {
             "key": "endTimestampGMT",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null"
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
+            "description": "Garmin documents an object; the API sends a date string or an epoch-millisecond number."
           },
           {
             "key": "startTimestampLocal",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null"
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
+            "description": "Garmin documents an object; the API sends a date string or an epoch-millisecond number."
           },
           {
             "key": "endTimestampLocal",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null"
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
+            "description": "Garmin documents an object; the API sends a date string or an epoch-millisecond number."
           },
           {
             "key": "maxHeartRate",
@@ -1213,7 +1261,7 @@
           {
             "key": "abnormalHRValuesArray",
             "optional": true,
-            "type": "{}[][] | null",
+            "type": "(number | string | boolean | null)[][] | null",
             "description": "Raw heart rate readings flagged as abnormal (above/below the configured thresholds)."
           },
           {
@@ -1224,7 +1272,7 @@
           {
             "key": "heartRateValues",
             "optional": true,
-            "type": "{}[][] | null"
+            "type": "(number | string | boolean | null)[][] | null"
           }
         ]
       }
@@ -1267,7 +1315,7 @@
       },
       "output": {
         "kind": "inline",
-        "type": "{ userProfilePk?: number | null, hrvSummary?: { calendarDate?: string | null, weeklyAvg?: number | null, lastNightAvg?: number | null, lastNight5MinHigh?: number | null, baseline?: { lowUpper?: number | null, balancedLow?: number | null, balancedUpper?: number | null, markerValue?: number | null } | null, status?: string | null, feedbackPhrase?: string | null, createTimeStamp?: string | null } | null, hrvReadings?: { hrvValue?: number | null, readingTimeGMT?: string | null, readingTimeLocal?: string | null }[] | null, startTimestampGMT?: string | null, endTimestampGMT?: string | null, startTimestampLocal?: string | null, endTimestampLocal?: string | null, sleepStartTimestampGMT?: string | null, sleepEndTimestampGMT?: string | null, sleepStartTimestampLocal?: string | null, sleepEndTimestampLocal?: string | null } | { noData: true, status?: number, reason?: string }"
+        "type": "{ userProfilePk?: number | null, hrvSummary?: { calendarDate?: string | null, weeklyAvg?: number | null, lastNightAvg?: number | null, lastNight5MinHigh?: number | null, baseline?: { lowUpper?: number | null, balancedLow?: number | null, balancedUpper?: number | null, markerValue?: number | null } | null, status?: string | null, feedbackPhrase?: string | null, createTimeStamp?: string | null } | null, hrvReadings?: { hrvValue?: number | null, readingTimeGMT?: string | null, readingTimeLocal?: string | null }[] | null, startTimestampGMT?: string | number | null, endTimestampGMT?: string | number | null, startTimestampLocal?: string | number | null, endTimestampLocal?: string | number | null, sleepStartTimestampGMT?: string | number | null, sleepEndTimestampGMT?: string | number | null, sleepStartTimestampLocal?: string | number | null, sleepEndTimestampLocal?: string | number | null } | { noData: true, status?: number, reason?: string }"
       }
     },
     {
@@ -1366,13 +1414,13 @@
           {
             "key": "dayLog",
             "optional": true,
-            "type": "{ babyMovements?: { count?: number | null, duration?: number | null, movementType?: string | null, startTimestamp?: { date?: string | null, localDate?: string | null } | null }[] | null, calendarDate?: { date?: string | null, localDate?: string | null } | null, discharge?: string[] | null, flow?: string | null, hasBabyMovement?: boolean | null, hasGlucoseLog?: boolean | null, moods?: string[] | null, notes?: string | null, ovulationDay?: boolean | null, reportTimestamp?: { date?: string | null, localDate?: string | null } | null, sexDrive?: string | null, sexualActivity?: string | null, symptoms?: string[] | null, userProfilePk?: number | null } | null",
+            "type": "{ babyMovements?: { count?: number | null, duration?: number | null, movementType?: string | null, startTimestamp?: string | number | { date?: string | null, localDate?: string | null } | null }[] | null, calendarDate?: string | number | { date?: string | null, localDate?: string | null } | null, discharge?: string[] | null, flow?: string | null, hasBabyMovement?: boolean | null, hasGlucoseLog?: boolean | null, moods?: string[] | null, notes?: string | null, ovulationDay?: boolean | null, reportTimestamp?: string | number | { date?: string | null, localDate?: string | null } | null, sexDrive?: string | null, sexualActivity?: string | null, symptoms?: string[] | null, userProfilePk?: number | null } | null",
             "description": "The user's logged data for this specific day."
           },
           {
             "key": "daySummary",
             "optional": true,
-            "type": "{ analysis?: { cycleTypeAnalysis?: { cycleLengthDeviationDays?: number | null, cycleStartDate?: { date?: string | null, localDate?: string | null } | null, cycleType?: string | null, cycleVariability?: number | null, cycleVariabilityClassifier?: string | null, follicularLengthDeviationDays?: number | null, hasAmenorrhea?: boolean | null, isAtypical?: boolean | null, lutealLengthDeviationDays?: number | null, medianCycleLength?: number | null, medianCycleLengthClassifier?: string | null, periodLengthDeviationDays?: number | null, prolongedPeriods?: number | null, prolongedPeriodsClassifier?: string | null } | null, perimenopauseDetected?: boolean | null } | null, currentPhase?: number | null, cycleType?: string | null, dayInCycle?: number | null, daysUntilNextPhase?: number | null, deliveryDate?: { date?: string | null, localDate?: string | null } | null, dueDate?: { date?: string | null, localDate?: string | null } | null, educationContentMod?: number | null, endDate?: { date?: string | null, localDate?: string | null } | null, feedbackPhrase?: string | null, fertileWindowStart?: number | null, isSkinTempMct?: boolean | null, lengthOfCurrentPhase?: number | null, lengthOfFertileWindow?: number | null, lutealPhaseStart?: number | null, numberOfWeek?: number | null, overlapCycleList?: { periodLength?: number | null, startDate?: { date?: string | null, localDate?: string | null } | null }[] | null, periodLength?: number | null, predictedCycle?: boolean | null, predictedCycleLength?: number | null, predictedOvulationDate?: { date?: string | null, localDate?: string | null } | null, pregnancyCycle?: boolean | null, startDate?: { date?: string | null, localDate?: string | null } | null } | null",
+            "type": "{ analysis?: { cycleTypeAnalysis?: { cycleLengthDeviationDays?: number | null, cycleStartDate?: string | number | { date?: string | null, localDate?: string | null } | null, cycleType?: string | null, cycleVariability?: number | null, cycleVariabilityClassifier?: string | null, follicularLengthDeviationDays?: number | null, hasAmenorrhea?: boolean | null, isAtypical?: boolean | null, lutealLengthDeviationDays?: number | null, medianCycleLength?: number | null, medianCycleLengthClassifier?: string | null, periodLengthDeviationDays?: number | null, prolongedPeriods?: number | null, prolongedPeriodsClassifier?: string | null } | null, perimenopauseDetected?: boolean | null } | null, currentPhase?: number | null, cycleType?: string | null, dayInCycle?: number | null, daysUntilNextPhase?: number | null, deliveryDate?: string | number | { date?: string | null, localDate?: string | null } | null, dueDate?: string | number | { date?: string | null, localDate?: string | null } | null, educationContentMod?: number | null, endDate?: string | number | { date?: string | null, localDate?: string | null } | null, feedbackPhrase?: string | null, fertileWindowStart?: number | null, isSkinTempMct?: boolean | null, lengthOfCurrentPhase?: number | null, lengthOfFertileWindow?: number | null, lutealPhaseStart?: number | null, numberOfWeek?: number | null, overlapCycleList?: { periodLength?: number | null, startDate?: string | number | { date?: string | null, localDate?: string | null } | null }[] | null, periodLength?: number | null, predictedCycle?: boolean | null, predictedCycleLength?: number | null, predictedOvulationDate?: string | number | { date?: string | null, localDate?: string | null } | null, pregnancyCycle?: boolean | null, startDate?: string | number | { date?: string | null, localDate?: string | null } | null } | null",
             "description": "The menstrual cycle summary covering this day."
           },
           {
@@ -1406,7 +1454,7 @@
           {
             "key": "analysis",
             "optional": true,
-            "type": "{ cycleTypeAnalysis?: { cycleLengthDeviationDays?: number | null, cycleStartDate?: { date?: string | null, localDate?: string | null } | null, cycleType?: string | null, cycleVariability?: number | null, cycleVariabilityClassifier?: string | null, follicularLengthDeviationDays?: number | null, hasAmenorrhea?: boolean | null, isAtypical?: boolean | null, lutealLengthDeviationDays?: number | null, medianCycleLength?: number | null, medianCycleLengthClassifier?: string | null, periodLengthDeviationDays?: number | null, prolongedPeriods?: number | null, prolongedPeriodsClassifier?: string | null } | null, perimenopauseDetected?: boolean | null } | null",
+            "type": "{ cycleTypeAnalysis?: { cycleLengthDeviationDays?: number | null, cycleStartDate?: string | number | { date?: string | null, localDate?: string | null } | null, cycleType?: string | null, cycleVariability?: number | null, cycleVariabilityClassifier?: string | null, follicularLengthDeviationDays?: number | null, hasAmenorrhea?: boolean | null, isAtypical?: boolean | null, lutealLengthDeviationDays?: number | null, medianCycleLength?: number | null, medianCycleLengthClassifier?: string | null, periodLengthDeviationDays?: number | null, prolongedPeriods?: number | null, prolongedPeriodsClassifier?: string | null } | null, perimenopauseDetected?: boolean | null } | null",
             "description": "Menstrual cycle analysis data."
           },
           {
@@ -1436,13 +1484,13 @@
           {
             "key": "deliveryDate",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null",
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
             "description": "The actual or recorded delivery date, if this cycle corresponds to a pregnancy."
           },
           {
             "key": "dueDate",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null",
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
             "description": "The estimated due date for pregnancy, if this cycle corresponds to a pregnancy."
           },
           {
@@ -1454,7 +1502,7 @@
           {
             "key": "endDate",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null",
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
             "description": "The date the cycle ended."
           },
           {
@@ -1500,7 +1548,7 @@
           {
             "key": "overlapCycleList",
             "optional": true,
-            "type": "{ periodLength?: number | null, startDate?: { date?: string | null, localDate?: string | null } | null }[] | null",
+            "type": "{ periodLength?: number | null, startDate?: string | number | { date?: string | null, localDate?: string | null } | null }[] | null",
             "description": "List of cycles that overlap with this one."
           },
           {
@@ -1523,7 +1571,7 @@
           {
             "key": "predictedOvulationDate",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null",
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
             "description": "The predicted date of ovulation for this cycle."
           },
           {
@@ -1535,7 +1583,8 @@
           {
             "key": "startDate",
             "optional": true,
-            "type": "{ date?: string | null, localDate?: string | null } | null"
+            "type": "string | number | { date?: string | null, localDate?: string | null } | null",
+            "description": "Garmin documents an object; the API sends a date string or an epoch-millisecond number."
           }
         ]
       }
@@ -1620,7 +1669,7 @@
           {
             "key": "mealDetails",
             "optional": true,
-            "type": "{ loggedFoods?: { customMealId?: number | null, foodImages?: { imageType?: string | null, imageUrl?: string | null }[] | null, foodInactive?: boolean | null, foodMetaData?: { brandName?: string | null, customFoodType?: string | null, foodId?: string | null, foodImageUrl?: string | null, foodName?: string | null, foodType?: string | null, imageUuid?: string | null, languageCode?: string | null, regionCode?: string | null, source?: string | null } | null, id?: string | null, isFavorite?: boolean | null, logCategory?: string | null, logId?: string | null, logSource?: string | null, logTimestamp?: string | null, mealDateTimeWithOffset?: string | null, mealId?: number | null, mealTime?: string | null, nutritionContent?: { addedSugars?: number | null | null, calcium?: number | null | null, calories?: number | null | null, carbs?: number | null | null, cholesterol?: number | null | null, fat?: number | null | null, fiber?: number | null | null, iron?: number | null | null, monounsaturatedFat?: number | null | null, numberOfUnits?: number | null, polyunsaturatedFat?: number | null | null, potassium?: number | null | null, protein?: number | null | null, saturatedFat?: number | null | null, servingId?: string | null | null, servingUnit?: string | null, sodium?: number | null | null, sugar?: number | null | null, transFat?: number | null | null, unitHasServing?: boolean | null | null, vitaminA?: number | null | null, vitaminC?: number | null | null, vitaminD?: number | null | null } | null, servingQty?: number | null, type?: string | null }[] | null, meal?: { defaultMealName?: string | null, displayOrder?: number | null | null, endTime?: { hour?: number | null, minute?: number | null, nano?: number | null, second?: number | null } | null | string | null, goals?: { adjustedCalories?: number | null | null, adjustedCarbs?: number | null | null, adjustedFat?: number | null | null, adjustedProtein?: number | null | null, calories?: number | null, carbs?: number | null, fat?: number | null, protein?: number | null } | null, mealId?: number | null | null, mealIndex?: number | null, mealName?: string | null, startTime?: { hour?: number | null, minute?: number | null, nano?: number | null, second?: number | null } | null | string | null, translated?: boolean | null | null } | null | null, mealNutritionContent?: { calories?: number | null | null, caloriesPercentage?: number | null, carbs?: number | null | null, protein?: number | null | null, fat?: number | null | null } | null, mealNutritionGoals?: { adjustedCalories?: number | null | null, adjustedCarbs?: number | null | null, adjustedFat?: number | null | null, adjustedProtein?: number | null | null, calories?: number | null, carbs?: number | null, fat?: number | null, protein?: number | null } | null }[] | null",
+            "type": "{ loggedFoods?: { customMealId?: number | null, foodImages?: { imageType?: string | null, imageUrl?: string | null }[] | null, foodInactive?: boolean | null, foodMetaData?: { brandName?: string | null, customFoodType?: string | null, foodId?: string | null, foodImageUrl?: string | null, foodName?: string | null, foodType?: string | null, imageUuid?: string | null, languageCode?: string | null, regionCode?: string | null, source?: string | null } | null, id?: string | null, isFavorite?: boolean | null, logCategory?: string | null, logId?: string | null, logSource?: string | null, logTimestamp?: string | number | null, mealDateTimeWithOffset?: string | null, mealId?: number | null, mealTime?: string | null, nutritionContent?: { addedSugars?: number | null | null, calcium?: number | null | null, calories?: number | null | null, carbs?: number | null | null, cholesterol?: number | null | null, fat?: number | null | null, fiber?: number | null | null, iron?: number | null | null, monounsaturatedFat?: number | null | null, numberOfUnits?: number | null, polyunsaturatedFat?: number | null | null, potassium?: number | null | null, protein?: number | null | null, saturatedFat?: number | null | null, servingId?: string | null | null, servingUnit?: string | null, sodium?: number | null | null, sugar?: number | null | null, transFat?: number | null | null, unitHasServing?: boolean | null | null, vitaminA?: number | null | null, vitaminC?: number | null | null, vitaminD?: number | null | null } | null, servingQty?: number | null, type?: string | null }[] | null, meal?: { defaultMealName?: string | null, displayOrder?: number | null | null, endTime?: { hour?: number | null, minute?: number | null, nano?: number | null, second?: number | null } | null | string | null, goals?: { adjustedCalories?: number | null | null, adjustedCarbs?: number | null | null, adjustedFat?: number | null | null, adjustedProtein?: number | null | null, calories?: number | null, carbs?: number | null, fat?: number | null, protein?: number | null } | null, mealId?: number | null | null, mealIndex?: number | null, mealName?: string | null, startTime?: { hour?: number | null, minute?: number | null, nano?: number | null, second?: number | null } | null | string | null, translated?: boolean | null | null } | null | null, mealNutritionContent?: { calories?: number | null | null, caloriesPercentage?: number | null, carbs?: number | null | null, protein?: number | null | null, fat?: number | null | null } | null, mealNutritionGoals?: { adjustedCalories?: number | null | null, adjustedCarbs?: number | null | null, adjustedFat?: number | null | null, adjustedProtein?: number | null | null, calories?: number | null, carbs?: number | null, fat?: number | null, protein?: number | null } | null }[] | null",
             "description": "Meal-by-meal breakdown of calories and other nutrients consumed by the user on the given date. This list contains only enabled meals on the given date."
           }
         ]
@@ -1687,37 +1736,37 @@
           {
             "key": "sleepStartTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "Start of the confirmed/final sleep window, in UTC, in ms."
           },
           {
             "key": "sleepEndTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "End of the confirmed/final sleep window, in UTC, in ms."
           },
           {
             "key": "sleepStartTimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "Start of the confirmed/final sleep window, in user's local timezone offset, in ms."
           },
           {
             "key": "sleepEndTimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "End of the confirmed/final sleep window, in user's local timezone offset, in ms."
           },
           {
             "key": "autoSleepStartTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "Start of the auto-detected sleep window."
           },
           {
             "key": "autoSleepEndTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "End of the auto-detected sleep window."
           },
           {
@@ -1886,19 +1935,19 @@
           {
             "key": "sleepNeed",
             "optional": true,
-            "type": "{ userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null",
+            "type": "{ userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | number | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null",
             "description": "Sleep need information for the current night."
           },
           {
             "key": "nextSleepNeed",
             "optional": true,
-            "type": "{ userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null",
+            "type": "{ userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | number | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null",
             "description": "Sleep need information for the upcoming night."
           },
           {
             "key": "dailyNapDTOS",
             "optional": true,
-            "type": "{ userProfilePK?: number | null, deviceId?: number | null, calendarDate?: string | null, napTimeSec?: number | null, napStartTimestampGMT?: string | null, napEndTimestampGMT?: string | null, napFeedback?: string | null, napSource?: number | null, napStartTimeOffset?: number | null, napEndTimeOffset?: number | null, createTimestampGMT?: string | null, updateTimestampGMT?: string | null }[] | null",
+            "type": "{ userProfilePK?: number | null, deviceId?: number | null, calendarDate?: string | null, napTimeSec?: number | null, napStartTimestampGMT?: string | number | null, napEndTimestampGMT?: string | number | null, napFeedback?: string | null, napSource?: number | null, napStartTimeOffset?: number | null, napEndTimeOffset?: number | null, createTimestampGMT?: string | number | null, updateTimestampGMT?: string | number | null }[] | null",
             "description": "List of naps recorded on this calendar date."
           },
           {
@@ -1938,7 +1987,7 @@
       },
       "output": {
         "kind": "inline",
-        "type": "{ id?: number | null, userProfilePK?: number | null, calendarDate?: string | null, sleepTimeSeconds?: number | null, napTimeSeconds?: number | null, sleepWindowConfirmed?: boolean | null, sleepWindowConfirmationType?: string | null, sleepStartTimestampGMT?: string | null, sleepEndTimestampGMT?: string | null, sleepStartTimestampLocal?: string | null, sleepEndTimestampLocal?: string | null, autoSleepStartTimestampGMT?: string | null, autoSleepEndTimestampGMT?: string | null, sleepQualityTypePK?: string | null, sleepResultTypePK?: string | null, unmeasurableSleepSeconds?: number | null, deepSleepSeconds?: number | null, lightSleepSeconds?: number | null, remSleepSeconds?: number | null, awakeSleepSeconds?: number | null, deviceRemCapable?: boolean | null, sleepFromDevice?: boolean | null, averageSpO2Value?: number | null, lowestSpO2Value?: number | null, highestSpO2Value?: number | null, numberOfEventsBelowThreshold?: number | null, averageSpO2HRSleep?: number | null, spo2Threshold?: number | null, averageRespirationValue?: number | null, lowestRespirationValue?: number | null, highestRespirationValue?: number | null, awakeCount?: number | null, avgSleepStress?: number | null, ageGroup?: string | null, avgHeartRate?: number | null, sleepScoreFeedback?: string | null, sleepScoreInsight?: string | null, sleepScorePersonalizedInsight?: string | null, sleepScores?: Record<string, { value?: number | null, qualifierKey?: string | null, optimalStart?: number | null, optimalEnd?: number | null, idealStartInSeconds?: number | null, idealEndInSeconds?: number | null }> | null, userNote?: string | null, kidSleepNote?: string | null, sleepVersion?: number | null, sleepNeed?: { userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null, nextSleepNeed?: { userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null, dailyNapDTOS?: { userProfilePK?: number | null, deviceId?: number | null, calendarDate?: string | null, napTimeSec?: number | null, napStartTimestampGMT?: string | null, napEndTimestampGMT?: string | null, napFeedback?: string | null, napSource?: number | null, napStartTimeOffset?: number | null, napEndTimeOffset?: number | null, createTimestampGMT?: string | null, updateTimestampGMT?: string | null }[] | null, breathingDisruptionSeverity?: string | null, sleepAlignment?: { userId?: number | null, calendarDate?: string | null, deviceId?: number | null, isPreferredActivityTracker?: boolean | null, sleepNeedBaselineMins?: number | null, optimalSleepWindowStartMins?: number | null, optimalSleepWindowEndMins?: number | null, status?: string | null, optimalSleepWindowMidpointMins?: number | null, lastSleepMidpointMins?: number | null } | null }[]"
+        "type": "{ id?: number | null, userProfilePK?: number | null, calendarDate?: string | null, sleepTimeSeconds?: number | null, napTimeSeconds?: number | null, sleepWindowConfirmed?: boolean | null, sleepWindowConfirmationType?: string | null, sleepStartTimestampGMT?: string | number | null, sleepEndTimestampGMT?: string | number | null, sleepStartTimestampLocal?: string | number | null, sleepEndTimestampLocal?: string | number | null, autoSleepStartTimestampGMT?: string | number | null, autoSleepEndTimestampGMT?: string | number | null, sleepQualityTypePK?: string | null, sleepResultTypePK?: string | null, unmeasurableSleepSeconds?: number | null, deepSleepSeconds?: number | null, lightSleepSeconds?: number | null, remSleepSeconds?: number | null, awakeSleepSeconds?: number | null, deviceRemCapable?: boolean | null, sleepFromDevice?: boolean | null, averageSpO2Value?: number | null, lowestSpO2Value?: number | null, highestSpO2Value?: number | null, numberOfEventsBelowThreshold?: number | null, averageSpO2HRSleep?: number | null, spo2Threshold?: number | null, averageRespirationValue?: number | null, lowestRespirationValue?: number | null, highestRespirationValue?: number | null, awakeCount?: number | null, avgSleepStress?: number | null, ageGroup?: string | null, avgHeartRate?: number | null, sleepScoreFeedback?: string | null, sleepScoreInsight?: string | null, sleepScorePersonalizedInsight?: string | null, sleepScores?: Record<string, { value?: number | null, qualifierKey?: string | null, optimalStart?: number | null, optimalEnd?: number | null, idealStartInSeconds?: number | null, idealEndInSeconds?: number | null }> | null, userNote?: string | null, kidSleepNote?: string | null, sleepVersion?: number | null, sleepNeed?: { userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | number | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null, nextSleepNeed?: { userProfilePk?: number | null, calendarDate?: string | null, deviceId?: number | null, timestampGmt?: string | number | null, baseline?: number | null, actual?: number | null, feedback?: string | null, trainingFeedback?: string | null, sleepHistoryAdjustment?: string | null, hrvAdjustment?: string | null, napAdjustment?: string | null, displayedForTheDay?: boolean | null, recommendedBedtimeStartMins?: number | null, recommendedBedtimeEndMins?: number | null, preferredActivityTracker?: boolean | null } | null, dailyNapDTOS?: { userProfilePK?: number | null, deviceId?: number | null, calendarDate?: string | null, napTimeSec?: number | null, napStartTimestampGMT?: string | number | null, napEndTimestampGMT?: string | number | null, napFeedback?: string | null, napSource?: number | null, napStartTimeOffset?: number | null, napEndTimeOffset?: number | null, createTimestampGMT?: string | number | null, updateTimestampGMT?: string | number | null }[] | null, breathingDisruptionSeverity?: string | null, sleepAlignment?: { userId?: number | null, calendarDate?: string | null, deviceId?: number | null, isPreferredActivityTracker?: boolean | null, sleepNeedBaselineMins?: number | null, optimalSleepWindowStartMins?: number | null, optimalSleepWindowEndMins?: number | null, status?: string | null, optimalSleepWindowMidpointMins?: number | null, lastSleepMidpointMins?: number | null } | null }[]"
       }
     },
     {
@@ -1972,73 +2021,73 @@
           {
             "key": "startTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "endTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "startTimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "endTimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "sleepStartTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "sleepEndTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "sleepStartTimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "sleepEndTimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "tomorrowSleepStartTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "tomorrowSleepEndTimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "tomorrowSleepStartTimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
             "key": "tomorrowSleepEndTimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
           },
           {
@@ -2068,13 +2117,13 @@
           {
             "key": "latestSpO2TimestampGMT",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator! Timestamp, in UTC, of the most recent SpO2 reading."
           },
           {
             "key": "latestSpO2TimestampLocal",
             "optional": true,
-            "type": "string | null",
+            "type": "string | number | null",
             "description": "iso 8601 timestamp without GMT offset or 'Z' indicator! Timestamp, in the user's local timezone, of the most recent SpO2 reading."
           },
           {
@@ -2095,7 +2144,7 @@
           {
             "key": "spO2SingleValues",
             "optional": true,
-            "type": "{}[][] | null",
+            "type": "(number | string | boolean | null)[][] | null",
             "description": "Raw individual SpO2 readings for the day; each inner array is a row described by spO2SingleValuesDescriptorList."
           },
           {
@@ -2107,7 +2156,7 @@
           {
             "key": "spO2HourlyAverages",
             "optional": true,
-            "type": "{}[][] | null",
+            "type": "(number | string | boolean | null)[][] | null",
             "description": "Hourly-averaged SpO2 acclimation readings; each inner array is a row described by spO2HourlyAveragesDescriptorList."
           },
           {
@@ -2119,7 +2168,7 @@
           {
             "key": "monitoringEnvironmentValues",
             "optional": true,
-            "type": "{}[][] | null",
+            "type": "(number | string | boolean | null)[][] | null",
             "description": "Raw monitoring-environment level readings; each inner array is a row described by monitoringEnvironmentValuesDescriptorList."
           }
         ]
@@ -2447,13 +2496,13 @@
           {
             "key": "userGoals",
             "optional": true,
-            "type": "{ userGoalCategory?: string | null, userGoalType?: string | null, startDate?: { date?: string | null, localDate?: string | null } | null, endDate?: { date?: string | null, localDate?: string | null } | null, goalName?: string | null, goalValue?: number | null, updateDate?: { date?: string | null, localDate?: string | null } | null, createDate?: { date?: string | null, localDate?: string | null } | null, trackingPeriodType?: string | null }[] | null",
+            "type": "{ userGoalCategory?: string | null, userGoalType?: string | null, startDate?: string | number | { date?: string | null, localDate?: string | null } | null, endDate?: string | number | { date?: string | null, localDate?: string | null } | null, goalName?: string | null, goalValue?: number | null, updateDate?: string | number | { date?: string | null, localDate?: string | null } | null, createDate?: string | number | { date?: string | null, localDate?: string | null } | null, trackingPeriodType?: string | null }[] | null",
             "description": "Individual effective weight goal records."
           },
           {
             "key": "userGoalRanges",
             "optional": true,
-            "type": "{ userGoalCategory?: string | null, userGoalType?: string | null, startDate?: { date?: string | null, localDate?: string | null } | null, endDate?: { date?: string | null, localDate?: string | null } | null, lowWeightGoalInGrams?: number | null, highWeightGoalInGrams?: number | null, weekNum?: number | null, trackingPeriodType?: string | null }[] | null",
+            "type": "{ userGoalCategory?: string | null, userGoalType?: string | null, startDate?: string | number | { date?: string | null, localDate?: string | null } | null, endDate?: string | number | { date?: string | null, localDate?: string | null } | null, lowWeightGoalInGrams?: number | null, highWeightGoalInGrams?: number | null, weekNum?: number | null, trackingPeriodType?: string | null }[] | null",
             "description": "Effective low/high weight goal ranges."
           }
         ]
@@ -2462,7 +2511,7 @@
     {
       "path": "garmin.api.wellnessActivities.list",
       "shortPath": "wellnessActivities.list",
-      "description": "Returns a list of wellness activity summaries for the given date range. The fromDate and untilDate are inclusive.",
+      "description": "Returns wellness activity summaries (all-day wellness tracking) for the given date range. The fromDate and untilDate are inclusive. Recorded runs, rides, hikes and other workouts are not here; use activities.search for those.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -2481,7 +2530,7 @@
       },
       "output": {
         "kind": "inline",
-        "type": "{ userProfilePk?: number | null, activityUuid?: { leastSignificantBits?: number | null, mostSignificantBits?: number | null, baseUUID?: string | null } | null, calendarDate?: { date?: string | null, localDate?: string | null } | null, rulePK?: number | null, activityName?: string | null, notes?: string | null, wellnessActivityType?: string | null, startTimestampGMT?: { date?: string | null, localDate?: string | null } | null, endTimestampGMT?: { date?: string | null, localDate?: string | null } | null, startTimestampLocal?: { date?: string | null, localDate?: string | null } | null, endTimestampLocal?: { date?: string | null, localDate?: string | null } | null, summaryTypeDataList?: { summaryType?: string | null, minValue?: number | null, maxValue?: number | null, avgValue?: number | null }[] | null, timeInZoneList?: { zoneNumber?: number | null, millisInZone?: number | null, zoneLowBoundary?: number | null }[] | null, deviceMetaData?: { deviceId?: number | null, deviceTypeId?: number | null, deviceVersionId?: number | null, deviceVersion?: string | null, deviceName?: string | null } | null }[]"
+        "type": "{ userProfilePk?: number | null, activityUuid?: { leastSignificantBits?: number | null, mostSignificantBits?: number | null, baseUUID?: string | null } | null, calendarDate?: string | number | { date?: string | null, localDate?: string | null } | null, rulePK?: number | null, activityName?: string | null, notes?: string | null, wellnessActivityType?: string | null, startTimestampGMT?: string | number | { date?: string | null, localDate?: string | null } | null, endTimestampGMT?: string | number | { date?: string | null, localDate?: string | null } | null, startTimestampLocal?: string | number | { date?: string | null, localDate?: string | null } | null, endTimestampLocal?: string | number | { date?: string | null, localDate?: string | null } | null, summaryTypeDataList?: { summaryType?: string | null, minValue?: number | null, maxValue?: number | null, avgValue?: number | null }[] | null, timeInZoneList?: { zoneNumber?: number | null, millisInZone?: number | null, zoneLowBoundary?: number | null }[] | null, deviceMetaData?: { deviceId?: number | null, deviceTypeId?: number | null, deviceVersionId?: number | null, deviceVersion?: string | null, deviceName?: string | null } | null }[]"
       }
     }
   ],
