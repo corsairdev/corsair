@@ -63,6 +63,7 @@ export const SearchRecordsInput = TableInput.extend({
 	field_id: Id,
 	query: z.string(),
 	limit: Limit,
+	offset: Offset,
 });
 
 const Database = z.object({

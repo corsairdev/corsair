@@ -153,9 +153,13 @@ export function softr<const T extends SoftrPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: SoftrKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
+			const fallback =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
+			if (fallback && options.key?.trim()) return options.key.trim();
 			throw new AuthMissingError('softr', 'api_key');
 		},
 	} satisfies InternalSoftrPlugin;

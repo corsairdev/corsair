@@ -335,6 +335,7 @@ export const softrEndpointsNested = {
 				field_id: string;
 				query: string;
 				limit?: number;
+				offset?: number;
 			},
 		) =>
 			projectRecords(
@@ -350,7 +351,10 @@ export const softrEndpointsNested = {
 								rightSide: softrQuery(input.query),
 							},
 						},
-						paging: { offset: 0, limit: softrLimit(input.limit) },
+						paging: {
+							offset: softrOffset(input.offset),
+							limit: softrLimit(input.limit),
+						},
 					},
 				}),
 				keyOf(ctx),

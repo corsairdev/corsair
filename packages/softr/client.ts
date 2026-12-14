@@ -67,7 +67,7 @@ export function softrLimit(value: number | undefined): number {
 
 export function softrOffset(value: number | undefined): number {
 	const offset = value ?? 0;
-	if (!Number.isInteger(offset) || offset < 0 || offset > 10000) {
+	if (!Number.isSafeInteger(offset) || offset < 0) {
 		throw new Error('offset is invalid');
 	}
 	return offset;
@@ -202,16 +202,16 @@ function count(value: unknown): number | undefined {
 		: undefined;
 }
 
+function invalidResponse(): never {
+	throw new Error('Softr response is invalid');
+}
+
 function rows(body: unknown): Record<string, unknown>[] {
 	const data = record(body)?.data;
 	if (Array.isArray(data)) {
-		return data.flatMap((item) => {
-			const row = record(item);
-			return row ? [row] : [];
-		});
+		return data.map((item) => record(item) ?? invalidResponse());
 	}
-	const row = record(data);
-	return row ? [row] : [];
+	return [record(data) ?? invalidResponse()];
 }
 
 export function projectDatabases(body: unknown): {

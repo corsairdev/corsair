@@ -119,6 +119,209 @@ describe('softr endpoints', () => {
 		});
 	});
 
+	const ids = { database_id: 'db_1', table_id: 'tb_1' };
+	it.each([
+		[
+			'databases.create',
+			{ data: { id: 'db_1', name: 'A' } },
+			{ workspace_id: 'ws_1', name: 'A' },
+			{
+				method: 'POST',
+				url: '/databases',
+				body: { workspaceId: 'ws_1', name: 'A' },
+			},
+			{ databases: [{ id: 'db_1', name: 'A' }] },
+		],
+		[
+			'databases.update',
+			{ data: { id: 'db_1', name: 'B' } },
+			{ database_id: 'db_1', name: 'B' },
+			{ method: 'PUT', url: '/databases/db_1', body: { name: 'B' } },
+			{ databases: [{ id: 'db_1', name: 'B' }] },
+		],
+		[
+			'databases.delete',
+			undefined,
+			{ database_id: 'db_1' },
+			{ method: 'DELETE', url: '/databases/db_1' },
+			{ ok: true },
+		],
+		[
+			'tables.list',
+			{ data: [{ id: 'tb_1', name: 'T' }] },
+			{ database_id: 'db_1' },
+			{ method: 'GET', url: '/databases/db_1/tables' },
+			{ tables: [{ id: 'tb_1', name: 'T' }] },
+		],
+		[
+			'tables.get',
+			{ data: { id: 'tb_1', name: 'T' } },
+			ids,
+			{ method: 'GET', url: '/databases/db_1/tables/tb_1' },
+			{ tables: [{ id: 'tb_1', name: 'T' }] },
+		],
+		[
+			'tables.create',
+			{ data: { id: 'tb_1', name: 'T' } },
+			{ database_id: 'db_1', name: 'T' },
+			{ method: 'POST', url: '/databases/db_1/tables', body: { name: 'T' } },
+			{ tables: [{ id: 'tb_1', name: 'T' }] },
+		],
+		[
+			'tables.update',
+			{ data: { id: 'tb_1', name: 'U' } },
+			{ ...ids, name: 'U' },
+			{
+				method: 'PUT',
+				url: '/databases/db_1/tables/tb_1',
+				body: { name: 'U' },
+			},
+			{ tables: [{ id: 'tb_1', name: 'U' }] },
+		],
+		[
+			'tables.delete',
+			undefined,
+			{ ...ids, force: true },
+			{
+				method: 'DELETE',
+				url: '/databases/db_1/tables/tb_1',
+				query: { force: true },
+			},
+			{ ok: true },
+		],
+		[
+			'tables.views',
+			{ data: [{ id: 'vw_1', name: 'Grid' }] },
+			ids,
+			{ method: 'GET', url: '/databases/db_1/tables/tb_1/views' },
+			{ views: [{ id: 'vw_1', name: 'Grid' }] },
+		],
+		[
+			'fields.get',
+			{ data: { id: 'fd_1', name: 'City', type: 'SINGLE_LINE_TEXT' } },
+			{ ...ids, field_id: 'fd_1' },
+			{ method: 'GET', url: '/databases/db_1/tables/tb_1/fields/fd_1' },
+			{ fields: [{ id: 'fd_1', name: 'City', type: 'SINGLE_LINE_TEXT' }] },
+		],
+		[
+			'fields.create',
+			{ data: { id: 'fd_1', name: 'City', type: 'SINGLE_LINE_TEXT' } },
+			{ ...ids, name: 'City', type: 'SINGLE_LINE_TEXT' },
+			{
+				method: 'POST',
+				url: '/databases/db_1/tables/tb_1/fields',
+				body: { name: 'City', type: 'SINGLE_LINE_TEXT' },
+			},
+			{ fields: [{ id: 'fd_1', name: 'City', type: 'SINGLE_LINE_TEXT' }] },
+		],
+		[
+			'fields.update',
+			{ data: { id: 'fd_1', name: 'Town', type: 'SINGLE_LINE_TEXT' } },
+			{ ...ids, field_id: 'fd_1', name: 'Town' },
+			{
+				method: 'PUT',
+				url: '/databases/db_1/tables/tb_1/fields/fd_1',
+				body: { name: 'Town' },
+			},
+			{ fields: [{ id: 'fd_1', name: 'Town', type: 'SINGLE_LINE_TEXT' }] },
+		],
+		[
+			'fields.delete',
+			undefined,
+			{ ...ids, field_id: 'fd_1' },
+			{ method: 'DELETE', url: '/databases/db_1/tables/tb_1/fields/fd_1' },
+			{ ok: true },
+		],
+		[
+			'records.list',
+			{
+				data: [{ id: 'rc_1', fields: { fd_1: 'Ada' } }],
+				metadata: { total: 10200 },
+			},
+			{ ...ids, limit: 100, offset: 10100 },
+			{
+				method: 'GET',
+				url: '/databases/db_1/tables/tb_1/records',
+				query: { limit: 100, offset: 10100 },
+			},
+			{
+				records: [{ id: 'rc_1', fields: [{ key: 'fd_1', value: 'Ada' }] }],
+				total: 10200,
+			},
+		],
+		[
+			'records.get',
+			{ data: { id: 'rc_1', fields: { fd_1: 'Ada' } } },
+			{ ...ids, record_id: 'rc_1' },
+			{ method: 'GET', url: '/databases/db_1/tables/tb_1/records/rc_1' },
+			{ records: [{ id: 'rc_1', fields: [{ key: 'fd_1', value: 'Ada' }] }] },
+		],
+		[
+			'records.update',
+			{ data: { id: 'rc_1', fields: { fd_1: 'Grace' } } },
+			{ ...ids, record_id: 'rc_1', fields: [{ key: 'fd_1', value: 'Grace' }] },
+			{
+				method: 'PATCH',
+				url: '/databases/db_1/tables/tb_1/records/rc_1',
+				body: { fields: { fd_1: 'Grace' } },
+			},
+			{ records: [{ id: 'rc_1', fields: [{ key: 'fd_1', value: 'Grace' }] }] },
+		],
+		[
+			'records.delete',
+			undefined,
+			{ ...ids, record_id: 'rc_1' },
+			{ method: 'DELETE', url: '/databases/db_1/tables/tb_1/records/rc_1' },
+			{ ok: true },
+		],
+	])(
+		'%s sends the documented request',
+		async (id, response, input, sentOptions, output) => {
+			mockRequest.mockResolvedValue(response);
+			const [group, name] = id.split('.') as [string, string];
+			const endpoints = calls() as unknown as Record<
+				string,
+				Record<string, (ctx: never, input: unknown) => Promise<unknown>>
+			>;
+			const call = endpoints[group]?.[name];
+			if (!call) throw new Error(`missing ${id}`);
+			await expect(call(ctx(), input)).resolves.toEqual(output);
+			expect(sent().options).toMatchObject(sentOptions);
+		},
+	);
+
+	it('rejects an update with nothing to change', async () => {
+		await expect(
+			calls().databases.update(ctx(), { database_id: 'db_1' }),
+		).rejects.toThrow('name is invalid');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('forwards the search offset', async () => {
+		mockRequest.mockResolvedValue({ data: [], metadata: { total: 101 } });
+		await calls().records.search(ctx(), {
+			...ids,
+			field_id: 'fd_1',
+			query: 'Ada',
+			limit: 100,
+			offset: 100,
+		});
+		expect(sent().options?.body).toMatchObject({
+			paging: { offset: 100, limit: 100 },
+		});
+	});
+
+	it('rejects a malformed response', async () => {
+		mockRequest.mockResolvedValue({ data: [null] });
+		await expect(calls().databases.list(ctx())).rejects.toThrow(
+			'Softr response is invalid',
+		);
+		mockRequest.mockResolvedValue({ data: 'unexpected' });
+		await expect(calls().databases.list(ctx())).rejects.toThrow(
+			'Softr response is invalid',
+		);
+	});
+
 	it('rejects an id with a slash', async () => {
 		await expect(
 			calls().databases.get(ctx(), { database_id: '../x' }),
