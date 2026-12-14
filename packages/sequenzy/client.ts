@@ -14,10 +14,9 @@ function diagnosis(status: number) {
 	};
 	return reasons[status] ?? 'Unexpected HTTP response';
 }
-// Only the endpoint schema can establish the shape of untrusted vendor JSON.
-async function read(response: Response): Promise<unknown> {
+async function readText(response: Response): Promise<string | undefined> {
 	const reader = response.body?.getReader();
-	if (!reader) return response.ok ? undefined : '';
+	if (!reader) return '';
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	const limit = response.ok ? 25 * 1024 * 1024 : 16384;
@@ -31,8 +30,18 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	const text = Buffer.concat(chunks).toString('utf8');
-	return response.ok ? JSON.parse(text) : text;
+	return Buffer.concat(chunks).toString('utf8');
+}
+
+// Any JSON value can arrive over HTTP. Each endpoint checks its own response schema.
+function parseJson(text: string | undefined): unknown {
+	if (text === undefined) return;
+	try {
+		return JSON.parse(text);
+	} catch {
+		// Malformed JSON should fail response validation without exposing vendor text.
+		return undefined;
+	}
 }
 type KeyScope = {
 	tenantId: string;
@@ -61,6 +70,8 @@ export async function resolveApiKey(ctx: KeyScope, configured?: string) {
 	return key;
 }
 
+// Validated operations mix scalar filters and differently shaped JSON bodies.
+// Their individual Zod input schemas supply the field types before transport.
 export type RequestArgs = Record<string, unknown>;
 export async function send(
 	key: string,
@@ -106,7 +117,15 @@ export async function send(
 		} catch {
 			throw new Error('Sequenzy connection failed or timed out');
 		}
-		const body = await read(response).catch(() => undefined);
+		let text: string | undefined;
+		try {
+			text = await readText(response);
+		} catch {
+			if (response.ok)
+				throw new Error('Sequenzy connection failed or timed out');
+			// Preserve HTTP status and Retry-After even when the diagnostic body is incomplete.
+		}
+		const body = response.ok ? parseJson(text) : text;
 		const failed =
 			body !== null &&
 			typeof body === 'object' &&
