@@ -360,3 +360,82 @@ it('stores a signing secret only on request and never returns it', async () => {
 		cleanup();
 	}
 });
+
+it('distinguishes a broken response stream from malformed JSON without leaking details', async () => {
+	const broken = () =>
+		new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.error(new Error(key));
+			},
+		});
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(broken()))
+		.mockResolvedValueOnce(new Response('{'))
+		.mockResolvedValueOnce(new Response(broken(), { status: 401 }));
+	await expect(api.products.search({})).rejects.toThrow(
+		/^Creem connection failed or timed out$/,
+	);
+	await expect(api.products.search({})).rejects.toThrow(
+		/Invalid Creem .* response/,
+	);
+	await expect(api.products.search({})).rejects.toMatchObject({ status: 401 });
+	expect(wire).toHaveBeenCalledTimes(3);
+});
+
+it('checks account encryption before registering a webhook that returns a secret once', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'creem');
+		const account = createCorsair({
+			database: db,
+			kek: Buffer.alloc(32, 2).toString('base64'),
+			plugins: [creem({ key, permissions: { mode: 'open' } })],
+		}).creem;
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({}));
+		await expect(
+			account.api.webhooks.create({
+				body: { url: 'https://example.com/hook' },
+				replaceSigningSecret: true,
+			}),
+		).rejects.toThrow(/encryption/);
+		expect(wire).not.toHaveBeenCalled();
+	} finally {
+		cleanup();
+	}
+});
+
+it.each(['expired', 'incomplete', 'error'] as const)(
+	'returns a subscription matching the %s filter',
+	async (status) => {
+		const subscription = {
+			...{
+				id: 'example_1',
+				mode: 'test',
+				object: 'object_1',
+				product: 'prod_1',
+				customer: 'cust_1',
+				collection_method: 'charge_automatically',
+				created_at: '2026-01-02T00:00:00Z',
+				updated_at: '2026-01-02T00:00:00Z',
+			},
+			status,
+		};
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				items: [subscription],
+				pagination: {
+					total_records: 1,
+					total_pages: 1,
+					current_page: 1,
+					next_page: 1,
+					prev_page: 1,
+				},
+			}),
+		);
+		const result = await api.subscriptions.search({ status: [status] });
+		expect(result.items).toEqual([subscription]);
+	},
+);

@@ -4,6 +4,8 @@ import { send } from '../client';
 import type { CreemContext } from '../index';
 
 function operation<
+	// Only the endpoint's input schema knows its parameters. Keep those types
+	// on I and require a record here so the shared transport can enumerate it.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -29,10 +31,21 @@ function operation<
 					(parsed.error.issues[0]?.path.join('.') || 'root'),
 			);
 
+		// The validated shapes differ. Extract only the local storage flag and
+		// leave all operation-specific fields intact for the transport.
 		const args: Record<string, unknown> = parsed.data;
 		const { replaceSigningSecret, ...request } = args;
-		if (replaceSigningSecret && !ctx.keys?.set_webhook_signature)
-			throw new Error('Connect an account before storing a webhook secret');
+		if (replaceSigningSecret) {
+			// The provider returns this secret only once. Verify storage before creating anything.
+			if (
+				!ctx.keys?.set_webhook_signature ||
+				!(await ctx.keys.get_dek?.().catch(() => undefined))
+			) {
+				throw new Error(
+					'Set up account encryption before storing a webhook secret',
+				);
+			}
+		}
 		const response = await send(ctx.key, method, path, request);
 
 		const result = output.safeParse(response);
@@ -552,6 +565,9 @@ const outputSubscriptionItemEntity = z.object({
 });
 const outputSubscriptionCollectionMethod = z.enum(['charge_automatically']);
 const outputSubscriptionStatus = z.enum([
+	'incomplete',
+	'expired',
+	'error',
 	'active',
 	'canceled',
 	'unpaid',
@@ -2633,22 +2649,7 @@ const operations = {
 			page_size: z.int().positive().optional(),
 			product_id: z.string().optional(),
 			price_id: z.string().optional(),
-			status: z
-				.array(
-					z.enum([
-						'incomplete',
-						'expired',
-						'active',
-						'past_due',
-						'canceled',
-						'scheduled_cancel',
-						'unpaid',
-						'paused',
-						'trialing',
-						'error',
-					]),
-				)
-				.optional(),
+			status: z.array(outputSubscriptionStatus).optional(),
 			customer_id: z.string().optional(),
 		}),
 		outputSubscriptionListEntity,
