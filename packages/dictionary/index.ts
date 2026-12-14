@@ -112,7 +112,10 @@ export function dictionary<const T extends DictionaryPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: DictionaryKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
+			// A selected account must use its own stored key, never the configured default.
+			if (!ctx.hasExplicitAccount && options.key?.trim()) {
+				return options.key.trim();
+			}
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('dictionary', 'api_key');

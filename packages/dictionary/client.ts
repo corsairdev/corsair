@@ -100,7 +100,13 @@ export function projectEntry(body: unknown): {
 	entries: { part_of_speech?: string; definitions: string[] }[];
 	suggestions: string[];
 } {
-	if (!Array.isArray(body)) return { entries: [], suggestions: [] };
+	// An invalid or unsubscribed key comes back as HTTP 200 text/plain; never
+	// turn that (or any other non-array body) into an empty result.
+	if (!Array.isArray(body)) {
+		throw new Error(
+			'Dictionary API returned an unexpected response (check that the key is subscribed to the Collegiate reference)',
+		);
+	}
 	if (body.every((item) => typeof item === 'string')) {
 		return {
 			entries: [],
@@ -111,10 +117,15 @@ export function projectEntry(body: unknown): {
 		suggestions: [],
 		entries: body.flatMap((item) => {
 			const row = record(item);
-			if (!row) return [];
-			const defs = Array.isArray(row.shortdef)
-				? row.shortdef.filter((line) => typeof line === 'string').slice(0, 5)
-				: [];
+			if (!row) throw new Error('Dictionary API returned a malformed entry');
+			if (
+				row.shortdef !== undefined &&
+				(!Array.isArray(row.shortdef) ||
+					!row.shortdef.every((line) => typeof line === 'string'))
+			) {
+				throw new Error('Dictionary API returned a malformed entry');
+			}
+			const defs = Array.isArray(row.shortdef) ? row.shortdef.slice(0, 5) : [];
 			return [
 				{
 					...(typeof row.fl === 'string' ? { part_of_speech: row.fl } : {}),

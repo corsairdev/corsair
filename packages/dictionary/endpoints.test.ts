@@ -66,6 +66,29 @@ describe('dictionary endpoints', () => {
 		});
 	});
 
+	it('returns an empty result for an empty array', async () => {
+		mockRequest.mockResolvedValue([]);
+		await expect(
+			calls().words.define(ctx(), { word: 'zzzz' }),
+		).resolves.toEqual({ entries: [], suggestions: [] });
+	});
+
+	it('rejects a text body instead of returning an empty result', async () => {
+		mockRequest.mockResolvedValue(
+			'Invalid API key. Not subscribed for this reference.',
+		);
+		await expect(
+			calls().words.define(ctx(), { word: 'hello' }),
+		).rejects.toThrow('unexpected response');
+	});
+
+	it('rejects an entry with malformed short definitions', async () => {
+		mockRequest.mockResolvedValue([{ fl: 'noun', shortdef: 'a greeting' }]);
+		await expect(
+			calls().words.define(ctx(), { word: 'hello' }),
+		).rejects.toThrow('malformed entry');
+	});
+
 	it('rejects a word with a slash', async () => {
 		await expect(calls().words.define(ctx(), { word: '../x' })).rejects.toThrow(
 			'word is invalid',
