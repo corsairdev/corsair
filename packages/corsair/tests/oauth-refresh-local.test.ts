@@ -166,10 +166,10 @@ describe('refreshOAuthTokensLocal', () => {
 
 	it('aborts a token request that never answers and clears the refresh flight', async () => {
 		let signal: AbortSignal | undefined;
-		global.fetch = ((_url: string, init: RequestInit) => {
-			signal = init.signal ?? undefined;
+		jest.spyOn(global, 'fetch').mockImplementation((_url, init) => {
+			signal = init?.signal ?? undefined;
 			return new Promise(() => {});
-		}) as unknown as typeof fetch;
+		});
 		const keys = {};
 		const first = refreshFlight(keys, 'oauth', () =>
 			refreshOAuthTokensLocal(input),
@@ -190,12 +190,11 @@ describe('refreshOAuthTokensLocal', () => {
 
 	it('bounds a response body that never finishes', async () => {
 		for (const status of [200, 400]) {
-			global.fetch = (async () =>
-				({
-					ok: status === 200,
-					status,
-					text: () => new Promise(() => {}),
-				}) as unknown as Response) as unknown as typeof fetch;
+			// A body stream that is never closed, so text() never settles.
+			const body = new ReadableStream({ start() {} });
+			jest
+				.spyOn(global, 'fetch')
+				.mockResolvedValue(new Response(body, { status }));
 			await expect(refreshOAuthTokensLocal(input)).rejects.toThrow(
 				'timed out after 50 ms',
 			);
