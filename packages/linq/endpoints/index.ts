@@ -215,27 +215,37 @@ const inputExperienceAction = z.strictObject({
 	action: z.string(),
 	params: z.record(z.string(), z.json()).optional(),
 });
-const inputTextDecoration = z.strictObject({
-	range: z.array(z.int()).min(2).max(2),
-	style: z.enum(['bold', 'italic', 'strikethrough', 'underline']).optional(),
-	animation: z
-		.enum([
-			'big',
-			'small',
-			'shake',
-			'nod',
-			'explode',
-			'ripple',
-			'bloom',
-			'jitter',
-		])
-		.optional(),
-});
-const inputInlineSticker = z.strictObject({
-	range: z.array(z.int()).min(2).max(2),
-	url: z.url({ protocol: /^https?$/ }).optional(),
-	attachment_id: z.uuid().optional(),
-});
+const inputTextDecoration = z
+	.strictObject({
+		range: z.array(z.int()).min(2).max(2),
+		style: z.enum(['bold', 'italic', 'strikethrough', 'underline']).optional(),
+		animation: z
+			.enum([
+				'big',
+				'small',
+				'shake',
+				'nod',
+				'explode',
+				'ripple',
+				'bloom',
+				'jitter',
+			])
+			.optional(),
+	})
+	.refine(
+		({ style, animation }) => Boolean(style) !== Boolean(animation),
+		'Choose a style or an animation',
+	);
+const inputInlineSticker = z
+	.strictObject({
+		range: z.array(z.int()).min(2).max(2),
+		url: z.url({ protocol: /^https$/ }).optional(),
+		attachment_id: z.uuid().optional(),
+	})
+	.refine(
+		({ url, attachment_id }) => Boolean(url) !== Boolean(attachment_id),
+		'Choose an HTTPS URL or an attachment ID',
+	);
 const inputTextPart = z.strictObject({
 	type: z.enum(['text']),
 	value: z.string().min(1).max(10000),
@@ -244,12 +254,17 @@ const inputTextPart = z.strictObject({
 	mention: z.string().min(1).max(320).optional(),
 	mention_range: z.array(z.int()).min(2).max(2).optional(),
 });
-const inputMediaPart = z.strictObject({
-	type: z.enum(['media']),
-	url: z.url({ protocol: /^https?$/ }).optional(),
-	attachment_id: z.uuid().optional(),
-	sticker: z.boolean().optional(),
-});
+const inputMediaPart = z
+	.strictObject({
+		type: z.enum(['media']),
+		url: z.url({ protocol: /^https$/ }).optional(),
+		attachment_id: z.uuid().optional(),
+		sticker: z.boolean().optional(),
+	})
+	.refine(
+		({ url, attachment_id }) => Boolean(url) !== Boolean(attachment_id),
+		'Choose an HTTPS URL or an attachment ID',
+	);
 const inputLinkPart = z.strictObject({
 	type: z.enum(['link']),
 	value: z.url({ protocol: /^https?$/ }).max(2048),
@@ -276,8 +291,10 @@ const inputIMessageAppPart = z.strictObject({
 	type: z.enum(['imessage_app']),
 	app: inputIMessageAppIdentity,
 	url: z
-		.url({ protocol: /^https?$/ })
-		.max(16384)
+		.union([
+			z.url({ protocol: /^https$/ }).max(2048),
+			z.url({ protocol: /^data$/ }).max(16384),
+		])
 		.optional(),
 	fallback_text: z.string().max(1024).optional(),
 	interactive: z.boolean().optional(),
@@ -307,7 +324,25 @@ const inputServiceType = z.enum(['iMessage', 'SMS', 'RCS']);
 const inputMessageContent = z
 	.strictObject({
 		experience: inputExperienceAction.optional(),
-		parts: z.array(inputMessagePart).min(1).max(100).optional(),
+		parts: z
+			.array(inputMessagePart)
+			.min(1)
+			.max(100)
+			.refine(
+				(parts) =>
+					parts.length === 1 ||
+					parts.every((part) => part.type === 'media' || part.type === 'text'),
+				'Send links, App Clips and app cards as a single part',
+			)
+			.refine(
+				(parts) =>
+					parts.every(
+						(part, index) =>
+							part.type !== 'text' || parts[index - 1]?.type !== 'text',
+					),
+				'Separate text parts with media',
+			)
+			.optional(),
 		effect: inputMessageEffect.optional(),
 		reply_to: inputReplyTo.optional(),
 		subject: z.string().min(1).max(10000).optional(),
@@ -470,30 +505,36 @@ const outputSendVoiceMemoToChatResult = z.object({
 });
 const inputSendVoiceMemoToChatRequest = z
 	.strictObject({
-		voice_memo_url: z.url({ protocol: /^https?$/ }).optional(),
+		voice_memo_url: z.url({ protocol: /^https$/ }).optional(),
 		attachment_id: z.uuid().optional(),
 		override_optout: z.boolean().optional(),
 		force_notify: z.boolean().optional(),
 	})
 	.refine(
-		(v) => Object.values(v).some((value) => value !== undefined),
-		'Provide at least one field',
+		({ voice_memo_url, attachment_id }) =>
+			Boolean(voice_memo_url) !== Boolean(attachment_id),
+		'Choose an HTTPS voice memo URL or an attachment ID',
 	);
 const inputEditMessageRequest = z.strictObject({
 	part_index: z.int().optional(),
 	text: z.string().min(1).max(10000),
 });
-const inputUpdateIMessageAppCardRequest = z.strictObject({
-	app: inputIMessageAppIdentity.optional(),
-	url: z
-		.url({ protocol: /^https?$/ })
-		.max(2048)
-		.optional(),
-	experience: inputExperienceAction.optional(),
-	fallback_text: z.string().max(1024).optional(),
-	interactive: z.boolean().optional(),
-	layout: inputIMessageAppLayout,
-});
+const inputUpdateIMessageAppCardRequest = z
+	.strictObject({
+		app: inputIMessageAppIdentity.optional(),
+		url: z
+			.url({ protocol: /^(https|data)$/ })
+			.max(2048)
+			.optional(),
+		experience: inputExperienceAction.optional(),
+		fallback_text: z.string().max(1024).optional(),
+		interactive: z.boolean().optional(),
+		layout: inputIMessageAppLayout,
+	})
+	.refine(
+		({ url, experience }) => Boolean(url) !== Boolean(experience),
+		'Choose a card URL or an experience',
+	);
 const outputPollVoter = z.object({ handle: z.string(), voted_at: z.string() });
 const outputPollOption = z.object({
 	option_id: z.string(),
@@ -1014,6 +1055,8 @@ const outputWebhookEventsResult = z.object({
 const outputWebhookSubscriptionCreatedResponse = z.object({
 	id: z.string(),
 	target_url: z.string(),
+	routing_id_header: z.string().nullish(),
+	routing_key_header: z.string().nullish(),
 	subscribed_events: z.array(outputWebhookEventType),
 	phone_numbers: z.array(z.string()).nullable().optional(),
 	is_active: z.boolean(),
@@ -1101,6 +1144,8 @@ const inputCreateWebhookSubscriptionRequest = z.strictObject({
 const outputWebhookSubscriptionResponse = z.object({
 	id: z.string(),
 	target_url: z.string(),
+	routing_id_header: z.string().nullish(),
+	routing_key_header: z.string().nullish(),
 	subscribed_events: z.array(outputWebhookEventType),
 	phone_numbers: z.array(z.string()).nullable().optional(),
 	is_active: z.boolean(),
@@ -1440,6 +1485,7 @@ const operations = {
 				.string()
 				.trim()
 				.min(1)
+				.max(255)
 				.regex(/^[ -~]+$/)
 				.optional(),
 			body: inputSendMessageRequest,
@@ -1854,6 +1900,7 @@ const operations = {
 				.string()
 				.trim()
 				.min(1)
+				.max(200)
 				.regex(/^[ -~]+$/)
 				.optional(),
 			body: inputCreatePaymentRequestRequest,

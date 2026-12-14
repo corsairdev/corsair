@@ -157,7 +157,7 @@ const receivedCard = z
 		hasMedia: card.hasMedia ?? Boolean(card.media_url),
 	}));
 const location = z.object({
-	chat_id: identifier,
+	chat_id: identifier.nullable(),
 	began_at: identifier,
 	ends_at: identifier.nullish(),
 	ended_at: identifier.nullish(),
@@ -1165,7 +1165,6 @@ function guard<T>(
 			// On failure, let the normal handler return its original 401 or 400.
 			const result = await receiver.handler(ctx, args);
 			if (!result.success || result.data === undefined) return { ctx, args };
-			const signingKey = ctx.key;
 			const next = await before(
 				{ ...ctx },
 				{
@@ -1178,8 +1177,8 @@ function guard<T>(
 			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
 			const request = { ...args, payload: next.args.payload };
 			// Hub authentication does not depend on the provider signing key.
-			if (args.hubVerified === true || next.ctx.key === signingKey)
-				verified.add(request);
+			// Authentication belongs to this one-use request, independent of the hook context.
+			verified.add(request);
 			return { ...next, args: request };
 		},
 	};

@@ -1921,7 +1921,11 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 									expect(args.payload.data.parts[0]?.type).toBe('text');
 									expect(args.payload.data.chat.id).toBe('id-123');
 									calls.push('before');
-									return { ctx: context, args, passToAfter: 'verified' };
+									return {
+										ctx: { ...context, key: 'hook-key' },
+										args,
+										passToAfter: 'verified',
+									};
 								},
 								after(_context, response, marker) {
 									expect(response.success).toBe(true);
@@ -2019,3 +2023,26 @@ it('rejects invalid error codes and incomplete polls', () => {
 		}).success,
 	).toBe(false);
 });
+it.each(routes.filter(([type]) => type.startsWith('location.sharing.')))(
+	'accepts %s when the originating chat is unknown',
+	async (_name, action, base) => {
+		const data = { ...base.data, chat_id: null };
+		const event = { ...base, data };
+		const req = signed(JSON.stringify(event));
+		expect(webhookContract.verify(req, secret)).toBe(true);
+		const app = createCorsair({ plugins: [linq()] });
+		expect(
+			await processWebhook(app, {}, req.rawBody, undefined, {
+				plugin: 'linq',
+				hubVerified: true,
+			}),
+		).toMatchObject({ action, response: { success: true } });
+		expect(linqWebhookSchemas[action].payload.parse(event)).toEqual(event);
+		expect(
+			linqWebhookSchemas[action].payload.safeParse({
+				...event,
+				data: { ...data, began_at: null },
+			}).success,
+		).toBe(false);
+	},
+);

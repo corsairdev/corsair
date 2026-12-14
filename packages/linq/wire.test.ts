@@ -806,7 +806,7 @@ it('messages.updateIMessageAppCard sends the documented POST request', async () 
 		'messages.updateIMessageAppCard'
 	].parse({
 		messageId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
-		body: { layout: { caption: 'Ready' } },
+		body: { url: 'data:text/plain,ready', layout: { caption: 'Ready' } },
 	});
 	expect(await api.messages.updateIMessageAppCard(input)).toEqual(fixture);
 	expect(linqEndpointMeta['messages.updateIMessageAppCard'].riskLevel).toBe(
@@ -830,6 +830,7 @@ it('messages.updateIMessageAppCard sends the documented POST request', async () 
 	expect(init?.redirect).toBe('manual');
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(JSON.parse(String(init?.body))).toEqual({
+		url: 'data:text/plain,ready',
 		layout: { caption: 'Ready' },
 	});
 });
@@ -1889,13 +1890,17 @@ it('webhooks.createWebhookSubscription sends the documented POST request', async
 		id: 'example',
 		target_url: 'https://example.com/hook',
 		subscribed_events: [],
+		routing_key_header: 'X-Key',
+		routing_id_header: 'X-Id',
 		is_active: true,
 		created_at: '2026-08-02T00:00:00Z',
 		updated_at: '2026-08-02T00:00:00Z',
 	};
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(fixture, { status: 201 }));
+		.mockResolvedValueOnce(
+			Response.json({ ...fixture, signing_secret: 'private' }, { status: 201 }),
+		);
 	const input = linqEndpointInputSchemas[
 		'webhooks.createWebhookSubscription'
 	].parse({
@@ -1932,7 +1937,20 @@ it('webhooks.createWebhookSubscription sends the documented POST request', async
 });
 
 it('webhooks.listWebhookSubscriptions sends the documented GET request', async () => {
-	const fixture = { subscriptions: [] };
+	const fixture = {
+		subscriptions: [
+			{
+				id: 'example',
+				target_url: 'https://example.com/hook',
+				subscribed_events: [],
+				routing_key_header: 'X-Key',
+				routing_id_header: 'X-Id',
+				is_active: true,
+				created_at: '2026-08-02T00:00:00Z',
+				updated_at: '2026-08-02T00:00:00Z',
+			},
+		],
+	};
 	const wire = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(fixture, { status: 200 }));
@@ -1968,6 +1986,8 @@ it('webhooks.getWebhookSubscription sends the documented GET request', async () 
 		id: 'example',
 		target_url: 'https://example.com/hook',
 		subscribed_events: [],
+		routing_key_header: 'X-Key',
+		routing_id_header: 'X-Id',
 		is_active: true,
 		created_at: '2026-08-02T00:00:00Z',
 		updated_at: '2026-08-02T00:00:00Z',
@@ -2007,6 +2027,8 @@ it('webhooks.updateWebhookSubscription sends the documented PUT request', async 
 		id: 'example',
 		target_url: 'https://example.com/hook',
 		subscribed_events: [],
+		routing_key_header: 'X-Key',
+		routing_id_header: 'X-Id',
 		is_active: true,
 		created_at: '2026-08-02T00:00:00Z',
 		updated_at: '2026-08-02T00:00:00Z',
@@ -2474,4 +2496,98 @@ it('returns a failed audit job with its ID and no diagnostic text', async () => 
 		/response/,
 	);
 	expect(wire).toHaveBeenCalledTimes(2);
+});
+const referenceId = 'e85fe415-70f1-4aab-84b7-387ffa301ffa';
+const text = { type: 'text', value: 'hello' };
+const layout = { caption: 'Ready' };
+const appCard = {
+	type: 'imessage_app',
+	app: { name: 'Test', team_id: 'AB12345678', bundle_id: 'example.test' },
+	layout,
+};
+const content = (...parts: unknown[]) =>
+	linqEndpointInputSchemas['messages.send'].safeParse({
+		body: { to: ['+12025550120'], message: { parts } },
+	}).success;
+it('requires exactly one style or animation for each decoration', () => {
+	const check = (choice: Record<string, string>) =>
+		content({ ...text, text_decorations: [{ range: [0, 1], ...choice }] });
+	expect(check({})).toBe(false);
+	expect(check({ style: 'bold', animation: 'bloom' })).toBe(false);
+	expect(check({ style: 'bold' })).toBe(true);
+	expect(check({ animation: 'bloom' })).toBe(true);
+});
+it('requires exactly one source for each sticker', () => {
+	const check = (choice: Record<string, string>) =>
+		content({ ...text, inline_stickers: [{ range: [0, 1], ...choice }] });
+	const url = 'https://example.com/image.png';
+	expect(check({})).toBe(false);
+	expect(check({ url, attachment_id: referenceId })).toBe(false);
+	expect(check({ url })).toBe(true);
+	expect(check({ attachment_id: referenceId })).toBe(true);
+});
+it('keeps links and app cards standalone and separates adjacent text parts', () => {
+	const link = { type: 'link', value: 'https://example.com' };
+	const clip = { type: 'app_clip', value: 'https://example.com' };
+	for (const part of [link, clip, appCard]) {
+		expect(content(part)).toBe(true);
+		expect(content(part, text)).toBe(false);
+		expect(content(text, part)).toBe(false);
+	}
+	expect(content(text, text)).toBe(false);
+	expect(
+		content(text, { type: 'media', attachment_id: referenceId }, text),
+	).toBe(true);
+});
+it('applies separate data and HTTPS limits for new cards', () => {
+	const valid = (url: string) => content({ ...appCard, url });
+	expect(valid('data:text/plain,'.padEnd(16384, 'a'))).toBe(true);
+	expect(valid('data:text/plain,'.padEnd(16385, 'a'))).toBe(false);
+	expect(valid('https://example.com/'.padEnd(2048, 'a'))).toBe(true);
+	expect(valid('https://example.com/'.padEnd(2049, 'a'))).toBe(false);
+	expect(valid('http://example.com')).toBe(false);
+});
+it('requires a single app-card update source and limits update URLs to 2048', () => {
+	const valid = (body: Record<string, unknown>) =>
+		linqEndpointInputSchemas['messages.updateIMessageAppCard'].safeParse({
+			messageId: referenceId,
+			body: { layout, ...body },
+		}).success;
+	const experience = { name: 'calendar', action: 'invite' };
+	const url = 'https://example.com';
+	expect(valid({})).toBe(false);
+	expect(valid({ url, experience })).toBe(false);
+	expect(valid({ experience })).toBe(true);
+	expect(valid({ url })).toBe(true);
+	expect(valid({ url: 'data:text/plain,'.padEnd(2048, 'a') })).toBe(true);
+	expect(valid({ url: 'data:text/plain,'.padEnd(2049, 'a') })).toBe(false);
+});
+it('requires one attachment or HTTPS audio URL for voice memos', () => {
+	const valid = (body: Record<string, unknown>) =>
+		linqEndpointInputSchemas['messages.sendVoiceMemoToChat'].safeParse({
+			chatId: referenceId,
+			body,
+		}).success;
+	const voice_memo_url = 'https://example.com/test.m4a';
+	expect(valid({ force_notify: false })).toBe(false);
+	expect(valid({ voice_memo_url: 'http://example.com/test.m4a' })).toBe(false);
+	expect(valid({ voice_memo_url, attachment_id: referenceId })).toBe(false);
+	expect(valid({ voice_memo_url })).toBe(true);
+	expect(valid({ attachment_id: referenceId })).toBe(true);
+});
+it('checks the distinct payment and message header limits', () => {
+	const valid = (length: number) =>
+		linqEndpointInputSchemas['paymentRequests.create'].safeParse({
+			'Idempotency-Key': 'k'.repeat(length),
+			body: { mode: 'payment', amount: 1500, currency: 'usd' },
+		}).success;
+	const send = (length: number) =>
+		linqEndpointInputSchemas['messages.send'].safeParse({
+			'Idempotency-Key': 'k'.repeat(length),
+			body: { to: ['+12025550120'], message: { parts: [text] } },
+		}).success;
+	expect(valid(200)).toBe(true);
+	expect(valid(201)).toBe(false);
+	expect(send(255)).toBe(true);
+	expect(send(256)).toBe(false);
 });
