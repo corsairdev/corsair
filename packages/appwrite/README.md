@@ -17,7 +17,7 @@ pnpm add @corsair-dev/appwrite
 | `buckets.get` | `appwrite.api.buckets.get` | `read` | Get bucket. |
 | `buckets.list` | `appwrite.api.buckets.list` | `read` | List buckets. |
 | `buckets.update` | `appwrite.api.buckets.update` | `destructive` | Update bucket. |
-| `columns.createBigInt` | `appwrite.api.columns.createBigInt` | `write` | Create bigint column. |
+| `columns.createBigInt` | `appwrite.api.columns.createBigInt` | `write` | Create a BigInt column. Pass large signed int64 settings as decimal strings. |
 | `columns.createBoolean` | `appwrite.api.columns.createBoolean` | `write` | Create boolean column. |
 | `columns.createDatetime` | `appwrite.api.columns.createDatetime` | `write` | Create datetime column. |
 | `columns.createEmail` | `appwrite.api.columns.createEmail` | `write` | Create email column. |
@@ -37,7 +37,7 @@ pnpm add @corsair-dev/appwrite
 | `columns.delete` | `appwrite.api.columns.delete` | `destructive` | Delete column. |
 | `columns.get` | `appwrite.api.columns.get` | `read` | Get column. |
 | `columns.list` | `appwrite.api.columns.list` | `read` | List columns. |
-| `columns.updateBigInt` | `appwrite.api.columns.updateBigInt` | `destructive` | Update bigint column. |
+| `columns.updateBigInt` | `appwrite.api.columns.updateBigInt` | `destructive` | Update a BigInt column. Pass large signed int64 settings as decimal strings. |
 | `columns.updateBoolean` | `appwrite.api.columns.updateBoolean` | `destructive` | Update boolean column. |
 | `columns.updateDatetime` | `appwrite.api.columns.updateDatetime` | `destructive` | Update datetime column. |
 | `columns.updateEmail` | `appwrite.api.columns.updateEmail` | `destructive` | Update email column. |
@@ -93,7 +93,7 @@ pnpm add @corsair-dev/appwrite
 | `rows.get` | `appwrite.api.rows.get` | `read` | Get row. |
 | `rows.increment` | `appwrite.api.rows.increment` | `destructive` | Increment row column. |
 | `rows.list` | `appwrite.api.rows.list` | `read` | List rows. |
-| `rows.query` | `appwrite.api.rows.query` | `read` | Create query. |
+| `rows.query` | `appwrite.api.rows.query` | `read` | Query rows with filters in the request body. |
 | `rows.update` | `appwrite.api.rows.update` | `write` | Update row. |
 | `rows.updateMany` | `appwrite.api.rows.updateMany` | `destructive` | Apply a bulk update to rows matching at least one required row filter. Pagination alone is insufficient. |
 | `rows.upsert` | `appwrite.api.rows.upsert` | `write` | Upsert a row. |

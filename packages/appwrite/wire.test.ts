@@ -4255,6 +4255,10 @@ it.each(
 	[
 		[limitQuery],
 		['not-json'],
+		[
+			JSON.stringify(titleFilter),
+			JSON.stringify({ method: 'or', values: [titleFilter, 'not-json'] }),
+		],
 		['{}'],
 		['{"method":"equal","attribute":"title","values":[]}'],
 		['{"method":"isNull"}'],
@@ -4399,3 +4403,181 @@ it('cancels unexpected acknowledgements and keeps the status error if cleanup fa
 	);
 	expect(cancel).toHaveBeenCalledTimes(1);
 });
+
+it.each(['and', 'or'])(
+	'sends serialized %s filter children unchanged on both bulk mutations',
+	async (method) => {
+		const queries = [
+			JSON.stringify({
+				method,
+				values: [
+					JSON.stringify(titleFilter),
+					JSON.stringify({
+						method: 'or',
+						values: [
+							titleFilter,
+							JSON.stringify({ method: 'isNull', attribute: 'done' }),
+						],
+					}),
+				],
+			}),
+		];
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ total: 0, rows: [] }))
+			.mockResolvedValueOnce(Response.json({ total: 0, rows: [] }));
+		await api.rows.deleteMany({ ...table, queries });
+		await api.rows.updateMany({
+			...table,
+			body: { data: { title: 'new' }, queries },
+		});
+		expect(
+			new URL(String(wire.mock.calls[0]?.[0])).searchParams.get('queries[0]'),
+		).toBe(queries[0]);
+		expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body))).toEqual({
+			data: { title: 'new' },
+			queries,
+		});
+	},
+);
+it.each([
+	'bad json',
+	limitQuery,
+	'null',
+	JSON.stringify(JSON.stringify(titleFilter)),
+])(
+	'rejects invalid or nonfiltering serialized children (%#)',
+	async (child) => {
+		const queries = [
+			JSON.stringify({
+				method: 'or',
+				values: [JSON.stringify(titleFilter), child],
+			}),
+		];
+		const wire = jest.spyOn(globalThis, 'fetch');
+		await expect(api.rows.deleteMany({ ...table, queries })).rejects.toThrow(
+			/input/,
+		);
+		await expect(
+			api.rows.updateMany({
+				...table,
+				body: { data: { title: 'new' }, queries },
+			}),
+		).rejects.toThrow(/input/);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
+
+it.each(['list', 'query'])(
+	'preserves projected and aggregate results on rows.%s',
+	async (method) => {
+		const page = {
+			total: 3,
+			rows: [
+				{ title: 'Welcome' },
+				{ $id: 'one', count: 2 },
+				{ 'author.name': 'Casey' },
+			],
+		};
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(page));
+		const queries = [
+			JSON.stringify({ method: 'distinct', attribute: 'title' }),
+		];
+		const result =
+			method === 'list'
+				? await api.rows.list({ ...table, queries })
+				: await api.rows.query({ ...table, body: { queries } });
+		expect(result).toEqual(page);
+	},
+);
+it('keeps metadata mandatory for single rows and validates supplied projected IDs', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ title: 'Welcome' }))
+		.mockResolvedValueOnce(
+			Response.json({ total: 1, rows: [{ $id: false, title: 'Welcome' }] }),
+		);
+	await expect(api.rows.get({ ...table, rowId: 'one' })).rejects.toThrow(
+		/response/,
+	);
+	await expect(api.rows.list(table)).rejects.toThrow(/response/);
+});
+it.each(['create', 'update'])(
+	'sends exact signed int64 numbers on %s without converting descriptions',
+	async (method) => {
+		const min = '-9223372036854775808',
+			max = '9223372036854775807';
+		const body = {
+			required: false,
+			min,
+			max,
+			default: '9007199254740993',
+			description: '9223372036854775807',
+		};
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response(
+					'{"key":"count","type":"bigint","status":"available","min":-9223372036854775808,"max":9223372036854775807,"default":9007199254740993}',
+				),
+			);
+		const result =
+			method === 'create'
+				? await api.columns.createBigInt({
+						...table,
+						body: { ...body, key: 'count' },
+					})
+				: await api.columns.updateBigInt({ ...table, key: 'count', body });
+		expect(result).toMatchObject({ min, max, default: body.default });
+		const sent = String(wire.mock.calls[0]?.[1]?.body);
+		expect(sent).toContain('"min":-9223372036854775808');
+		expect(sent).toContain('"max":9223372036854775807');
+		expect(sent).toContain('"default":9007199254740993');
+		expect(sent).toContain('"description":"9223372036854775807"');
+	},
+);
+it('keeps safe integer and null settings, without treating ordinary row fields as integers', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ key: 'count', type: 'bigint', status: 'available' }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ $id: 'one', $databaseId: 'main', $tableId: 'tasks' }),
+		);
+	const body = {
+		required: false,
+		min: null,
+		max: Number.MAX_SAFE_INTEGER,
+		default: null,
+	};
+	await api.columns.updateBigInt({ ...table, key: 'count', body });
+	const data = { max: '9223372036854775807', default: '42' };
+	await api.rows.create({ ...table, body: { rowId: 'one', data } });
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(body);
+	expect(JSON.parse(String(wire.mock.calls[1]?.[1]?.body)).data).toEqual(data);
+});
+it.each([
+	'9223372036854775808',
+	'-9223372036854775809',
+	'01',
+	'1e6',
+	'3.5',
+	'1,"min":1',
+	'1\n',
+	'',
+	Number.MAX_SAFE_INTEGER + 1,
+])(
+	'rejects out-of-range or malformed BigInt settings before dispatch (%#)',
+	async (value) => {
+		const wire = jest.spyOn(globalThis, 'fetch');
+		const body = { required: false, min: value, max: value, default: value };
+		await expect(
+			api.columns.createBigInt({ ...table, body: { ...body, key: 'count' } }),
+		).rejects.toThrow(/input/);
+		await expect(
+			api.columns.updateBigInt({ ...table, key: 'count', body }),
+		).rejects.toThrow(/input/);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);

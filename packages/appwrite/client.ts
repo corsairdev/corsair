@@ -104,6 +104,32 @@ export async function resolveApiKey(
 	return JSON.stringify(result.data);
 }
 
+// Only the two BigInt column routes take decimal strings as JSON integers.
+// Their bodies are flat. Encode the validated integer fields separately so
+// even runtimes without JSON.rawJSON preserve all 64 bits. The remaining
+// provider-specific values have already passed their endpoint schemas.
+function encodeBody(path: string, body: unknown) {
+	if (
+		!body ||
+		typeof body !== 'object' ||
+		!(
+			path.endsWith('/columns/bigint') || path.endsWith('/columns/bigint/{key}')
+		)
+	)
+		return JSON.stringify(body);
+	const fields = Object.entries(body)
+		.filter(([, value]) => value !== undefined)
+		.map(([name, value]) => {
+			const raw =
+				typeof value === 'string' &&
+				(name === 'min' || name === 'max' || name === 'default')
+					? BigInt(value).toString()
+					: JSON.stringify(value);
+			return JSON.stringify(name) + ':' + raw;
+		});
+	return '{' + fields.join(',') + '}';
+}
+
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export async function send(
 	key: string,
@@ -148,6 +174,7 @@ export async function send(
 		else url.searchParams.set(field, String(value));
 	}
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	const encoded = encodeBody(path, body);
 	let remainingWait = 30000;
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -157,7 +184,7 @@ export async function send(
 				headers,
 				redirect: 'manual',
 				signal: AbortSignal.timeout(30000),
-				body: JSON.stringify(body),
+				body: encoded,
 			});
 		} catch {
 			throw new Error('Appwrite connection failed or timed out');

@@ -95,6 +95,12 @@ const predicates = new Set([
 	'spatialEquals',
 	'notSpatialEquals',
 ]);
+// The provider accepts child queries as either objects or serialized strings.
+// Parse exactly one layer per child. mutationQueries rejects malformed JSON.
+// Child values come from parsed JSON and have no trusted type yet.
+function nestedPredicate(child: unknown): boolean {
+	return isPredicate(typeof child === 'string' ? JSON.parse(child) : child);
+}
 // JSON query values can contain nested AND/OR groups and spatial coordinates.
 function isPredicate(query: unknown): boolean {
 	if (
@@ -108,7 +114,7 @@ function isPredicate(query: unknown): boolean {
 	const values =
 		'values' in query && Array.isArray(query.values) ? query.values : [];
 	if (method === 'and' || method === 'or')
-		return values.length >= 2 && values.every(isPredicate);
+		return values.length >= 2 && values.every(nestedPredicate);
 	if (method === 'exists' || method === 'notExists')
 		return (
 			values.length > 0 &&
@@ -122,18 +128,36 @@ function isPredicate(query: unknown): boolean {
 		return false;
 	if (method === 'isNull' || method === 'isNotNull') return true;
 	if (method === 'elemMatch')
-		return values.length > 0 && values.every(isPredicate);
+		return values.length > 0 && values.every(nestedPredicate);
 	if (method === 'between' || method === 'notBetween')
 		return values.length === 2;
 	return predicates.has(method) && values.length > 0;
 }
 const mutationQueries = queries.refine((items) => {
 	try {
-		return items.map((item) => JSON.parse(item)).some(isPredicate);
+		// Inspect every group so a valid earlier filter cannot hide a child
+		// with malformed JSON in a later query.
+		return items.map((item) => isPredicate(JSON.parse(item))).some(Boolean);
 	} catch {
 		return false;
 	}
 }, 'Include a row filter in bulk mutations');
+// A JavaScript number can only represent a subset of the signed int64 range.
+// Limit the spelling before calling BigInt, which also accepts non-decimal forms.
+const int64Setting = z.union([
+	z.int(),
+	z
+		.string()
+		.regex(/^-?(?:0|[1-9]\d{0,18})$/)
+		.pipe(
+			z
+				.string()
+				.refine(
+					(value) => z.int64().safeParse(BigInt(value)).success,
+					'Outside the signed int64 range',
+				),
+		),
+]);
 const numericSetting = z.union([z.number(), z.string().regex(/^-?\d+$/)]);
 const point = z.array(z.number());
 const line = z.array(point);
@@ -151,6 +175,12 @@ const row = z
 		$permissions: z.array(z.string()).optional(),
 	})
 	.catchall(z.json());
+// Grouped, distinct, aggregate and joined rows can omit any unselected IDs.
+// Keep the full row contract on single-row requests and mutation responses.
+const queryPage = z.object({
+	total: z.int().nonnegative(),
+	rows: z.array(row.partial({ $id: true, $databaseId: true, $tableId: true })),
+});
 const column = z.object({
 	$createdAt: text.nullish(),
 	$updatedAt: text.nullish(),
@@ -888,15 +918,15 @@ const operations = {
 			body: z.strictObject({
 				key: columnKey,
 				required: z.boolean(),
-				min: z.int().nullable().optional(),
-				max: z.int().nullable().optional(),
-				default: z.int().nullable().optional(),
+				min: int64Setting.nullable().optional(),
+				max: int64Setting.nullable().optional(),
+				default: int64Setting.nullable().optional(),
 				array: z.boolean().optional(),
 				description: z.string().optional(),
 			}),
 		}),
 		column,
-		'Create bigint column.',
+		'Create a BigInt column. Pass large signed int64 settings as decimal strings.',
 		'write',
 	),
 	'columns.updateBigInt': operation(
@@ -909,15 +939,15 @@ const operations = {
 			key: columnKey,
 			body: z.strictObject({
 				required: z.boolean(),
-				min: z.int().nullable().optional(),
-				max: z.int().nullable().optional(),
-				default: z.int().nullable(),
+				min: int64Setting.nullable().optional(),
+				max: int64Setting.nullable().optional(),
+				default: int64Setting.nullable(),
 				newKey: columnKey.nullable().optional(),
 				description: z.string().nullable().optional(),
 			}),
 		}),
 		column,
-		'Update bigint column.',
+		'Update a BigInt column. Pass large signed int64 settings as decimal strings.',
 		'destructive',
 	),
 	'columns.createBoolean': operation(
@@ -1654,7 +1684,7 @@ const operations = {
 			total: z.boolean().optional(),
 			ttl: z.int().nonnegative().optional(),
 		}),
-		z.object({ total: z.int().nonnegative(), rows: z.array(row) }),
+		queryPage,
 		'List rows.',
 		'read',
 	),
@@ -1737,8 +1767,8 @@ const operations = {
 				ttl: z.int().optional(),
 			}),
 		}),
-		z.object({ total: z.int().nonnegative(), rows: z.array(row) }),
-		'Create query.',
+		queryPage,
+		'Query rows with filters in the request body.',
 		'read',
 	),
 	'rows.get': operation(
