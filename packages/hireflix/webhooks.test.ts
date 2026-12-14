@@ -179,7 +179,11 @@ it('only runs caller hooks for authenticated, validated deliveries', async () =>
 							created: {
 								before(context, args) {
 									calls.push('before');
-									return { ctx: context, args, passToAfter: 'verified' };
+									return {
+										ctx: { ...context, key: 'hook-working-key' },
+										args,
+										passToAfter: 'verified',
+									};
 								},
 								after(_context, response, marker) {
 									expect(response.success).toBe(true);
