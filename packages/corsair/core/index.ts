@@ -43,7 +43,7 @@ export type CorsairInternalConfig = {
 	encryptDataAtRest: boolean;
 	encryptedSearch?: EncryptedSearchOptions;
 	/** Single-tenant only: a client held to the named accounts, for a hub envelope that names one. */
-	boundClient?: (accounts: Record<string, string>) => unknown;
+	boundClient?: (accounts: Record<string, string>) => object;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
