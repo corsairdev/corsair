@@ -292,6 +292,93 @@ await corsair.ohdear.api.maintenance.list({ monitorId: 1, page: 1, pageSize: 20 
 
 ## Monitors
 
+### create
+
+`monitors.create`
+
+Create an HTTP monitor for a team.
+
+**Risk:** `write`
+
+```ts
+await corsair.ohdear.api.monitors.create({ url: 'https://example.org/', team_id: 12, type: 'http' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `team_id` | `number` | Yes | — |
+| `type` | `http` | Yes | — |
+| `friendly_name` | `string` | No | — |
+| `group_name` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `team_id` | `number \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `latest_run_date` | `string \| null` | No | — |
+| `summarized_check_result` | `string \| null` | No | — |
+| `checks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  id: number,
+  type: string,
+  enabled: boolean,
+  latest_run_ended_at?: string | null,
+  latest_run_result?: string | null,
+  average_response_time_in_ms?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`monitors.delete`
+
+Delete a monitor and stop its checks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ohdear.api.monitors.delete({ monitorId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
 ### get
 
 `monitors.get`
@@ -407,6 +494,65 @@ await corsair.ohdear.api.monitors.list({ page: 1, pageSize: 20 });
   per_page?: number | null,
   total?: number | null
 } | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`monitors.update`
+
+Change the URL, name, group or tags of a monitor.
+
+**Risk:** `write`
+
+```ts
+await corsair.ohdear.api.monitors.update({
+	monitorId: 1,
+	tags: ['test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitorId` | `number` | Yes | — |
+| `url` | `string` | No | — |
+| `friendly_name` | `string` | No | — |
+| `group_name` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `team_id` | `number \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `latest_run_date` | `string \| null` | No | — |
+| `summarized_check_result` | `string \| null` | No | — |
+| `checks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  id: number,
+  type: string,
+  enabled: boolean,
+  latest_run_ended_at?: string | null,
+  latest_run_result?: string | null,
+  average_response_time_in_ms?: number | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>

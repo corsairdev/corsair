@@ -1,17 +1,21 @@
 ---
 title: "Oh Dear plugin"
 sidebarTitle: "Overview"
-description: "Review Oh Dear monitor health, uptime, outages and status page updates."
+description: "Manage Oh Dear monitors and review uptime and incidents."
 ---
 
-Use **Oh Dear** through Corsair: one client, typed API calls.
+Use **Oh Dear** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create a scoped token under API access for the monitors and status pages you need. Pagination starts at page 1. Use UTC timestamps in YYYYMMDDHHmmss format for uptime and downtime, with an end time after the start and before tomorrow. Maintenance periods use the team timezone.
+Use a full-access token for the target team. The [monitor API](https://ohdear.app/docs/api/monitors) accepts a team ID when creating a monitor. Use public HTTP or HTTPS targets without embedded credentials. Changing a target can affect monitoring and alert delivery.
+Add the Corsair HTTPS endpoint in [Oh Dear notification settings](https://ohdear.app/docs/tools-and-sdks/webhooks). Store the team's web hook signing secret using the account’s set_webhook_signature method. Preserve OhDear-Signature and the original request body. Subscribe to monitor additions and supported uptime, performance, certificate, application health, domain or AI alerts. Deduplicate by uuid. For uptime recoveries, a warning in run.result indicates partial connectivity. The receiver omits URLs, labels, request headers and check payloads.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+For read access alone, create a scoped token under API access for the monitors and status pages you need. Pagination starts at page 1. Use UTC timestamps in YYYYMMDDHHmmss format for uptime and downtime, with an end time after the start and before tomorrow. Maintenance periods use the team timezone.
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 **What you get:**
 
-- 10 typed API operations
+- 13 typed API operations
+- 15 incoming webhook event types
 
 ## Setup
 
@@ -93,18 +97,30 @@ await tenant.ohdear.api.monitors.list({ page: 1, pageSize: 20 });
 ```
 
 
-**Write**
+**`monitors.create`**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/ohdear/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ohdear.api.monitors.create({});
+```
 
 
 See the full list on the [API](/plugins/ohdear/api) page.
+
+## Webhooks
+
+This plugin registers **15** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/ohdear/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/ohdear/api">
     Every `ohdear.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/ohdear/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

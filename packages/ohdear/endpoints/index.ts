@@ -119,7 +119,104 @@ const range = {
 const ordered = (v: { startedAt: string; endedAt: string }) =>
 	v.startedAt < v.endedAt;
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		OhDearContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid OhDear ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid OhDear ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = Object.keys(fields).length ? fields : undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success) throw new Error('Invalid OhDear ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const target = z.url({ protocol: /^https?$/ }).refine((value) => {
+	try {
+		const u = new URL(value);
+		return !u.username && !u.password;
+	} catch {
+		return false;
+	}
+});
+const settings = {
+	friendly_name: z.string().trim().min(1).optional(),
+	group_name: z.string().trim().min(1).optional(),
+	tags: z.array(z.string().trim().min(1)).optional(),
+};
+
 const operations = {
+	'monitors.create': mutation(
+		'monitors.create',
+		'POST',
+		'/api/monitors',
+		z.strictObject({
+			url: target,
+			team_id: identifier,
+			type: z.literal('http'),
+			...settings,
+		}),
+		monitor,
+		'write',
+		'Create an HTTP monitor for a team.',
+	),
+	'monitors.update': mutation(
+		'monitors.update',
+		'PUT',
+		'/api/monitors/{monitorId}',
+		z
+			.strictObject({
+				monitorId: identifier,
+				url: target.optional(),
+				...settings,
+			})
+			.refine(
+				(v) =>
+					v.url !== undefined ||
+					v.friendly_name !== undefined ||
+					v.group_name !== undefined ||
+					v.tags !== undefined,
+			),
+		monitor,
+		'write',
+		'Change the URL, name, group or tags of a monitor.',
+	),
+	'monitors.delete': mutation(
+		'monitors.delete',
+		'DELETE',
+		'/api/monitors/{monitorId}',
+		z.strictObject({ monitorId: identifier }),
+		z.object({ status: z.literal(204) }),
+		'destructive',
+		'Delete a monitor and stop its checks.',
+	),
+
 	'monitors.list': operation(
 		'monitors.list',
 		'GET',
@@ -275,6 +372,9 @@ const operations = {
 };
 export const ohdearEndpoints = {
 	monitors: {
+		create: operations['monitors.create'].endpoint,
+		update: operations['monitors.update'].endpoint,
+		delete: operations['monitors.delete'].endpoint,
 		list: operations['monitors.list'].endpoint,
 		get: operations['monitors.get'].endpoint,
 	},

@@ -8,8 +8,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
-
 import {
 	ohdearEndpointMeta,
 	ohdearEndpointSchemas,
@@ -17,6 +17,12 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { OhDearSchema } from './schema';
+import {
+	matchWebhook,
+	ohdearWebhookSchemas,
+	ohdearWebhooks,
+	webhookContract,
+} from './webhooks';
 
 export const ohdearAuthConfig = {
 	api_key: {},
@@ -25,6 +31,7 @@ export const ohdearAuthConfig = {
 export type OhDearPluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: OhDearPlugin<OhDearPluginOptions>['webhookHooks'];
 	hooks?: OhDearPlugin<OhDearPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof ohdearEndpoints>;
@@ -42,7 +49,7 @@ export type OhDearPlugin<T extends OhDearPluginOptions> = CorsairPlugin<
 	'ohdear',
 	typeof OhDearSchema,
 	typeof ohdearEndpoints,
-	{},
+	typeof ohdearWebhooks,
 	T,
 	'api_key',
 	typeof ohdearAuthConfig
@@ -64,12 +71,15 @@ export function ohdear<const T extends OhDearPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: ohdearEndpoints,
-		webhooks: {},
+		webhooks: ohdearWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: ohdearWebhookSchemas,
 		endpointMeta: ohdearEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof ohdearEndpoints
 		>,
 		endpointSchemas: ohdearEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
+		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -83,6 +93,12 @@ export function ohdear<const T extends OhDearPluginOptions>(
 			ctx: KeyBuilderContext<OhDearPluginOptions, typeof ohdearAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await ctx.keys?.get_webhook_signature?.();
+				if (!secret?.trim())
+					throw new AuthMissingError('ohdear', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			return resolveApiKey(ctx, options.key);
 		},
