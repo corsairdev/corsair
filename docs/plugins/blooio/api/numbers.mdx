@@ -1,0 +1,451 @@
+---
+title: "Blooio API: Numbers"
+sidebarTitle: "Numbers"
+description: "Blooio API reference for Numbers: 8 `blooio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Blooio API reference](/plugins/blooio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buy
+
+`numbers.buy`
+
+Buy numbers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.numbers.buy({
+	'Idempotency-Key': 'example-request-42',
+	body: {
+		phone_numbers: ['+12025550123'],
+		products: ['sms'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone_numbers: string[],
+  products: (sms | voice)[],
+  auto_bind?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  purchase_id: string,
+  status: provisioning | completed | failed,
+  phone_numbers: string[],
+  products: (sms | voice)[],
+  error?: {
+    code?: string
+  },
+  created_at: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`numbers.get`
+
+Get a number.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.numbers.get({ number: '+12025550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string,
+  products: (imessage | sms | voice)[],
+  status: active | pending_verification | suspended | banned,
+  channels: {
+    channel_id: string,
+    type: blooio | sms | voice,
+    status: string,
+    campaign_id?: string | null,
+    assignment_status?: unassigned | pending | assigned | failed,
+    inbound_handler?: softphone | agent,
+    ring_timeout_seconds?: number,
+    outbound_caller_id?: string | null
+  }[],
+  created_at: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNumberPurchase
+
+`numbers.getNumberPurchase`
+
+Get a number purchase.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.numbers.getNumberPurchase({ purchaseId: 'purchaseId_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  purchase_id: string,
+  status: provisioning | completed | failed,
+  phone_numbers: string[],
+  products: (sms | voice)[],
+  error?: {
+    code?: string
+  },
+  created_at: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNumberPurchases
+
+`numbers.listNumberPurchases`
+
+List number purchases.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.numbers.listNumberPurchases({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `provisioning \| completed \| failed` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  purchase_id: string,
+  status: provisioning | completed | failed,
+  phone_numbers: string[],
+  products: (sms | voice)[],
+  error?: {
+    code?: string
+  },
+  created_at: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrg
+
+`numbers.listOrg`
+
+List numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.numbers.listOrg({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string,
+  products: (imessage | sms | voice)[],
+  status: active | pending_verification | suspended | banned,
+  channels: {
+    channel_id: string,
+    type: blooio | sms | voice,
+    status: string,
+    campaign_id?: string | null,
+    assignment_status?: unassigned | pending | assigned | failed,
+    inbound_handler?: softphone | agent,
+    ring_timeout_seconds?: number,
+    outbound_caller_id?: string | null
+  }[],
+  created_at: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## release
+
+`numbers.release`
+
+Release a number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.numbers.release({ number: '+12025550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string,
+  channel_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchAvailable
+
+`numbers.searchAvailable`
+
+Search available numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.numbers.searchAvailable({ products: 'products_1', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `string` | Yes | — |
+| `area_code` | `string` | No | — |
+| `region` | `string` | No | — |
+| `locality` | `string` | No | — |
+| `contains` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string,
+  products: (sms | voice)[],
+  locality: string | null,
+  region: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`numbers.update`
+
+Update a number.
+
+**Risk:** `write`
+
+```ts
+await corsair.blooio.api.numbers.update({
+	number: '+12025550123',
+	body: {
+		products: ['sms'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products?: (sms | voice)[],
+  campaign_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  number: string,
+  products: (imessage | sms | voice)[],
+  status: active | pending_verification | suspended | banned,
+  channels: {
+    channel_id: string,
+    type: blooio | sms | voice,
+    status: string,
+    campaign_id?: string | null,
+    assignment_status?: unassigned | pending | assigned | failed,
+    inbound_handler?: softphone | agent,
+    ring_timeout_seconds?: number,
+    outbound_caller_id?: string | null
+  }[],
+  created_at: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

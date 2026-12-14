@@ -1,0 +1,393 @@
+---
+title: "Blooio API: Messages"
+sidebarTitle: "Messages"
+description: "Blooio API reference for Messages: 1 `blooio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Blooio API reference](/plugins/blooio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`messages.send`
+
+Send a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.messages.send({
+	'Idempotency-Key': 'example-request-42',
+	body: { to: '+12025550123', text: 'Your order is ready.', dry_run: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text?: string,
+  format?: plain | markdown,
+  attachments?: string[],
+  rich_link?: {
+    url: string,
+    title?: string,
+    image_url?: string,
+    video_url?: string
+  },
+  app_clip?: {
+    url?: string,
+    bundle_id?: string,
+    title?: string
+  },
+  imessage_app?: {
+    bundle_id: string,
+    team_id: string,
+    url: string,
+    app_name?: string,
+    caption?: string,
+    subcaption?: string,
+    image_url?: string,
+    app_store_id?: number
+  },
+  poll?: {
+    title: string,
+    options: string[]
+  },
+  sticker?: {
+    url: string,
+    placed_on?: string,
+    part_index?: number,
+    placement?: {
+      x?: number,
+      y?: number,
+      scale?: number,
+      rotation?: number,
+      width?: number
+    }
+  },
+  interactive?: {
+    kind: quick_reply | list_picker | time_picker | form | apple_pay | authenticate | imessage_app,
+    summary_text?: string,
+    text?: string,
+    request_identifier?: string,
+    received_message?: {
+      title?: string,
+      subtitle?: string,
+      style?: icon | small | large,
+      imageIdentifier?: string
+    },
+    reply_message?: {
+      title?: string,
+      subtitle?: string,
+      style?: icon | small | large,
+      imageIdentifier?: string
+    },
+    images?: {
+      identifier?: string,
+      data?: string,
+      url?: string,
+      expected_size?: {
+        width?: number,
+        height?: number,
+        style?: string
+      }
+    }[],
+    items?: {
+      id: string,
+      title: string
+    }[],
+    sections?: {
+      title: string,
+      order?: number,
+      multipleSelection?: boolean,
+      items: {
+        identifier: string,
+        title: string,
+        subtitle?: string,
+        order?: number,
+        style?: default,
+        imageIdentifier?: string
+      }[]
+    }[],
+    list?: Record<string, JsonValue>,
+    event?: {
+      identifier?: string,
+      title?: string,
+      location?: {
+        title?: string
+      },
+      timezoneOffset?: number,
+      timeslots?: {
+        identifier?: string,
+        startTime: string,
+        duration: number
+      }[]
+    },
+    dynamic?: Record<string, JsonValue>,
+    form?: Record<string, JsonValue>,
+    payment?: Record<string, JsonValue>,
+    authenticate?: Record<string, JsonValue>,
+    oauth2?: Record<string, JsonValue>,
+    app?: {
+      app_id?: number,
+      app_name?: string,
+      app_icon?: string,
+      bid?: string,
+      url?: string
+    },
+    app_id?: number,
+    app_name?: string,
+    app_icon?: string,
+    bid?: string,
+    url?: string,
+    session_identifier?: string,
+    use_live_layout?: boolean
+  },
+  invitation?: {
+    template_id: string,
+    reference_id: string,
+    parameters?: Record<string, JsonValue>,
+    locale?: string
+  },
+  template?: {
+    template_id?: string
+  },
+  parts?: {
+    text?: string,
+    url?: string
+  }[],
+  reply_to?: string,
+  effect?: string,
+  link_preview?: {
+    imageUrl?: string,
+    title?: string
+  },
+  badge?: sent_with_siri | sent_with_facetime,
+  carousel?: boolean,
+  rich_card?: {
+    cards: {
+      title?: string,
+      description?: string,
+      media?: {
+        url: string,
+        height?: short | medium | tall
+      },
+      suggestions?: {
+        type: reply | open_url | dial | view_location | share_location | create_calendar_event,
+        text: string,
+        id?: string,
+        url?: string,
+        phone_number?: string,
+        latitude?: number,
+        longitude?: number,
+        query?: string,
+        label?: string,
+        title?: string,
+        start_time?: string,
+        end_time?: string,
+        description?: string
+      }[]
+    }[]
+  },
+  suggestions?: {
+    type: reply | open_url | dial | view_location | share_location | create_calendar_event,
+    text: string,
+    id?: string,
+    url?: string,
+    phone_number?: string,
+    latitude?: number,
+    longitude?: number,
+    query?: string,
+    label?: string,
+    title?: string,
+    start_time?: string,
+    end_time?: string,
+    description?: string
+  }[],
+  fallback?: reject | auto,
+  from?: string,
+  priority_id?: string,
+  channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  hybrid?: boolean | string,
+  to: string | string[] | {
+    contact_id: string
+  } | {
+    group_id: string
+  },
+  dry_run?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  chat_id?: string,
+  channel_id?: string,
+  channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+  protocol?: pending | unknown | imessage | sms | rcs | whatsapp | whatsapp_business | rcs_business | amb,
+  from?: string | null,
+  direction?: inbound | outbound,
+  type?: string,
+  status?: string,
+  group_id?: string,
+  error?: {
+    code: delivery_unconfirmed | service_unavailable | number_banned | recipient_unreachable | recipient_blocked | attachment_unavailable | attachment_failed | message_too_large | invalid_content | group_unavailable | send_failed | string | null,
+    message: string | null
+  } | null,
+  fallback?: {
+    recommended?: boolean,
+    reason?: string
+  },
+  downgraded_from?: string,
+  to?: string,
+  dry_run?: boolean,
+  would_send?: boolean,
+  preview?: Record<string, JsonValue>,
+  poll?: {
+    title?: string,
+    options?: string[]
+  },
+  routing?: {
+    mode?: explicit | priority,
+    channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    number?: string,
+    alias?: string,
+    priority_id?: string,
+    priority?: number,
+    source?: priority | last_inbound | last_outbound | claim | switch_number,
+    fallthrough?: {
+      channel_id: string,
+      channel_type: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+      outcome: skipped | refused,
+      code: string,
+      message?: string
+    }[],
+    transition?: {
+      mode: pre | post,
+      message_id?: string,
+      error?: {
+        code?: string,
+        message?: string
+      }
+    },
+    opener?: {
+      type: invitation | template,
+      message_id?: string
+    }
+  }
+} | {
+  data: {
+    id?: string,
+    chat_id?: string,
+    channel_id?: string,
+    channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    protocol?: pending | unknown | imessage | sms | rcs | whatsapp | whatsapp_business | rcs_business | amb,
+    from?: string | null,
+    direction?: inbound | outbound,
+    type?: string,
+    status?: string,
+    group_id?: string,
+    error?: {
+      code: delivery_unconfirmed | service_unavailable | number_banned | recipient_unreachable | recipient_blocked | attachment_unavailable | attachment_failed | message_too_large | invalid_content | group_unavailable | send_failed | string | null,
+      message: string | null
+    } | null,
+    fallback?: {
+      recommended?: boolean,
+      reason?: string
+    },
+    downgraded_from?: string,
+    to?: string,
+    dry_run?: boolean,
+    would_send?: boolean,
+    preview?: Record<string, JsonValue>,
+    poll?: {
+      title?: string,
+      options?: string[]
+    },
+    routing?: {
+      mode?: explicit | priority,
+      channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+      number?: string,
+      alias?: string,
+      priority_id?: string,
+      priority?: number,
+      source?: priority | last_inbound | last_outbound | claim | switch_number,
+      fallthrough?: {
+        channel_id: string,
+        channel_type: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+        outcome: skipped | refused,
+        code: string,
+        message?: string
+      }[],
+      transition?: {
+        mode: pre | post,
+        message_id?: string,
+        error?: {
+          code?: string,
+          message?: string
+        }
+      },
+      opener?: {
+        type: invitation | template,
+        message_id?: string
+      }
+    }
+  }[],
+  fan_out?: boolean,
+  sent?: number,
+  failed?: number,
+  dry_run?: boolean,
+  routing?: {
+    mode?: explicit | priority,
+    channel_type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    number?: string,
+    alias?: string,
+    priority_id?: string,
+    priority?: number,
+    source?: priority | last_inbound | last_outbound | claim | switch_number,
+    fallthrough?: {
+      channel_id: string,
+      channel_type: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+      outcome: skipped | refused,
+      code: string,
+      message?: string
+    }[],
+    transition?: {
+      mode: pre | post,
+      message_id?: string,
+      error?: {
+        code?: string,
+        message?: string
+      }
+    },
+    opener?: {
+      type: invitation | template,
+      message_id?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

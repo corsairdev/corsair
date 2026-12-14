@@ -1,0 +1,363 @@
+---
+title: "Blooio API: Priorities"
+sidebarTitle: "Priorities"
+description: "Blooio API reference for Priorities: 5 `blooio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Blooio API reference](/plugins/blooio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPriority
+
+`priorities.createPriority`
+
+Create a priority.
+
+**Risk:** `write`
+
+```ts
+await corsair.blooio.api.priorities.createPriority({
+	body: {
+		name: 'Default',
+		channels: ['ch_example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  is_default?: boolean,
+  channels: (string | {
+    channel_id: string,
+    priority?: number
+  })[],
+  settings?: {
+    on_banned_sticky?: string | null,
+    steps?: Record<string, {
+      outreach_only: boolean,
+      transition?: {
+        mode: pre | post,
+        text: string
+      } | null
+    }> | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  is_default?: boolean,
+  channels?: {
+    channel_id: string,
+    type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    address?: string | null,
+    alias?: string,
+    priority: number
+  }[],
+  settings?: {
+    on_banned_sticky?: switch_number | error,
+    steps?: Record<string, {
+      outreach_only: boolean,
+      transition?: {
+        mode: pre | post,
+        text: string
+      } | null
+    }>
+  },
+  created_at?: number,
+  updated_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePriority
+
+`priorities.deletePriority`
+
+Delete a priority.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blooio.api.priorities.deletePriority({ priorityId: 'priorityId_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priorityId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  deleted?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPriority
+
+`priorities.getPriority`
+
+Get a priority.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.priorities.getPriority({ priorityId: 'priorityId_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priorityId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  is_default?: boolean,
+  channels?: {
+    channel_id: string,
+    type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    address?: string | null,
+    alias?: string,
+    priority: number
+  }[],
+  settings?: {
+    on_banned_sticky?: switch_number | error,
+    steps?: Record<string, {
+      outreach_only: boolean,
+      transition?: {
+        mode: pre | post,
+        text: string
+      } | null
+    }>
+  },
+  created_at?: number,
+  updated_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`priorities.list`
+
+List priorities.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.priorities.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  is_default?: boolean,
+  channels?: {
+    channel_id: string,
+    type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    address?: string | null,
+    alias?: string,
+    priority: number
+  }[],
+  settings?: {
+    on_banned_sticky?: switch_number | error,
+    steps?: Record<string, {
+      outreach_only: boolean,
+      transition?: {
+        mode: pre | post,
+        text: string
+      } | null
+    }>
+  },
+  created_at?: number,
+  updated_at?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePriority
+
+`priorities.updatePriority`
+
+Update a priority.
+
+**Risk:** `write`
+
+```ts
+await corsair.blooio.api.priorities.updatePriority({
+	priorityId: 'priorityId_1',
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priorityId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  is_default?: boolean,
+  channels?: (string | {
+    channel_id: string,
+    priority?: number
+  })[],
+  settings?: {
+    on_banned_sticky?: string | null,
+    steps?: Record<string, {
+      outreach_only: boolean,
+      transition?: {
+        mode: pre | post,
+        text: string
+      } | null
+    }> | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  is_default?: boolean,
+  channels?: {
+    channel_id: string,
+    type?: blooio | twilio | whatsapp | whatsapp_business | rcs_business | amb | sms | voice,
+    address?: string | null,
+    alias?: string,
+    priority: number
+  }[],
+  settings?: {
+    on_banned_sticky?: switch_number | error,
+    steps?: Record<string, {
+      outreach_only: boolean,
+      transition?: {
+        mode: pre | post,
+        text: string
+      } | null
+    }>
+  },
+  created_at?: number,
+  updated_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
