@@ -165,6 +165,7 @@ export const BaseProviders = [
 	'blitzapi',
 	'blocknative',
 	'blockrun',
+	'blooio',
 	'bluebeam',
 	'bluesky',
 	'boat',
@@ -1694,6 +1695,7 @@ export const ProviderDisplayNames = {
 	blitzapi: 'BlitzAPI',
 	blocknative: 'Blocknative',
 	blockrun: 'BlockRun',
+	blooio: 'Blooio',
 	bluebeam: 'Bluebeam',
 	bluesky: 'Bluesky',
 	boat: 'Boat',
@@ -3230,6 +3232,7 @@ export type AllProviders =
 	| 'blitzapi'
 	| 'blocknative'
 	| 'blockrun'
+	| 'blooio'
 	| 'bluebeam'
 	| 'bluesky'
 	| 'boat'

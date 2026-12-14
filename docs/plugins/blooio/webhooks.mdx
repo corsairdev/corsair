@@ -1,0 +1,125 @@
+---
+title: "Blooio webhooks"
+sidebarTitle: "Webhooks"
+description: "Blooio incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Blooio plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/blooio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `call`
+  - [`answered`](/plugins/blooio/webhooks/call#answered) (`call.answered`)
+  - [`ended`](/plugins/blooio/webhooks/call#ended) (`call.ended`)
+  - [`recordingReady`](/plugins/blooio/webhooks/call#recording-ready) (`call.recordingReady`)
+  - [`ringing`](/plugins/blooio/webhooks/call#ringing) (`call.ringing`)
+- `chat`
+  - [`closed`](/plugins/blooio/webhooks/chat#closed) (`chat.closed`)
+- `contact`
+  - [`merged`](/plugins/blooio/webhooks/contact#merged) (`contact.merged`)
+  - [`optedIn`](/plugins/blooio/webhooks/contact#opted-in) (`contact.optedIn`)
+  - [`optedOut`](/plugins/blooio/webhooks/contact#opted-out) (`contact.optedOut`)
+  - [`shared`](/plugins/blooio/webhooks/contact#shared) (`contact.shared`)
+- `flow`
+  - [`event`](/plugins/blooio/webhooks/flow#event) (`flow.event`)
+- `group`
+  - [`channelRemoved`](/plugins/blooio/webhooks/group#channel-removed) (`group.channelRemoved`)
+  - [`iconChanged`](/plugins/blooio/webhooks/group#icon-changed) (`group.iconChanged`)
+  - [`memberAdded`](/plugins/blooio/webhooks/group#member-added) (`group.memberAdded`)
+  - [`memberRemoved`](/plugins/blooio/webhooks/group#member-removed) (`group.memberRemoved`)
+  - [`merged`](/plugins/blooio/webhooks/group#merged) (`group.merged`)
+  - [`nameChanged`](/plugins/blooio/webhooks/group#name-changed) (`group.nameChanged`)
+- `handoff`
+  - [`acknowledged`](/plugins/blooio/webhooks/handoff#acknowledged) (`handoff.acknowledged`)
+  - [`created`](/plugins/blooio/webhooks/handoff#created) (`handoff.created`)
+  - [`customerReply`](/plugins/blooio/webhooks/handoff#customer-reply) (`handoff.customerReply`)
+  - [`resolved`](/plugins/blooio/webhooks/handoff#resolved) (`handoff.resolved`)
+- `identity`
+  - [`verified`](/plugins/blooio/webhooks/identity#verified) (`identity.verified`)
+- `message`
+  - [`delivered`](/plugins/blooio/webhooks/message#delivered) (`message.delivered`)
+  - [`failed`](/plugins/blooio/webhooks/message#failed) (`message.failed`)
+  - [`pending`](/plugins/blooio/webhooks/message#pending) (`message.pending`)
+  - [`queued`](/plugins/blooio/webhooks/message#queued) (`message.queued`)
+  - [`reaction`](/plugins/blooio/webhooks/message#reaction) (`message.reaction`)
+  - [`read`](/plugins/blooio/webhooks/message#read) (`message.read`)
+  - [`received`](/plugins/blooio/webhooks/message#received) (`message.received`)
+  - [`sent`](/plugins/blooio/webhooks/message#sent) (`message.sent`)
+  - [`updated`](/plugins/blooio/webhooks/message#updated) (`message.updated`)
+- `number`
+  - [`purchaseActionRequired`](/plugins/blooio/webhooks/number#purchase-action-required) (`number.purchaseActionRequired`)
+  - [`purchaseCompleted`](/plugins/blooio/webhooks/number#purchase-completed) (`number.purchaseCompleted`)
+  - [`purchaseFailed`](/plugins/blooio/webhooks/number#purchase-failed) (`number.purchaseFailed`)
+  - [`removed`](/plugins/blooio/webhooks/number#removed) (`number.removed`)
+- `payment`
+  - [`completed`](/plugins/blooio/webhooks/payment#completed) (`payment.completed`)
+  - [`failed`](/plugins/blooio/webhooks/payment#failed) (`payment.failed`)
+  - [`received`](/plugins/blooio/webhooks/payment#received) (`payment.received`)
+- `poll`
+  - [`created`](/plugins/blooio/webhooks/poll#created) (`poll.created`)
+  - [`received`](/plugins/blooio/webhooks/poll#received) (`poll.received`)
+  - [`voted`](/plugins/blooio/webhooks/poll#voted) (`poll.voted`)
+- `registration`
+  - [`brandUpdated`](/plugins/blooio/webhooks/registration#brand-updated) (`registration.brandUpdated`)
+  - [`campaignUpdated`](/plugins/blooio/webhooks/registration#campaign-updated) (`registration.campaignUpdated`)
+  - [`rcsBrandUpdated`](/plugins/blooio/webhooks/registration#rcs-brand-updated) (`registration.rcsBrandUpdated`)
+  - [`rcsChangeUpdated`](/plugins/blooio/webhooks/registration#rcs-change-updated) (`registration.rcsChangeUpdated`)
+  - [`rcsSenderUpdated`](/plugins/blooio/webhooks/registration#rcs-sender-updated) (`registration.rcsSenderUpdated`)
+- `safety`
+  - [`numberBanned`](/plugins/blooio/webhooks/safety#number-banned) (`safety.numberBanned`)
+  - [`stateChanged`](/plugins/blooio/webhooks/safety#state-changed) (`safety.stateChanged`)
+- `typing`
+  - [`started`](/plugins/blooio/webhooks/typing#started) (`typing.started`)
+  - [`stopped`](/plugins/blooio/webhooks/typing#stopped) (`typing.stopped`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Blooio has 49 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Call | 4 | [Call](/plugins/blooio/webhooks/call) |
+| Chat | 1 | [Chat](/plugins/blooio/webhooks/chat) |
+| Contact | 4 | [Contact](/plugins/blooio/webhooks/contact) |
+| Flow | 1 | [Flow](/plugins/blooio/webhooks/flow) |
+| Group | 6 | [Group](/plugins/blooio/webhooks/group) |
+| Handoff | 4 | [Handoff](/plugins/blooio/webhooks/handoff) |
+| Identity | 1 | [Identity](/plugins/blooio/webhooks/identity) |
+| Message | 9 | [Message](/plugins/blooio/webhooks/message) |
+| Number | 4 | [Number](/plugins/blooio/webhooks/number) |
+| Payment | 3 | [Payment](/plugins/blooio/webhooks/payment) |
+| Poll | 3 | [Poll](/plugins/blooio/webhooks/poll) |
+| Registration | 5 | [Registration](/plugins/blooio/webhooks/registration) |
+| Safety | 2 | [Safety](/plugins/blooio/webhooks/safety) |
+| Typing | 2 | [Typing](/plugins/blooio/webhooks/typing) |
