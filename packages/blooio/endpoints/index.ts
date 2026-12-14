@@ -39,6 +39,7 @@ function operation<
 			// The provider returns this secret only once. Verify storage before creating anything.
 			if (
 				!ctx.keys?.set_webhook_signature ||
+				!ctx.keys.get_webhook_signature ||
 				!(await ctx.keys.get_dek?.().catch(() => undefined))
 			) {
 				throw new Error(
@@ -48,24 +49,43 @@ function operation<
 		}
 		const response = await send(ctx.key, method, path, request);
 
-		const result = output.safeParse(response);
-		if (!result.success) throw new Error('Invalid Blooio ' + id + ' response');
-
+		// The provider issues this secret once. Keep it even if a new metadata
+		// value is rejected by the public response schema.
 		if (replaceSigningSecret && ctx.keys) {
 			const signing = z
-				.object({ data: z.object({ signing_secret: z.string().min(1) }) })
+				.object({
+					data: z.object({
+						signing_secret: z.string().refine((s) => s.trim().length > 0),
+					}),
+				})
 				.safeParse(response);
 			if (!signing.success)
 				throw new Error(
 					'Webhook created without a signing secret. Check the provider dashboard before retrying.',
 				);
+
 			try {
 				await ctx.keys.set_webhook_signature(signing.data.data.signing_secret);
+
+				// A disconnected account may update zero rows without a database error.
+				if (
+					(await ctx.keys.get_webhook_signature()) !==
+					signing.data.data.signing_secret
+				)
+					throw new Error('Signature was not persisted');
 			} catch {
 				throw new Error(
 					'Webhook created but signing secret storage failed. Check the provider dashboard before retrying.',
 				);
 			}
+		}
+		const result = output.safeParse(response);
+		if (!result.success) {
+			if (replaceSigningSecret)
+				throw new Error(
+					'Webhook created and signing secret stored, but response metadata was invalid. Check the provider dashboard before retrying.',
+				);
+			throw new Error('Invalid Blooio ' + id + ' response');
 		}
 		return result.data;
 	};
@@ -2225,12 +2245,25 @@ const operations = {
 		'channels.listAvailableBlooioNumbers',
 		'GET',
 		'/channels/blooio/available',
-		z.strictObject({
-			type: z.enum(['shared', 'dedicated', 'inbound']).optional(),
-			area_code: z.string().optional(),
-			country: z.string().optional(),
-			limit: z.int().min(1).max(200).optional(),
-		}),
+		z
+			.strictObject({
+				type: z.enum(['shared', 'dedicated', 'inbound']).optional(),
+				area_code: z
+					.string()
+					.regex(/^[2-9]\d{2}$/)
+					.optional(),
+				area_codes: z
+					.string()
+					.regex(/^[2-9]\d{2}(?:,[2-9]\d{2})*$/)
+					.optional(),
+				country: z.string().optional(),
+				limit: z.int().min(1).max(200).optional(),
+				cursor: z.string().min(1).optional(),
+			})
+			.refine(
+				(v) => !v.area_code || !v.area_codes,
+				'Provide either area_code or area_codes',
+			),
 		z.object({
 			data: z.array(
 				z
@@ -2255,7 +2288,7 @@ const operations = {
 			has_more: z.boolean().optional(),
 			next_cursor: z.string().nullable().optional(),
 		}),
-		'List available Blooio numbers.',
+		'List available Blooio numbers. Pass next_cursor as cursor for the next page. For dedicated or inbound quotes, use area_code or comma-separated area_codes.',
 		'read',
 	),
 	'channels.listChannelLocationContacts': operation(
@@ -2426,7 +2459,7 @@ const operations = {
 		z.strictObject({
 			chatId: segment,
 			messageId: segment,
-			body: z.strictObject({ reaction: z.string() }),
+			body: z.strictObject({ reaction: z.string().regex(/^[+-]\S+$/) }),
 		}),
 		z.object({
 			data: z
@@ -3319,7 +3352,7 @@ const operations = {
 		'GET',
 		'/numbers/available',
 		z.strictObject({
-			products: z.string(),
+			products: z.string().regex(/^(?:sms|voice|sms,voice|voice,sms)$/),
 			area_code: z
 				.string()
 				.regex(/^[2-9]\d{2}$/)

@@ -3,11 +3,12 @@ description: "Send messages, manage chats, calls and contacts, and track deliver
 category: chat
 domain: blooio.com
 recommendedAuth: api_key
+readmeAuthLine: "Store a Blooio API key on each account before calling the API. The key option applies only to the default tenant without an explicit account."
 overviewNote: |
   Use a [Blooio v4](https://docs.blooio.com/) API key scoped to the required channels. Pass next_cursor as cursor on cursor-based lists. Send request fields inside body. Use dry_run for message previews and a unique Idempotency-Key per intended send. Number purchases, calls and messages can incur charges.
   Register a v4 [webhook](https://docs.blooio.com/webhooks) with an HTTPS endpoint. Save the signing secret from the dashboard using set_webhook_signature. Forward X-Blooio-Signature and the exact raw body. Deduplicate deliveries by event ID. Handlers return routing information without message bodies or phone numbers. Legacy v2 payloads are unsupported.
   When calling webhooks.create, set replaceSigningSecret to true to save the one-time secret on this account. This replaces the previous signing key. Otherwise provision signing separately. The result never exposes the secret.
-  Use stored credentials for each account. The key option is limited to the default tenant without an explicit account. For approval requests, share confirmation.url with the approver and wait for a decision before taking further action.
+  Use stored credentials for each account. The key option is limited to the default tenant without an explicit account. If a call throws PermissionRequiredError, send its message to the approver and wait for a decision before continuing.
 examples:
   read:
     path: channels.list
@@ -69,7 +70,7 @@ apiExamples:
   channels.list:
     args: {"limit": 10}
   channels.listAvailableBlooioNumbers:
-    args: {"limit": 10}
+    args: {"type":"dedicated","area_codes":"202,415","limit":10}
   channels.listChannelLocationContacts:
     args: {"channel": "channel_1"}
   channels.purchaseBlooioNumbers:
@@ -85,7 +86,7 @@ apiExamples:
   channels.updateSettings:
     args: {"channel": "channel_1", "body": {"auto_mark_read": false}}
   chats.addReaction:
-    args: {"chatId": "chatId_1", "messageId": "messageId_1", "body": {"reaction": "reaction_1"}}
+    args: {"chatId": "chatId_1", "messageId": "messageId_1", "body": {"reaction": "+love"}}
   chats.create:
     args: {"body": {"channel_id": "channel_1", "to": "+12025550123"}}
   chats.get:
@@ -195,7 +196,7 @@ apiExamples:
   numbers.release:
     args: {"number": "+12025550123"}
   numbers.searchAvailable:
-    args: {"products": "products_1", "limit": 10}
+    args: {"products": "sms,voice", "limit": 10}
   numbers.update:
     args: {"number": "+12025550123", "body": {"products": ["sms"]}}
   phoneNumbers.batchLookup:

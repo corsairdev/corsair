@@ -14,7 +14,13 @@ function fixture(event: string) {
 		type: event,
 		id: 'evt_1',
 		created_at: 1789430400123,
-		data: { message_id: 'msg_1' },
+		data:
+			event === 'chat.closed'
+				? { chat_id: 'chat_1' }
+				: {
+						message_id: 'msg_1',
+						...(event === 'message.received' ? { chat_id: 'chat_1' } : {}),
+					},
 	};
 	return {
 		expected,

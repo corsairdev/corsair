@@ -22,6 +22,7 @@ function event<T extends string>(kind: T) {
 		data: z.object({
 			id: identifier.nullish(),
 			message_id: identifier.nullish(),
+			chat_id: identifier.nullish(),
 			channel_id: identifier.nullish(),
 			group_id: identifier.nullish(),
 			call_id: identifier.nullish(),

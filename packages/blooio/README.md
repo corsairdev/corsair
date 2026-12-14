@@ -38,7 +38,7 @@ pnpm add @corsair-dev/blooio
 | `channels.getLocationContact` | `blooio.api.channels.getLocationContact` | `read` | Get one contact's location on a line. |
 | `channels.getSettings` | `blooio.api.channels.getSettings` | `read` | Get channel settings. |
 | `channels.list` | `blooio.api.channels.list` | `read` | List channels. |
-| `channels.listAvailableBlooioNumbers` | `blooio.api.channels.listAvailableBlooioNumbers` | `read` | List available Blooio numbers. |
+| `channels.listAvailableBlooioNumbers` | `blooio.api.channels.listAvailableBlooioNumbers` | `read` | List available Blooio numbers. Pass next_cursor as cursor for the next page. For dedicated or inbound quotes, use area_code or comma-separated area_codes. |
 | `channels.listChannelLocationContacts` | `blooio.api.channels.listChannelLocationContacts` | `read` | List a line's Find My contacts. |
 | `channels.purchaseBlooioNumbers` | `blooio.api.channels.purchaseBlooioNumbers` | `destructive` | Purchase Blooio numbers. |
 | `channels.refreshChannelLocationContacts` | `blooio.api.channels.refreshChannelLocationContacts` | `destructive` | Refresh a line's Find My locations. |
@@ -130,7 +130,7 @@ pnpm add @corsair-dev/blooio
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store a Blooio API key on each account before calling the API. The key option applies only to the default tenant without an explicit account.
 
 ## Webhooks
 

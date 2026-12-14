@@ -333,7 +333,7 @@ it('calls.deleteCallRecording sends DELETE with destructive permissions', async 
 	const expected = {
 		data: {
 			call_id: 'call_1',
-			status: 'ready',
+			status: 'deleted',
 			started_at: 1,
 			ended_at: 1,
 			duration_ms: 1,
@@ -1119,7 +1119,7 @@ it('chats.addReaction sends POST with destructive permissions', async () => {
 	const args: Parameters<typeof api.chats.addReaction>[0] = {
 		chatId: 'chatId_1',
 		messageId: 'messageId_1',
-		body: { reaction: 'reaction_1' },
+		body: { reaction: '+love' },
 	};
 	const expected = { data: { message_id: 'message_1' } };
 	const wire = jest
@@ -2602,7 +2602,7 @@ it('numbers.release sends DELETE with destructive permissions', async () => {
 });
 it('numbers.searchAvailable sends GET with read permissions', async () => {
 	const args: Parameters<typeof api.numbers.searchAvailable>[0] = {
-		products: 'products_1',
+		products: 'sms,voice',
 		limit: 10,
 	};
 	const expected = { data: [] };
@@ -2623,7 +2623,7 @@ it('numbers.searchAvailable sends GET with read permissions', async () => {
 		Object.fromEntries(
 			[...url.searchParams.keys()].map((k) => [k, url.searchParams.getAll(k)]),
 		),
-	).toEqual({ products: ['products_1'], limit: ['10'] });
+	).toEqual({ products: ['sms,voice'], limit: ['10'] });
 	expect(init?.body).toBeUndefined();
 });
 it('numbers.update sends PATCH with write permissions', async () => {
@@ -3295,4 +3295,39 @@ it('webhooks.update sends PATCH with destructive permissions', async () => {
 		),
 	).toEqual({});
 	expect(JSON.parse(String(init?.body))).toEqual(args.body);
+});
+it('quotes multiple area codes and follows inventory cursors without losing characters', async () => {
+	const next = 'page+&/?=';
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [], next_cursor: next }))
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	const page = await api.channels.listAvailableBlooioNumbers({
+		type: 'dedicated',
+		area_codes: '202,415',
+		limit: 10,
+	});
+	expect(page.next_cursor).toBe(next);
+	await api.channels.listAvailableBlooioNumbers({
+		limit: 10,
+		cursor: page.next_cursor!,
+	});
+	const query = (idx: number) =>
+		new URL(String(wire.mock.calls[idx]![0])).searchParams;
+	expect(query(0).get('area_codes')).toBe('202,415');
+	expect(query(1).get('cursor')).toBe(next);
+});
+it('retains single area code quotes and rejects competing input forms', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ data: [] }));
+	const args = { type: 'inbound' as const, area_code: '202' };
+	await api.channels.listAvailableBlooioNumbers(args);
+	expect(
+		new URL(String(wire.mock.calls[0]![0])).searchParams.get('area_code'),
+	).toBe('202');
+	await expect(
+		api.channels.listAvailableBlooioNumbers({ ...args, area_codes: '415,202' }),
+	).rejects.toThrow(/input/);
+	expect(wire).toHaveBeenCalledTimes(1);
 });

@@ -14,6 +14,50 @@ function diagnosis(status: number) {
 	};
 	return reasons[status] ?? 'Unexpected HTTP response';
 }
+
+const messagingCodes = new Set([
+	'conversation_awaiting_reply',
+	'conversation_streak_limit',
+	'conversation_inactive_paused',
+	'conversation_content_restricted',
+	'safety_account_review',
+	'safety_reply_only',
+	'safety_new_conversations_paused',
+]);
+
+// A messaging restriction needs a change of state, even when the provider
+// sends a short Retry-After. Never surface a provider-supplied message.
+function restriction(body: string) {
+	let code: unknown;
+	let decoded = body;
+	try {
+		const payload: unknown = JSON.parse(body);
+		decoded = JSON.stringify(payload);
+		if (payload && typeof payload === 'object') {
+			const error = 'error' in payload ? payload.error : undefined;
+			code =
+				error && typeof error === 'object' && 'code' in error
+					? error.code
+					: 'code' in payload
+						? payload.code
+						: error;
+		}
+	} catch {
+		// A proxy may return a plain text error.
+		code = body.trim();
+	}
+	if (typeof code === 'string' && /^(conversation_|safety_)/i.test(code)) {
+		return messagingCodes.has(code) ? code : 'Messaging restricted';
+	}
+	if (
+		/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota|insufficient[ _-]?credits/i.test(
+			decoded,
+		)
+	) {
+		return 'Rate limit or quota exceeded';
+	}
+	return undefined;
+}
 // Only the endpoint schema can establish the shape of untrusted vendor JSON.
 async function read(response: Response): Promise<unknown> {
 	const reader = response.body?.getReader();
@@ -127,21 +171,24 @@ export async function send(
 			: NaN;
 		const retryAfter = Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
-		// Only inspect complete, bounded error bodies. Never retry an exhausted quota.
+		const blocked =
+			(response.status === 429 || response.status === 403) &&
+			typeof body === 'string'
+				? restriction(body)
+				: undefined;
+		// Retry only a complete throttle response without a messaging or quota block.
 		if (
 			response.status === 429 &&
 			attempt < 3 &&
 			wait <= remainingWait &&
 			typeof body === 'string' &&
-			!/daily|monthly|per[ _-]?(?:day|month)|(?:day|month)[ _-]?(?:limit|quota)|quota|insufficient[ _-]?credits/i.test(
-				body,
-			)
+			!blocked
 		) {
 			remainingWait -= wait;
 			await new Promise((resolve) => setTimeout(resolve, wait));
 			continue;
 		}
-		const reason = diagnosis(response.status);
+		const reason = blocked ?? diagnosis(response.status);
 		throw new ApiError(
 			{ method, url: path },
 			{

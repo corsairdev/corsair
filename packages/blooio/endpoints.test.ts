@@ -140,18 +140,27 @@ it('rejects empty and malformed successful responses', async () => {
 	}
 });
 it('bounds diagnostics and hides transport exceptions', async () => {
-	const wire = jest
+	const cancel = jest.fn();
+	const stream = new ReadableStream<Uint8Array>({
+		start(controller) {
+			controller.enqueue(new Uint8Array(16384));
+			controller.enqueue(new Uint8Array(1));
+			controller.enqueue(new Uint8Array(32));
+			controller.close();
+		},
+		cancel,
+	});
+	jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error(key))
-		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+		.mockResolvedValueOnce(new Response(stream, { status: 400 }));
 	await expect(api.channels.list({ limit: 10 })).rejects.toThrow(
 		'connection failed',
 	);
-	const start = performance.now();
 	await expect(api.channels.list({ limit: 10 })).rejects.toThrow(
 		'Invalid request',
 	);
-	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+	expect(cancel).toHaveBeenCalledTimes(1);
 });
 it('does not follow a redirect carrying account credentials', async () => {
 	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -369,4 +378,122 @@ it('keeps area code matching information for available numbers', async () => {
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(available));
 	expect(await api.channels.listAvailableBlooioNumbers({})).toEqual(available);
+});
+
+it.each([true, false])(
+	'handles unrecognized webhook metadata with storage opt-in %s',
+	async (replaceSigningSecret) => {
+		const { db, cleanup } = createTestDatabase();
+		try {
+			await createIntegrationAndAccount(db, 'blooio');
+			const account = createCorsair({
+				database: db,
+				kek: Buffer.alloc(32, 2).toString('base64'),
+				plugins: [blooio({ permissions: { mode: 'open' } })],
+			}).blooio;
+			await account.keys.issue_new_dek();
+			await account.keys.set_api_key(key);
+			const signing = Buffer.alloc(32, 9).toString('hex');
+			const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+				Response.json({
+					data: {
+						id: 'wh_123',
+						signing_secret: signing,
+						api_version: '2099-11-30',
+					},
+				}),
+			);
+			const error = await account.api.webhooks
+				.create({
+					body: { url: 'https://example.org/hooks' },
+					replaceSigningSecret,
+				})
+				.catch(rejection);
+			expect(String(error)).not.toContain(signing);
+			expect(wire).toHaveBeenCalledTimes(1);
+			if (replaceSigningSecret) {
+				expect(await account.keys.get_webhook_signature()).toBe(signing);
+				expect(String(error)).toMatch(
+					/webhook created.*secret stored.*invalid/i,
+				);
+			} else {
+				expect(await account.keys.get_webhook_signature()).toBeFalsy();
+				expect(String(error)).toMatch(/Invalid .*webhooks.create response/);
+			}
+		} finally {
+			cleanup();
+		}
+	},
+);
+it.each([
+	[429, 'conversation_awaiting_reply'],
+	[429, 'conversation_streak_limit'],
+	[429, 'conversation_inactive_paused'],
+	[429, 'conversation_new_rule'],
+	[429, 'safety_new_conversations_paused'],
+	[403, 'conversation_content_restricted'],
+	[403, 'safety_account_review'],
+	[403, 'safety_reply_only'],
+] as const)(
+	'stops on a %i %s without disclosing vendor text',
+	async (status, code) => {
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () =>
+				Response.json(
+					{ error: { code, message: 'private' } },
+					{ status, headers: { 'Retry-After': '0' } },
+				),
+			);
+		const err = await api.messages
+			.send({ body: { to: '+12025550123', text: 'Hello' } })
+			.catch(rejection);
+		expect(wire).toHaveBeenCalledTimes(1);
+		expect(err).toMatchObject({ status, retryAfter: 0 });
+		expect(String(err)).not.toContain('private');
+		expect(String(err)).toContain(
+			code === 'conversation_new_rule' ? 'Messaging restricted' : code,
+		);
+	},
+);
+it('keeps the cooldown for a blocked conversation', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ code: 'conversation_inactive_paused' },
+				{ status: 429, headers: { 'Retry-After': '300' } },
+			),
+		);
+	const err = await api.channels.list({}).catch(rejection);
+	expect(wire).toHaveBeenCalledTimes(1);
+	expect(err).toMatchObject({ status: 429, retryAfter: 300000 });
+	expect(String(err)).toContain('conversation_inactive_paused');
+});
+it('does not retry escaped quota errors', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response('{"error":{"code":"\\u0071uota"}}', {
+				status: 429,
+				headers: { 'Retry-After': '0' },
+			}),
+	);
+	await expect(api.channels.list({})).rejects.toMatchObject({ status: 429 });
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('rejects invalid reactions and unknown number products before transport', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected call'));
+	await expect(
+		api.chats.addReaction({
+			chatId: 'ch_1',
+			messageId: 'msg_1',
+			body: { reaction: 'love' },
+		}),
+	).rejects.toThrow(/input/);
+	await expect(
+		api.numbers.searchAvailable({ products: 'unknown' }),
+	).rejects.toThrow(/input/);
+	expect(wire).not.toHaveBeenCalled();
 });
