@@ -8,8 +8,11 @@ type LogFields = Record<string, string | number | boolean | undefined>;
 
 /**
  * Validates input, calls Lovable, validates the response, then logs ids and
- * counts. Request bodies and response payloads are not logged. Project names,
- * emails, and embed URLs stay out of the event.
+ * counts. `rawInput` is `unknown` because it is what the caller passed and is
+ * parsed here first; `shape` sees the unparsed response, which the output
+ * schema checks right after. Request bodies and response payloads are not
+ * logged: project names, emails, PII quotes, and embed URLs stay out of the
+ * event.
  */
 export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 	ctx: LovableContext,

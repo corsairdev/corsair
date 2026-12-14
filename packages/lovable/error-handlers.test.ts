@@ -1,6 +1,7 @@
 import type { ErrorContext } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { ZodError } from 'zod';
-import { LovableAPIError } from './client';
+import { LovableAPIError, LovableNetworkError } from './client';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { lovable } from './index';
 
@@ -14,7 +15,7 @@ function context(error: Error): ErrorContext {
 }
 
 function apiError(
-	status: number | undefined,
+	status: number,
 	code: string | undefined,
 	method: 'GET' | 'POST' | 'PATCH' | 'DELETE' = 'GET',
 ) {
@@ -79,7 +80,14 @@ describe('Lovable error handlers', () => {
 
 	it('retries a GET 5xx or network error and not a POST 5xx', async () => {
 		const read = apiError(503, 'request_timeout', 'GET');
-		const network = new LovableAPIError('socket hang up', { method: 'GET' });
+		const network = new LovableNetworkError('socket hang up', {
+			cause: new Error('socket hang up'),
+			method: 'GET',
+		});
+		const networkWrite = new LovableNetworkError('socket hang up', {
+			cause: new Error('socket hang up'),
+			method: 'POST',
+		});
 		const write = apiError(503, 'request_timeout', 'POST');
 		expect(errorHandlers.SERVER_ERROR?.match(read, context(read))).toBe(true);
 		expect(errorHandlers.SERVER_ERROR?.match(network, context(network))).toBe(
@@ -88,9 +96,36 @@ describe('Lovable error handlers', () => {
 		expect(errorHandlers.SERVER_ERROR?.match(write, context(write))).toBe(
 			false,
 		);
+		expect(
+			errorHandlers.SERVER_ERROR?.match(networkWrite, context(networkWrite)),
+		).toBe(false);
 		await expect(
 			errorHandlers.SERVER_ERROR?.handler(read, context(read)),
 		).resolves.toMatchObject({ maxRetries: 2 });
+	});
+
+	it('keeps core ApiError identity so status-based handlers still match', () => {
+		const error = apiError(429, 'rate_limited');
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.name).toBe('ApiError');
+		expect(error.isRateLimitError()).toBe(true);
+		const plainCoreError = new ApiError(
+			{ method: 'GET', url: '/v1/token' },
+			{
+				url: '/v1/token',
+				ok: false,
+				status: 403,
+				statusText: 'Forbidden',
+				body: null,
+			},
+			'forbidden',
+		);
+		expect(
+			errorHandlers.PERMISSION_ERROR?.match(
+				plainCoreError,
+				context(plainCoreError),
+			),
+		).toBe(true);
 	});
 
 	it('lets a caller replace a builtin and keeps DEFAULT last', () => {

@@ -58,7 +58,10 @@ export type LovableRequest = {
 	method: LovableHttpMethod;
 	path: string;
 	query?: LovableQuery;
-	/** Validated JSON body. */
+	/**
+	 * JSON body, already validated by the operation's zod schema. `unknown`
+	 * because each operation sends its own shape and this only serializes it.
+	 */
 	body?: unknown;
 };
 
@@ -81,12 +84,16 @@ export async function readStoredKey(
 	}
 }
 
-export class LovableAPIError extends Error {
-	readonly status?: number;
+/**
+ * A failed HTTP call. It is core's `ApiError` (R8: core and the handlers read
+ * `status` and `retryAfter` from it, and core's management API matches the
+ * `ApiError` name), rebuilt so the request body, the query, and any echo of
+ * the key in the response body are dropped. Project names, member searches,
+ * and audience targets travel in those fields.
+ */
+export class LovableAPIError extends ApiError {
 	/** Body `type`, such as `unauthorized` or `payment_required`. */
 	readonly code?: string;
-	/** Milliseconds from `Retry-After`, when Lovable sent one. */
-	readonly retryAfter?: number;
 	readonly method?: LovableHttpMethod;
 	readonly requestId?: string;
 	readonly fieldErrors?: LovableFieldError[];
@@ -94,20 +101,35 @@ export class LovableAPIError extends Error {
 	constructor(
 		message: string,
 		options: {
-			cause?: Error;
-			status?: number;
+			status: number;
+			statusText?: string;
+			/** Request path, without the query. */
+			path?: string;
+			// unknown: an error body is Lovable's problem JSON, text from a proxy,
+			// or nothing; it is only redacted and kept, never read field by field.
+			body?: unknown;
 			code?: string;
+			/** Milliseconds from `Retry-After`, when Lovable sent one. */
 			retryAfter?: number;
 			method?: LovableHttpMethod;
 			requestId?: string;
 			fieldErrors?: LovableFieldError[];
-		} = {},
+		},
 	) {
-		super(message, options.cause ? { cause: options.cause } : undefined);
-		this.name = 'LovableAPIError';
-		this.status = options.status;
+		const url = `${LOVABLE_API_BASE}${options.path ?? ''}`;
+		super(
+			{ method: options.method ?? 'GET', url },
+			{
+				url,
+				ok: false,
+				status: options.status,
+				statusText: options.statusText ?? '',
+				body: options.body,
+			},
+			message,
+			{ retryAfter: options.retryAfter },
+		);
 		this.code = options.code;
-		this.retryAfter = options.retryAfter;
 		this.method = options.method;
 		this.requestId = options.requestId;
 		this.fieldErrors = options.fieldErrors;
@@ -125,6 +147,25 @@ export class LovableAPIError extends Error {
 	}
 }
 
+/**
+ * The request never got an HTTP answer: a timeout, a reset, or a DNS failure.
+ * The message has the key removed. `method` decides whether a retry is safe.
+ */
+export class LovableNetworkError extends Error {
+	readonly method: LovableHttpMethod;
+
+	constructor(
+		message: string,
+		options: { cause: Error; method: LovableHttpMethod },
+	) {
+		super(message, { cause: options.cause });
+		this.name = 'LovableNetworkError';
+		this.method = options.method;
+	}
+}
+
+// Record<string, unknown>: error bodies are untrusted JSON, read field by
+// field with type checks below.
 function readString(
 	record: Record<string, unknown> | null,
 	key: string,
@@ -157,8 +198,22 @@ function redact(text: string, secret: string): string {
 	return text.split(secret).join('[redacted]');
 }
 
+// unknown: the body is whatever Lovable or a proxy sent; JSON values are
+// copied with the key removed, anything else is dropped.
+function redactBody(body: unknown, secret: string): unknown {
+	if (body === undefined || body === null) return body;
+	try {
+		const text = JSON.stringify(body);
+		if (text === undefined) return undefined;
+		return JSON.parse(redact(text, secret));
+	} catch {
+		return undefined;
+	}
+}
+
 function describeLovableError(
 	status: number | undefined,
+	// unknown: core's ApiError types the body as `any`; asRecord narrows it.
 	body: unknown,
 	fallback: string,
 	secret: string,
@@ -200,11 +255,22 @@ function describeLovableError(
 	};
 }
 
-/** Encodes one path segment so `/` and `..` cannot change the route. */
+/**
+ * Encodes one path segment so `/` cannot change the route. `.` and `..` stay
+ * dots after encoding and a URL parser would collapse them, so they are
+ * refused (the input schemas reject them first).
+ */
 export function segment(value: string): string {
+	if (value === '.' || value === '..') {
+		throw new Error('A Lovable id cannot be "." or ".."');
+	}
 	return encodeURIComponent(value);
 }
 
+/**
+ * Sends one call and returns the parsed JSON. The result is `unknown` on
+ * purpose: every caller passes it through its operation's output schema.
+ */
 export async function makeLovableRequest(
 	apiKey: string,
 	{ method, path, query, body }: LovableRequest,
@@ -228,6 +294,9 @@ export async function makeLovableRequest(
 		query,
 		body,
 		mediaType: body === undefined ? undefined : 'application/json',
+		// A 2xx that is not JSON fails instead of reaching the delete and
+		// unpublish shapers as success. An empty 204 is still allowed.
+		requireJsonResponse: true,
 	};
 
 	try {
@@ -244,6 +313,9 @@ export async function makeLovableRequest(
 			);
 			throw new LovableAPIError(described.message, {
 				status: error.status,
+				statusText: error.statusText,
+				path,
+				body: redactBody(error.body, apiKey),
 				code: described.code,
 				retryAfter: error.retryAfter,
 				method,
@@ -251,12 +323,13 @@ export async function makeLovableRequest(
 				fieldErrors: described.fieldErrors,
 			});
 		}
-		if (error instanceof Error || error instanceof DOMException) {
-			const message = redact(error.message, apiKey);
-			const cause = new Error(message);
-			cause.name = error.name;
-			throw new LovableAPIError(message, { cause, method });
-		}
-		throw new LovableAPIError('Unknown Lovable error', { method });
+		const original =
+			error instanceof Error || error instanceof DOMException
+				? error
+				: new Error('Unknown Lovable error');
+		const message = redact(original.message, apiKey);
+		const cause = new Error(message);
+		cause.name = original.name;
+		throw new LovableNetworkError(message, { cause, method });
 	}
 }

@@ -1,9 +1,12 @@
 import { inspect } from 'node:util';
+import { ApiError } from 'corsair/http';
 import {
 	LOVABLE_API_BASE,
 	LOVABLE_API_VERSION,
 	LovableAPIError,
+	LovableNetworkError,
 	makeLovableRequest,
+	segment,
 } from './client';
 import { API_KEY, errorBody } from './test-fixtures';
 
@@ -95,7 +98,9 @@ describe('Lovable HTTP client', () => {
 			path: '/v1/workspaces',
 		}).catch((caught: unknown) => caught);
 		expect(error).toBeInstanceOf(LovableAPIError);
+		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({
+			name: 'ApiError',
 			status: 402,
 			code: 'payment_required',
 			method: 'GET',
@@ -108,6 +113,9 @@ describe('Lovable HTTP client', () => {
 		expect(lovableError.message).not.toContain(API_KEY);
 		expect(lovableError.message).toContain('required_plan=business');
 		expect(inspect(lovableError)).not.toContain(API_KEY);
+		expect(JSON.stringify(lovableError.body)).not.toContain(API_KEY);
+		expect(lovableError.body).toMatchObject({ type: 'payment_required' });
+		expect(lovableError.url).toBe(`${LOVABLE_API_BASE}/v1/workspaces`);
 		expect(lovableError.cause).toBeUndefined();
 	});
 
@@ -147,12 +155,58 @@ describe('Lovable HTTP client', () => {
 			method: 'GET',
 			path: '/v1/workspaces',
 		}).catch((caught: unknown) => caught);
-		expect(error).toBeInstanceOf(LovableAPIError);
-		const lovableError = error as LovableAPIError;
-		expect(lovableError.status).toBeUndefined();
+		expect(error).toBeInstanceOf(LovableNetworkError);
+		expect(error).not.toBeInstanceOf(ApiError);
+		const lovableError = error as LovableNetworkError;
 		expect(lovableError.method).toBe('GET');
 		expect(lovableError.message).not.toContain(API_KEY);
 		expect(lovableError.cause).toBeInstanceOf(Error);
 		expect(inspect(lovableError)).not.toContain(API_KEY);
+	});
+
+	it('keeps the request body and query off the error', async () => {
+		fetchMock.mockResolvedValueOnce(
+			jsonResponse(errorBody(400, 'invalid_request'), 400),
+		);
+		const error = (await makeLovableRequest(API_KEY, {
+			method: 'GET',
+			path: '/v1/workspaces/ws_1/members',
+			query: { query: 'jane.cooper@acme.com' },
+		}).catch((caught: unknown) => caught)) as LovableAPIError;
+		expect(error.request).toEqual({
+			method: 'GET',
+			url: `${LOVABLE_API_BASE}/v1/workspaces/ws_1/members`,
+		});
+		expect(inspect(error)).not.toContain('jane.cooper');
+	});
+
+	it('fails a 2xx that is not JSON and still accepts an empty 204', async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response('<html>gateway</html>', {
+				status: 200,
+				headers: { 'content-type': 'text/html' },
+			}),
+		);
+		await expect(
+			makeLovableRequest(API_KEY, {
+				method: 'DELETE',
+				path: '/v1/projects/prj_1',
+			}),
+		).rejects.toThrow(/valid JSON/);
+
+		fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		await expect(
+			makeLovableRequest(API_KEY, {
+				method: 'DELETE',
+				path: '/v1/projects/prj_1',
+			}),
+		).resolves.toBeUndefined();
+	});
+
+	it('refuses dot segments that a URL parser would collapse', () => {
+		expect(() => segment('..')).toThrow();
+		expect(() => segment('.')).toThrow();
+		expect(segment('prj/a b')).toBe('prj%2Fa%20b');
+		expect(segment('...')).toBe('...');
 	});
 });

@@ -1,8 +1,9 @@
 import type { CorsairErrorHandler } from 'corsair/core';
-import { LovableAPIError } from './client';
+import { ApiError } from 'corsair/http';
+import { LovableAPIError, LovableNetworkError } from './client';
 
 function statusOf(error: Error): number | undefined {
-	return error instanceof LovableAPIError ? error.status : undefined;
+	return error instanceof ApiError ? error.status : undefined;
 }
 
 function codeOf(error: Error): string | undefined {
@@ -84,11 +85,12 @@ export const errorHandlers: CorsairErrorHandler = {
 	},
 	SERVER_ERROR: {
 		match: (error: Error) => {
-			if (!(error instanceof LovableAPIError) || error.method !== 'GET') {
-				return false;
-			}
-			const status = error.status ?? 0;
-			return error.status === undefined || status >= 500;
+			if (error instanceof LovableNetworkError) return error.method === 'GET';
+			return (
+				error instanceof LovableAPIError &&
+				error.method === 'GET' &&
+				error.status >= 500
+			);
 		},
 		handler: async () => ({
 			maxRetries: 2,
