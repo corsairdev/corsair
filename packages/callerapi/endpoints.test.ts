@@ -182,4 +182,75 @@ describe('callerapi endpoints', () => {
 		expect(api.body).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain('test-key');
 	});
+	it('keeps the phone number out of lookup errors', async () => {
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{
+					method: 'GET',
+					url: 'https://api.callerapi.com/api/lookup/%2B18883578668?hlr=false',
+				},
+				{
+					url: 'https://api.callerapi.com/api/lookup/%2B18883578668',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: undefined,
+				},
+				'nope',
+			),
+		);
+		const error = await calls()
+			.phones.lookup(ctx(), { phone: '+18883578668' })
+			.then(
+				() => {
+					throw new Error('expected an api error');
+				},
+				(caught: unknown) => caught,
+			);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).request.url).toBe(
+			'https://api.callerapi.com/api/lookup/{phone}',
+		);
+		expect(JSON.stringify(error)).not.toContain('18883578668');
+	});
+
+	it('rejects a lookup body without data', async () => {
+		mockRequest.mockResolvedValue(undefined);
+		await expect(
+			calls().phones.lookup(ctx(), { phone: '+18883578668' }),
+		).rejects.toThrow('unexpected response');
+	});
+
+	it('rejects a subscription list with a malformed row', async () => {
+		mockRequest.mockResolvedValue({ status: 'success', data: [{ id: 7 }] });
+		await expect(calls().reports.list(ctx(), {})).rejects.toThrow(
+			'unexpected response',
+		);
+	});
+
+	it('keeps an empty subscription list', async () => {
+		mockRequest.mockResolvedValue({ status: 'success', data: [] });
+		await expect(calls().reports.list(ctx(), {})).resolves.toEqual({
+			subscriptions: [],
+		});
+	});
+
+	it('does not report success for a non-success write body', async () => {
+		mockRequest.mockResolvedValue('<html>gateway</html>');
+		await expect(
+			calls().reports.subscribe(ctx(), {
+				url: 'https://example.com/hooks/complaints',
+			}),
+		).rejects.toThrow('unexpected response');
+		mockRequest.mockResolvedValue({ status: 'error', message: 'nope' });
+		await expect(calls().reports.dispatch(ctx(), {})).rejects.toThrow(
+			'unexpected response',
+		);
+	});
+
+	it('marks report sends destructive', () => {
+		const meta = callerapi().endpointMeta;
+		expect(meta?.['reports.dispatch']?.riskLevel).toBe('destructive');
+		expect(meta?.['reports.test']?.riskLevel).toBe('destructive');
+	});
 });

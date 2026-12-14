@@ -79,8 +79,8 @@ export const callerapiEndpointMeta = {
 	'reports.unsubscribe': destructive(
 		'Remove a daily spam report webhook subscription',
 	),
-	'reports.dispatch': write('Dispatch todays spam report webhooks'),
-	'reports.test': write('Send a sample complaint list to an HTTPS URL'),
+	'reports.dispatch': destructive('Dispatch todays spam report webhooks'),
+	'reports.test': destructive('Send a sample complaint list to an HTTPS URL'),
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof callerapiEndpointsNested
 >;
@@ -132,7 +132,10 @@ export function callerapi<const T extends CallerapiPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: CallerapiKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
+			// A selected account must use its own stored key, never the configured default.
+			if (!ctx.hasExplicitAccount && options.key?.trim()) {
+				return options.key.trim();
+			}
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
 			throw new AuthMissingError('callerapi', 'api_key');

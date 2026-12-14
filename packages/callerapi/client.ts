@@ -85,7 +85,11 @@ export async function callerRequest<T>(args: {
 }
 
 function withoutSecrets(error: ApiError, key: string): ApiError {
-	const url = (error.request.url.split('?')[0] ?? '').split(key).join('');
+	const url = (error.request.url.split('?')[0] ?? '')
+		.split(key)
+		.join('')
+		// The looked-up phone number is customer data; keep it out of errors.
+		.replace(/\/api\/lookup\/[^/]+/, '/api/lookup/{phone}');
 	return new ApiError(
 		{ method: error.request.method, url },
 		{
@@ -128,6 +132,28 @@ function record(value: unknown): Record<string, unknown> | undefined {
 		: undefined;
 }
 
+function malformed(): Error {
+	return new Error('CallerAPI returned an unexpected response');
+}
+
+/** Every documented success body is a JSON object with `status: "success"`. */
+export function successBody(body: unknown): Record<string, unknown> {
+	const root = record(body);
+	if (!root || root.status !== 'success') throw malformed();
+	return root;
+}
+
+function optional(
+	row: Record<string, unknown>,
+	field: string,
+	type: 'string' | 'boolean' | 'number',
+): void {
+	const value = row[field];
+	if (value !== undefined && value !== null && typeof value !== type) {
+		throw malformed();
+	}
+}
+
 export function projectLookup(body: unknown): {
 	entity_type?: string;
 	is_spam?: boolean;
@@ -135,9 +161,12 @@ export function projectLookup(body: unknown): {
 	spam_score?: number;
 	business_name?: string;
 } {
-	const root = record(body);
-	const data = record(root?.data) ?? root;
-	if (!data) return {};
+	const data = record(successBody(body).data);
+	if (!data) throw malformed();
+	optional(data, 'entity_type', 'string');
+	optional(data, 'is_spam', 'boolean');
+	optional(data, 'reputation', 'string');
+	optional(data, 'spam_score', 'number');
 	const business = record(data.business_info);
 	const name = business?.business_name;
 	return {
@@ -159,8 +188,8 @@ export function projectAccount(body: unknown): {
 	email?: string;
 	status?: string;
 } {
-	const row = record(body);
-	if (!row) return {};
+	const row = successBody(body);
+	optional(row, 'email', 'string');
 	return {
 		...(typeof row.email === 'string' ? { email: row.email } : {}),
 		...(typeof row.status === 'string' ? { status: row.status } : {}),
@@ -170,12 +199,13 @@ export function projectAccount(body: unknown): {
 export function projectSubscriptions(body: unknown): {
 	subscriptions: { id: string; active?: boolean }[];
 } {
-	const root = record(body);
-	const rows = Array.isArray(root?.data) ? root.data : [];
+	const rows = successBody(body).data;
+	if (!Array.isArray(rows)) throw malformed();
 	return {
 		subscriptions: rows.flatMap((item) => {
 			const row = record(item);
-			if (!row || typeof row.id !== 'string') return [];
+			if (!row || typeof row.id !== 'string') throw malformed();
+			optional(row, 'active', 'boolean');
 			return [
 				{
 					id: row.id,

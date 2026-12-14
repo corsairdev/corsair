@@ -8,6 +8,7 @@ import {
 	projectAccount,
 	projectLookup,
 	projectSubscriptions,
+	successBody,
 } from '../client';
 import {
 	AccountOutput,
@@ -73,12 +74,13 @@ async function withUrl(
 	path: string,
 ) {
 	const input = UrlInput.parse(raw);
-	await callerRequest({
+	const body = await callerRequest<unknown>({
 		method,
 		path,
 		key: ctx.key,
 		body: { url: callerHttpsUrl(input.url) },
 	});
+	successBody(body);
 	return OkOutput.parse({ ok: true });
 }
 
@@ -93,11 +95,12 @@ const dispatch: Endpoint<typeof EmptyInput, typeof OkOutput> = async (
 	raw,
 ) => {
 	EmptyInput.parse(raw);
-	await callerRequest({
+	const body = await callerRequest<unknown>({
 		method: 'POST',
 		path: '/api/webhooks/complaints/dispatch',
 		key: ctx.key,
 	});
+	successBody(body);
 	return OkOutput.parse({ ok: true });
 };
 
