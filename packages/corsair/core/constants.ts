@@ -1138,6 +1138,7 @@ export const BaseProviders = [
 	'redcircle',
 	'reddit',
 	'redditads',
+	'redirectpizza',
 	'reducto',
 	'referralrock',
 	'refiner',
@@ -2670,6 +2671,7 @@ export const ProviderDisplayNames = {
 	redcircle: 'RedCircle API',
 	reddit: 'Reddit',
 	redditads: 'Reddit Ads',
+	redirectpizza: 'redirect.pizza',
 	reducto: 'Reducto',
 	referralrock: 'Referral Rock',
 	refiner: 'Refiner',
@@ -4209,6 +4211,7 @@ export type AllProviders =
 	| 'redcircle'
 	| 'reddit'
 	| 'redditads'
+	| 'redirectpizza'
 	| 'reducto'
 	| 'referralrock'
 	| 'refiner'
