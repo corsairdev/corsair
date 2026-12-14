@@ -896,6 +896,7 @@ export const BaseProviders = [
 	'miro',
 	'missive',
 	'mistralai',
+	'mitti',
 	'mixmax',
 	'mixpanel',
 	'mobbin',
@@ -2419,6 +2420,7 @@ export const ProviderDisplayNames = {
 	miro: 'Miro',
 	missive: 'Missive',
 	mistralai: 'Mistral AI',
+	mitti: 'Mitti',
 	mixmax: 'Mixmax',
 	mixpanel: 'Mixpanel',
 	mobbin: 'Mobbin',
@@ -3949,6 +3951,7 @@ export type AllProviders =
 	| 'miro'
 	| 'missive'
 	| 'mistralai'
+	| 'mitti'
 	| 'mixmax'
 	| 'mixpanel'
 	| 'mobbin'
