@@ -7,10 +7,12 @@ import {
 	oksignKey,
 	oksignName,
 	oksignOk,
+	oksignPdf,
 	oksignRecord,
 	oksignSignerId,
 	oksignUrl,
 } from '../client';
+import { EndpointInputSchemas } from './types';
 
 function text(value: unknown, max = 80): string {
 	return typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -21,7 +23,7 @@ function count(value: unknown): number {
 }
 
 function rows(value: unknown): unknown[] {
-	return Array.isArray(value) ? value.slice(0, 20) : [];
+	return Array.isArray(value) ? value : [];
 }
 
 function idOrEmpty(value: unknown): string {
@@ -45,14 +47,15 @@ async function read(
 
 export const oksignEndpointsNested = {
 	documents: {
-		exists: async (input: { document_id: string }, ctx: OksignContext) => {
+		exists: async (ctx: OksignContext, input: { document_id: string }) => {
 			const body = await oksignCall({
 				key: oksignKey(ctx.key),
 				method: 'GET',
 				path: '/document/exists',
 				headers: { 'x-oksign-docid': oksignDocId(input.document_id) },
 			});
-			const row = oksignRecord(body) ?? {};
+			const row = oksignRecord(body);
+			if (!row) throw new Error('OKSign response is invalid');
 			if (row.status === 'FAILED') return { exists: false };
 			const reason = oksignRecord(row.reason);
 			const filename = text(reason?.filename, 80);
@@ -76,7 +79,7 @@ export const oksignEndpointsNested = {
 			});
 			return { documents };
 		},
-		remove: async (input: { document_id: string }, ctx: OksignContext) => {
+		remove: async (ctx: OksignContext, input: { document_id: string }) => {
 			oksignOk(
 				await oksignCall({
 					key: oksignKey(ctx.key),
@@ -88,17 +91,17 @@ export const oksignEndpointsNested = {
 			return { ok: true };
 		},
 		upload: async (
-			input: { filename: string; pdf: string },
 			ctx: OksignContext,
+			input: { filename: string; pdf_base64: string },
 		) => {
-			if (!input.pdf.startsWith('%PDF')) throw new Error('pdf is invalid');
+			const parsed = EndpointInputSchemas['documents.upload'].parse(input);
 			const row = oksignOk(
 				await oksignCall({
 					key: oksignKey(ctx.key),
 					method: 'POST',
 					path: '/document/upload',
-					headers: { 'x-oksign-filename': input.filename },
-					body: input.pdf,
+					headers: { 'x-oksign-filename': parsed.filename },
+					body: oksignPdf(parsed.pdf_base64),
 					mediaType: 'application/pdf',
 				}),
 			);
@@ -106,7 +109,7 @@ export const oksignEndpointsNested = {
 			if (!id) throw new Error('OKSign request failed');
 			return { id };
 		},
-		linked: async (input: { document_id: string }, ctx: OksignContext) => {
+		linked: async (ctx: OksignContext, input: { document_id: string }) => {
 			const row = await read(ctx, '/linkedlist/retrieve', {
 				'x-oksign-docid': oksignDocId(input.document_id),
 			});
@@ -121,8 +124,8 @@ export const oksignEndpointsNested = {
 	},
 	forms: {
 		upload: async (
-			input: { document_id: string; field_name: string },
 			ctx: OksignContext,
+			input: { document_id: string; field_name: string },
 		) => {
 			oksignOk(
 				await oksignCall({
@@ -153,13 +156,13 @@ export const oksignEndpointsNested = {
 	},
 	notifications: {
 		upload: async (
+			ctx: OksignContext,
 			input: {
 				document_id: string;
 				signer_id: string;
 				subject: string;
 				body: string;
 			},
-			ctx: OksignContext,
 		) => {
 			oksignOk(
 				await oksignCall({
@@ -186,8 +189,8 @@ export const oksignEndpointsNested = {
 	},
 	sessions: {
 		create: async (
-			input: { document_id: string; return_url?: string },
 			ctx: OksignContext,
+			input: { document_id: string; return_url?: string },
 		) => {
 			const row = oksignOk(
 				await oksignCall({
@@ -209,7 +212,7 @@ export const oksignEndpointsNested = {
 		},
 	},
 	briefcases: {
-		retrieve: async (input: { document_id: string }, ctx: OksignContext) => {
+		retrieve: async (ctx: OksignContext, input: { document_id: string }) => {
 			const row = await read(ctx, '/briefcase/retrieve', {
 				'x-oksign-docid': oksignDocId(input.document_id),
 			});
@@ -222,7 +225,7 @@ export const oksignEndpointsNested = {
 				}),
 			};
 		},
-		remove: async (input: { document_id: string }, ctx: OksignContext) => {
+		remove: async (ctx: OksignContext, input: { document_id: string }) => {
 			oksignOk(
 				await oksignCall({
 					key: oksignKey(ctx.key),
@@ -235,7 +238,7 @@ export const oksignEndpointsNested = {
 		},
 	},
 	signexpress: {
-		remove: async (input: { token: string }, ctx: OksignContext) => {
+		remove: async (ctx: OksignContext, input: { token: string }) => {
 			oksignOk(
 				await oksignCall({
 					key: oksignKey(ctx.key),
@@ -272,8 +275,8 @@ export const oksignEndpointsNested = {
 			};
 		},
 		upload: async (
-			input: { name: string; email: string },
 			ctx: OksignContext,
+			input: { name: string; email: string },
 		) => {
 			const row = oksignOk(
 				await oksignCall({
@@ -289,8 +292,8 @@ export const oksignEndpointsNested = {
 			return { count: count(row.reason) };
 		},
 		remove: async (
-			input: { name: string; email: string },
 			ctx: OksignContext,
+			input: { name: string; email: string },
 		) => {
 			const row = oksignOk(
 				await oksignCall({
@@ -327,8 +330,8 @@ export const oksignEndpointsNested = {
 	},
 	tokens: {
 		update: async (
-			input: { callback_url: string; return_url: string; webhook_url: string },
 			ctx: OksignContext,
+			input: { callback_url: string; return_url: string; webhook_url: string },
 		) => {
 			oksignOk(
 				await oksignCall({

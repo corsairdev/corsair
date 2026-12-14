@@ -16,7 +16,11 @@ export const EndpointInputSchemas = {
 	'documents.remove': z.object({ document_id: doc }),
 	'documents.upload': z.object({
 		filename: z.string().regex(/^[A-Za-z0-9._-]{1,60}\.pdf$/),
-		pdf: z.string().min(20).max(8000),
+		pdf_base64: z
+			.string()
+			.min(8)
+			.max(16777216)
+			.describe('The PDF file, base64 encoded (at most 12 MB decoded).'),
 	}),
 	'documents.linked': z.object({ document_id: doc }),
 	'forms.upload': z.object({

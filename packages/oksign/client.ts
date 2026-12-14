@@ -69,6 +69,25 @@ export function oksignUrl(value: string): string {
 	return value;
 }
 
+const MAX_PDF_BYTES = 12582912;
+
+/** Decodes base64 PDF content into a binary body so bytes above 0x7f survive. */
+export function oksignPdf(base64: string): Blob {
+	const compact = base64.replace(/\s+/g, '');
+	if (!/^[A-Za-z0-9+/]+={0,2}$/.test(compact) || compact.length % 4 !== 0) {
+		throw new Error('pdf is invalid');
+	}
+	const binary = atob(compact);
+	if (!binary.startsWith('%PDF') || binary.length > MAX_PDF_BYTES) {
+		throw new Error('pdf is invalid');
+	}
+	const bytes = new Uint8Array(binary.length);
+	for (let index = 0; index < binary.length; index += 1) {
+		bytes[index] = binary.charCodeAt(index);
+	}
+	return new Blob([bytes], { type: 'application/pdf' });
+}
+
 export function oksignConfig(
 	key: string,
 	extra: Record<string, string> = {},
@@ -123,6 +142,12 @@ export async function oksignCall(args: {
 				body: undefined,
 			},
 			`OKSign HTTP ${error.status}`,
+			{
+				retryAfter: error.retryAfter,
+				rateLimitReset: error.rateLimitReset,
+				rateLimitRemaining: error.rateLimitRemaining,
+				rateLimitLimit: error.rateLimitLimit,
+			},
 		);
 	}
 }
@@ -136,7 +161,8 @@ export function oksignRecord(
 }
 
 export function oksignOk(value: unknown): Record<string, unknown> {
-	const row = oksignRecord(value) ?? {};
+	const row = oksignRecord(value);
+	if (!row) throw new Error('OKSign response is invalid');
 	if (row.status === 'FAILED') throw new Error('OKSign request failed');
 	return row;
 }

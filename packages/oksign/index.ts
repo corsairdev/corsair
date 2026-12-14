@@ -88,7 +88,7 @@ export const oksignEndpointMeta = {
 	'documents.upload': write('Upload a PDF document'),
 	'documents.linked': read('Read the linked source and signed document ids'),
 	'forms.upload': write('Upload a form descriptor for a document'),
-	'notifications.upload': write('Send a signing notification'),
+	'notifications.upload': gone('Send a signing notification'),
 	'sessions.create': write('Create an editor session'),
 	'briefcases.retrieve': read('Read a briefcase'),
 	'briefcases.remove': gone('Remove a briefcase'),
@@ -145,9 +145,13 @@ export function oksign<const T extends OksignPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: OksignKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
+			const fallback =
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false;
+			if (fallback && options.key?.trim()) return options.key.trim();
 			throw new AuthMissingError('oksign', 'api_key');
 		},
 	} satisfies InternalOksignPlugin;
