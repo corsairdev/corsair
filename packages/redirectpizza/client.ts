@@ -14,8 +14,8 @@ function diagnosis(status: number) {
 	};
 	return reasons[status] ?? 'Unexpected HTTP response';
 }
-// Only the endpoint schema can establish the shape of untrusted vendor JSON.
-async function read(response: Response): Promise<unknown> {
+// Keep transport errors distinct from invalid JSON and preserve provider error statuses.
+async function readText(response: Response): Promise<string | undefined> {
 	const reader = response.body?.getReader();
 	if (!reader) return response.ok ? undefined : '';
 	const chunks: Uint8Array[] = [];
@@ -31,24 +31,40 @@ async function read(response: Response): Promise<unknown> {
 		}
 		chunks.push(value);
 	}
-	const text = Buffer.concat(chunks).toString('utf8');
-	return response.ok
-		? JSON.parse(
-				text,
-				(field: string, value: unknown, context?: { source?: string }) => {
-					// Raw hit IDs can exceed Number.MAX_SAFE_INTEGER. Preserve their decimal spelling.
-					if (
-						field === 'id' &&
-						typeof value === 'number' &&
-						!Number.isSafeInteger(value) &&
-						context?.source &&
-						/^\d+$/.test(context.source)
-					)
-						return context.source;
-					return value;
-				},
-			)
-		: text;
+
+	return Buffer.concat(chunks).toString('utf8');
+}
+// Each operation has a different response schema. Only its parser can narrow the JSON.
+async function read(response: Response): Promise<unknown> {
+	let text: string | undefined;
+	try {
+		text = await readText(response);
+	} catch {
+		if (response.ok)
+			throw new Error('RedirectPizza connection failed or timed out');
+		return;
+	}
+	if (!response.ok || text === undefined) return text;
+	try {
+		return JSON.parse(
+			text,
+			// A JSON reviver visits every scalar, array and object before schema validation.
+			(field: string, value: unknown, context?: { source?: string }) => {
+				// Raw hit IDs can exceed Number.MAX_SAFE_INTEGER. Preserve their decimal spelling.
+				if (
+					field === 'id' &&
+					typeof value === 'number' &&
+					!Number.isSafeInteger(value) &&
+					context?.source &&
+					/^\d+$/.test(context.source)
+				)
+					return context.source;
+				return value;
+			},
+		);
+	} catch {
+		throw new Error('Invalid RedirectPizza response');
+	}
 }
 type KeyScope = {
 	tenantId: string;
@@ -117,7 +133,7 @@ export async function send(
 			throw new Error('RedirectPizza connection failed or timed out');
 		}
 		if (response.status === 204) return { status: 204 };
-		const body = await read(response).catch(() => undefined);
+		const body = await read(response);
 		if (response.ok) return body;
 		const retry = response.headers.get('Retry-After');
 		const delay = retry

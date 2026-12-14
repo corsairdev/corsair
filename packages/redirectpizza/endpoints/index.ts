@@ -4,6 +4,7 @@ import { send } from '../client';
 import type { RedirectPizzaContext } from '../index';
 
 function operation<
+	// The generic constraint covers unrelated input shapes. The caller keeps each exact schema.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -24,6 +25,7 @@ function operation<
 		if (!result.success)
 			throw new Error('Invalid RedirectPizza ' + id + ' input');
 		const params: Record<string, string> = {};
+		// The parsed JSON fields vary by operation and can include nested arrays and objects.
 		const fields: Record<string, unknown> = {};
 		for (const [field, value] of Object.entries(result.data)) {
 			if (value === undefined) continue;
