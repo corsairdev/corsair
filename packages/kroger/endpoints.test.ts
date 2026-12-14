@@ -181,7 +181,10 @@ it('accepts the lettered eight-character store IDs Kroger returns', async () => 
 	expect(fetchMock.mock.calls[0]?.[0]).toBe(
 		'https://api.kroger.com/v1/locations/542FC200',
 	);
-	await expect(api.locations.get({ locationId: '../12345' })).rejects.toThrow();
+	await expect(api.locations.get({ locationId: '../12345' })).rejects.toThrow(
+		'locationId (invalid_format)',
+	);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 it('uses the published product pagination example and follows the next page', async () => {
