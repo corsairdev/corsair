@@ -4494,7 +4494,11 @@ it('permits a rules-only template check in readonly mode', async () => {
 it.each(['templates.create', 'transactional.createEmail'] as const)(
 	'checks content sources for %s',
 	(path) => {
-		const valid = (body: Record<string, unknown>) =>
+		const valid = (body: {
+			html?: string;
+			subject?: string;
+			prompt?: string;
+		}) =>
 			sequenzyEndpointInputSchemas[path].safeParse({
 				body: { name: 'Order', ...body },
 			}).success;
@@ -4510,7 +4514,11 @@ it.each([
 	'subscribers.bulkAddSubscriberTags',
 	'subscribers.bulkRemoveSubscriberTags',
 ] as const)('requires 1 to 500 targets for %s', (path) => {
-	const valid = (body: Record<string, unknown>) =>
+	const valid = (body: {
+		emails?: string[];
+		subscriberIds?: string[];
+		externalIds?: string[];
+	}) =>
 		sequenzyEndpointInputSchemas[path].safeParse({
 			body: { tags: ['example'], ...body },
 		}).success;

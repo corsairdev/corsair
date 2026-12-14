@@ -3455,7 +3455,9 @@ function hasSubscriber({
 }) {
 	return Boolean(email || externalId?.trim());
 }
-function hasSingleContentSource({
+// Templates and transactional emails validate their own block schemas. This
+// shared check only needs to know whether a block array was supplied.
+function hasSingleContentSource<Block>({
 	subject,
 	html,
 	prompt,
@@ -3464,7 +3466,7 @@ function hasSingleContentSource({
 	subject?: string;
 	html?: string;
 	prompt?: string;
-	blocks?: unknown[];
+	blocks?: Block[];
 }) {
 	const sources = [html, prompt, blocks].filter((v) => v !== undefined);
 	return (
