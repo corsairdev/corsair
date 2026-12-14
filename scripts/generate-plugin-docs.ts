@@ -60,7 +60,13 @@ import {
 	navInsertIndex,
 	placePluginInCategory,
 } from './docs-nav-order.ts';
-import { formatExampleArgs, formatExampleKey, quoted } from './example-args.ts';
+import {
+	formatApiEndpointCallArgs,
+	formatExampleArgs,
+	formatExampleKey,
+	normalizeApiExampleEntry,
+	quoted,
+} from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 
@@ -582,31 +588,6 @@ function normalizeExampleCall(
 	return { path, args, title };
 }
 
-function normalizeApiExampleEntry(raw: unknown): {
-	args?: Record<string, unknown>;
-	call?: string;
-} {
-	if (raw === null || raw === undefined) return {};
-	if (typeof raw !== 'object' || Array.isArray(raw)) return {};
-	const o = raw as Record<string, unknown>;
-	if (typeof o.call === 'string' && o.call.trim()) {
-		return { call: o.call.trim() };
-	}
-	if (o.args && typeof o.args === 'object' && !Array.isArray(o.args)) {
-		return { args: o.args as Record<string, unknown> };
-	}
-	if ('call' in o || 'args' in o) {
-		return { args: {} };
-	}
-	return { args: o };
-}
-
-function formatApiEndpointCallArgs(raw: unknown): string {
-	const { args, call } = normalizeApiExampleEntry(raw);
-	if (call) return call;
-	return formatExampleArgs(args);
-}
-
 function findEndpointByShortPath(
 	api: DocsApiEndpoint[],
 	shortPath: string,
@@ -966,8 +947,10 @@ function formatTenantApiCall(
 	pluginId: string,
 	shortPath: string,
 	args: Record<string, unknown> | undefined,
+	apiExamples: PluginDocsFile['apiExamples'],
 ): string {
-	return `const tenant = corsair.withTenant('acme');\nawait tenant.${pluginId}.api.${shortPath}(${formatExampleArgs(args)});`;
+	const callArgs = formatApiEndpointCallArgs(apiExamples?.[shortPath], args);
+	return `const tenant = corsair.withTenant('acme');\nawait tenant.${pluginId}.api.${shortPath}(${callArgs});`;
 }
 
 function pluginFactorySnippet(
@@ -1163,7 +1146,7 @@ More: [${authTypeHumanLabel(t)}](${authConceptPath(t)})
 
 	const exampleRead = exRead
 		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exRead.shortPath, readArgs)}
+${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExamples)}
 \`\`\`
 `
 		: '_No read-style endpoint inferred; pick any operation from the [API](' +
@@ -1172,7 +1155,7 @@ ${formatTenantApiCall(pluginId, exRead.shortPath, readArgs)}
 
 	const exampleWrite = exWrite
 		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs)}
+${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs, docsConfig.apiExamples)}
 \`\`\`
 `
 		: '_No write-style endpoint inferred; pick any operation from the [API](' +
