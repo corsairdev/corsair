@@ -1,5 +1,5 @@
 import { ApiError, request } from 'corsair/http';
-import { dpd2 } from '.';
+import { getdpd } from '.';
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -13,7 +13,7 @@ function ctx() {
 }
 
 function calls() {
-	const plugin = dpd2({ key: 'shop:secret-pass' });
+	const plugin = getdpd({ key: 'shop:secret-pass' });
 	if (!plugin.endpoints) throw new Error('missing endpoints');
 	return plugin.endpoints;
 }
@@ -29,7 +29,7 @@ beforeEach(() => {
 	mockRequest.mockReset();
 });
 
-describe('dpd2 endpoints', () => {
+describe('getdpd endpoints', () => {
 	it('pings with basic credentials and leaves bearer unset', async () => {
 		mockRequest.mockResolvedValue({ status: 'SUCCESS' });
 		const result = await calls().account.ping(ctx());

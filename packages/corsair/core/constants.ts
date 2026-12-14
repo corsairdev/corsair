@@ -425,7 +425,6 @@ export const BaseProviders = [
 	'doppler',
 	'dopplermarketingautomation',
 	'dovetail',
-	'dpd2',
 	'draftable',
 	'dreamstudio',
 	'dribbble',
@@ -574,6 +573,7 @@ export const BaseProviders = [
 	'geoapify',
 	'geocodio',
 	'geokeo',
+	'getdpd',
 	'getleadsio',
 	'getprospect',
 	'getresponse',
@@ -1951,7 +1951,6 @@ export const ProviderDisplayNames = {
 	doppler: 'Doppler',
 	dopplermarketingautomation: 'Doppler Marketing Automation',
 	dovetail: 'Dovetail',
-	dpd2: 'DPD',
 	draftable: 'Draftable',
 	dreamstudio: 'DreamStudio',
 	dribbble: 'Dribbble',
@@ -2100,6 +2099,7 @@ export const ProviderDisplayNames = {
 	geoapify: 'Geoapify',
 	geocodio: 'Geocodio',
 	geokeo: 'Geokeo',
+	getdpd: 'DPD',
 	getleadsio: 'GetLeads.io',
 	getprospect: 'GetProspect',
 	getresponse: 'GetResponse',
@@ -3484,7 +3484,6 @@ export type AllProviders =
 	| 'doppler'
 	| 'dopplermarketingautomation'
 	| 'dovetail'
-	| 'dpd2'
 	| 'draftable'
 	| 'dreamstudio'
 	| 'dribbble'
@@ -3633,6 +3632,7 @@ export type AllProviders =
 	| 'geoapify'
 	| 'geocodio'
 	| 'geokeo'
+	| 'getdpd'
 	| 'getleadsio'
 	| 'getprospect'
 	| 'getresponse'

@@ -1,4 +1,4 @@
-import type { Dpd2Context } from '..';
+import type { GetDpdContext } from '..';
 import {
 	dpdEmailPrefix,
 	dpdForm,
@@ -13,13 +13,13 @@ import {
 } from '../client';
 import { EndpointInputSchemas, EndpointOutputSchemas } from './types';
 
-function keyOf(ctx: Dpd2Context): string {
+function keyOf(ctx: GetDpdContext): string {
 	return ctx.key;
 }
 
 const handlers = {
 	account: {
-		ping: async (ctx: Dpd2Context) =>
+		ping: async (ctx: GetDpdContext) =>
 			projectPlain(
 				await dpdRequest({
 					method: 'GET',
@@ -30,7 +30,7 @@ const handlers = {
 	},
 	notifications: {
 		verify: async (
-			ctx: Dpd2Context,
+			ctx: GetDpdContext,
 			input: { fields: { key: string; value: string }[] },
 		) =>
 			projectPlain(
@@ -43,7 +43,7 @@ const handlers = {
 			),
 	},
 	storefronts: {
-		list: async (ctx: Dpd2Context, input: { page?: number }) =>
+		list: async (ctx: GetDpdContext, input: { page?: number }) =>
 			projectStorefronts(
 				await dpdRequest({
 					method: 'GET',
@@ -53,7 +53,7 @@ const handlers = {
 					emptyOnNotFound: true,
 				}),
 			),
-		get: async (ctx: Dpd2Context, input: { storefront_id: string }) =>
+		get: async (ctx: GetDpdContext, input: { storefront_id: string }) =>
 			projectStorefronts(
 				await dpdRequest({
 					method: 'GET',
@@ -63,7 +63,10 @@ const handlers = {
 			),
 	},
 	customers: {
-		list: async (ctx: Dpd2Context, input: { page?: number; email?: string }) =>
+		list: async (
+			ctx: GetDpdContext,
+			input: { page?: number; email?: string },
+		) =>
 			projectCustomers(
 				await dpdRequest({
 					method: 'GET',
@@ -78,7 +81,7 @@ const handlers = {
 			),
 	},
 	purchases: {
-		list: async (ctx: Dpd2Context, input: { page?: number }) =>
+		list: async (ctx: GetDpdContext, input: { page?: number }) =>
 			projectPurchases(
 				await dpdRequest({
 					method: 'GET',
@@ -91,7 +94,7 @@ const handlers = {
 	},
 	subscribers: {
 		list: async (
-			ctx: Dpd2Context,
+			ctx: GetDpdContext,
 			input: { storefront_id: string; page?: number },
 		) =>
 			projectSubscribers(
@@ -104,7 +107,7 @@ const handlers = {
 				}),
 			),
 		verify: async (
-			ctx: Dpd2Context,
+			ctx: GetDpdContext,
 			input: {
 				storefront_id: string;
 				subscriber_id?: string;
@@ -129,7 +132,7 @@ const handlers = {
 	},
 } as const;
 
-type Handler = (ctx: Dpd2Context, input: unknown) => Promise<unknown>;
+type Handler = (ctx: GetDpdContext, input: unknown) => Promise<unknown>;
 
 // Handlers receive the caller's raw input and return a projection of the
 // provider's JSON, so both sides are parsed here against the declared schemas.
@@ -151,4 +154,4 @@ function withSchemas<T extends Record<string, Record<string, unknown>>>(
 	return checked as T;
 }
 
-export const dpd2EndpointsNested = withSchemas(handlers);
+export const getdpdEndpointsNested = withSchemas(handlers);

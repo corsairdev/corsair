@@ -31,7 +31,7 @@ export function dpdCredentials(key: string): DpdCredentials {
 		/[\r\n:]/.test(username) ||
 		/[\r\n]/.test(password)
 	) {
-		throw new AuthMissingError('dpd2', 'api_key');
+		throw new AuthMissingError('getdpd', 'api_key');
 	}
 	return { username, password };
 }

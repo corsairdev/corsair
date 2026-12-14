@@ -12,37 +12,37 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { tryGetStoredKey } from './client';
-import { dpd2EndpointsNested } from './endpoints';
+import { getdpdEndpointsNested } from './endpoints';
 import {
 	EndpointInputSchemas as Inputs,
 	EndpointOutputSchemas as Outputs,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
-import { Dpd2Schema } from './schema';
+import { GetDpdSchema } from './schema';
 
-export type Dpd2PluginOptions = {
+export type GetDpdPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** DPD username and API password, joined as username:password. */
 	key?: string;
-	hooks?: InternalDpd2Plugin['hooks'];
+	hooks?: InternalGetDpdPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
-	permissions?: PluginPermissionsConfig<typeof dpd2EndpointsNested>;
+	permissions?: PluginPermissionsConfig<typeof getdpdEndpointsNested>;
 };
 
-export const dpd2AuthConfig = {
+export const getdpdAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
 
-export type Dpd2Context = CorsairPluginContext<
-	typeof Dpd2Schema,
-	Dpd2PluginOptions,
+export type GetDpdContext = CorsairPluginContext<
+	typeof GetDpdSchema,
+	GetDpdPluginOptions,
 	undefined,
-	typeof dpd2AuthConfig
+	typeof getdpdAuthConfig
 >;
 
-export type Dpd2KeyBuilderContext = KeyBuilderContext<
-	Dpd2PluginOptions,
-	typeof dpd2AuthConfig
+export type GetDpdKeyBuilderContext = KeyBuilderContext<
+	GetDpdPluginOptions,
+	typeof getdpdAuthConfig
 >;
 
 const ids = [
@@ -56,19 +56,19 @@ const ids = [
 	'subscribers.verify',
 ] as const;
 
-export const dpd2EndpointSchemas = Object.fromEntries(
+export const getdpdEndpointSchemas = Object.fromEntries(
 	ids.map((id) => [id, { input: Inputs[id], output: Outputs[id] }]),
 ) as {
 	[P in (typeof ids)[number]]: {
 		input: (typeof Inputs)[P];
 		output: (typeof Outputs)[P];
 	};
-} satisfies RequiredPluginEndpointSchemas<typeof dpd2EndpointsNested>;
+} satisfies RequiredPluginEndpointSchemas<typeof getdpdEndpointsNested>;
 
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
 
-export const dpd2EndpointMeta = {
+export const getdpdEndpointMeta = {
 	'account.ping': read('Check that the DPD API accepts the credentials'),
 	'notifications.verify': read('Verify a DPD purchase notification'),
 	'storefronts.list': read('List DPD storefronts'),
@@ -77,40 +77,41 @@ export const dpd2EndpointMeta = {
 	'purchases.list': read('List DPD purchases'),
 	'subscribers.list': read('List subscribers on a storefront'),
 	'subscribers.verify': read('Read a subscriber status'),
-} as const satisfies RequiredPluginEndpointMeta<typeof dpd2EndpointsNested>;
+} as const satisfies RequiredPluginEndpointMeta<typeof getdpdEndpointsNested>;
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
-export type BaseDpd2Plugin<T extends Dpd2PluginOptions> = CorsairPlugin<
-	'dpd2',
-	typeof Dpd2Schema,
-	typeof dpd2EndpointsNested,
+export type BaseGetDpdPlugin<T extends GetDpdPluginOptions> = CorsairPlugin<
+	'getdpd',
+	typeof GetDpdSchema,
+	typeof getdpdEndpointsNested,
 	{},
 	T,
 	typeof defaultAuthType,
-	typeof dpd2AuthConfig
+	typeof getdpdAuthConfig
 >;
 
-export type InternalDpd2Plugin = BaseDpd2Plugin<Dpd2PluginOptions>;
-export type ExternalDpd2Plugin<T extends Dpd2PluginOptions> = BaseDpd2Plugin<T>;
+export type InternalGetDpdPlugin = BaseGetDpdPlugin<GetDpdPluginOptions>;
+export type ExternalGetDpdPlugin<T extends GetDpdPluginOptions> =
+	BaseGetDpdPlugin<T>;
 
-export function dpd2<const T extends Dpd2PluginOptions>(
-	incomingOptions: Dpd2PluginOptions & T = {} as Dpd2PluginOptions & T,
-): ExternalDpd2Plugin<T> {
+export function getdpd<const T extends GetDpdPluginOptions>(
+	incomingOptions: GetDpdPluginOptions & T = {} as GetDpdPluginOptions & T,
+): ExternalGetDpdPlugin<T> {
 	const options = {
 		...incomingOptions,
 		authType: defaultAuthType,
 	};
 	return {
-		id: 'dpd2',
-		authConfig: dpd2AuthConfig,
-		schema: Dpd2Schema,
+		id: 'getdpd',
+		authConfig: getdpdAuthConfig,
+		schema: GetDpdSchema,
 		options,
 		hooks: options.hooks,
-		endpoints: dpd2EndpointsNested,
+		endpoints: getdpdEndpointsNested,
 		webhooks: {},
-		endpointMeta: dpd2EndpointMeta,
-		endpointSchemas: dpd2EndpointSchemas,
+		endpointMeta: getdpdEndpointMeta,
+		endpointSchemas: getdpdEndpointSchemas,
 		errorHandlers: (() => {
 			const { DEFAULT: builtInDefault, ...specific } = errorHandlers;
 			const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
@@ -120,7 +121,7 @@ export function dpd2<const T extends Dpd2PluginOptions>(
 				DEFAULT: callerDefault ?? builtInDefault,
 			};
 		})(),
-		keyBuilder: async (ctx: Dpd2KeyBuilderContext, source) => {
+		keyBuilder: async (ctx: GetDpdKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
@@ -129,7 +130,7 @@ export function dpd2<const T extends Dpd2PluginOptions>(
 				'hasExplicitAccount' in ctx &&
 				ctx.hasExplicitAccount === false;
 			if (fallback && options.key?.trim()) return options.key.trim();
-			throw new AuthMissingError('dpd2', 'api_key');
+			throw new AuthMissingError('getdpd', 'api_key');
 		},
-	} satisfies InternalDpd2Plugin;
+	} satisfies InternalGetDpdPlugin;
 }
