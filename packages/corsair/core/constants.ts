@@ -1380,6 +1380,7 @@ export const BaseProviders = [
 	'tiktok',
 	'tiktokads',
 	'timecamp',
+	'timelinesai',
 	'timelink',
 	'timely',
 	'timetastic',
@@ -2923,6 +2924,7 @@ export const ProviderDisplayNames = {
 	tiktokads: 'TikTok Ads',
 	tiktok: 'TikTok',
 	timecamp: 'TimeCamp',
+	timelinesai: 'TimelinesAI',
 	timelink: 'Timelink',
 	timely: 'Timely',
 	timetastic: 'Timetastic',
@@ -4473,6 +4475,7 @@ export type AllProviders =
 	| 'tiktok'
 	| 'tiktokads'
 	| 'timecamp'
+	| 'timelinesai'
 	| 'timelink'
 	| 'timely'
 	| 'timetastic'
