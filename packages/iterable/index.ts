@@ -8,8 +8,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { resolveApiKey } from './client';
-
 import {
 	iterableEndpointMeta,
 	iterableEndpointSchemas,
@@ -17,6 +17,12 @@ import {
 } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { IterableSchema } from './schema';
+import {
+	iterableWebhookSchemas,
+	iterableWebhooks,
+	matchWebhook,
+	webhookContract,
+} from './webhooks';
 
 export const iterableAuthConfig = {
 	api_key: {},
@@ -25,6 +31,7 @@ export const iterableAuthConfig = {
 export type IterablePluginOptions = {
 	authType?: 'api_key';
 	key?: string;
+	webhookHooks?: IterablePlugin<IterablePluginOptions>['webhookHooks'];
 	hooks?: IterablePlugin<IterablePluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof iterableEndpoints>;
@@ -42,7 +49,7 @@ export type IterablePlugin<T extends IterablePluginOptions> = CorsairPlugin<
 	'iterable',
 	typeof IterableSchema,
 	typeof iterableEndpoints,
-	{},
+	typeof iterableWebhooks,
 	T,
 	'api_key',
 	typeof iterableAuthConfig
@@ -64,12 +71,15 @@ export function iterable<const T extends IterablePluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: iterableEndpoints,
-		webhooks: {},
+		webhooks: iterableWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: iterableWebhookSchemas,
 		endpointMeta: iterableEndpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof iterableEndpoints
 		>,
 		endpointSchemas: iterableEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchWebhook,
+		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -83,6 +93,12 @@ export function iterable<const T extends IterablePluginOptions>(
 			ctx: KeyBuilderContext<IterablePluginOptions, typeof iterableAuthConfig>,
 			source,
 		) => {
+			if (source === 'webhook') {
+				const secret = await ctx.keys?.get_webhook_signature?.();
+				if (!secret?.trim())
+					throw new AuthMissingError('iterable', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			return resolveApiKey(ctx, options.key);
 		},

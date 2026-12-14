@@ -1,17 +1,21 @@
 ---
 title: "Iterable plugin"
 sidebarTitle: "Overview"
-description: "Inspect Iterable campaigns, recurring sends, journeys, audience lists and message configuration."
+description: "Manage Iterable audience lists and inspect campaign and journey metadata."
 ---
 
-Use **Iterable** through Corsair: one client, typed API calls.
+Use **Iterable** through Corsair: one client, typed API calls, and incoming webhooks.
 
+Use a server-side key for the US project with access to the [Lists API](https://api.iterable.com/api/docs#lists). Provide either email or userId per subscriber according to [the project's identity model](https://support.iterable.com/hc/en-us/articles/29156459027348). Subscription can create profiles and trigger journeys. Use updateExistingUsersOnly for userID-based and hybrid projects to skip unknown users. Unsubscribe affects only the specified list. Check failCount as a batch can partially succeed.
+In [Iterable System Webhooks](https://support.iterable.com/hc/en-us/articles/208013936-System-Webhooks), set the HTTPS endpoint and select OAuth 2.0 authentication. Enter a dedicated random static token without the Bearer prefix and store the same token as webhook_signature. Iterable authenticates these requests with a bearer token, not a signed payload. Keep the Authorization header private. Enable email send, send skip, open, click, bounce, complaint, subscribe and unsubscribe events. Leave Exclude list update events disabled for list changes. Only event time, event name and selected campaign, template, journey and list IDs are returned.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
 Use a [server-side API key](https://support.iterable.com/hc/en-us/articles/360043464871-API-Keys) for a US data center project only. Do not use an EU key. Campaign, journey and template pages start at 1. Pass several campaignState values to match any listed state. The plugin retrieves metadata and excludes subscriber details, message bodies and creator email addresses.
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 **What you get:**
 
-- 9 typed API operations
+- 13 typed API operations
+- 8 incoming webhook event types
 
 ## Setup
 
@@ -93,18 +97,30 @@ await tenant.iterable.api.campaigns.list({ page: 1, pageSize: 5 });
 ```
 
 
-**Write**
+**`lists.create`**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/iterable/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.iterable.api.lists.create({});
+```
 
 
 See the full list on the [API](/plugins/iterable/api) page.
+
+## Webhooks
+
+This plugin registers **8** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/iterable/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/iterable/api">
     Every `iterable.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/iterable/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

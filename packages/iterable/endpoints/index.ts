@@ -119,7 +119,116 @@ const messageType = z.object({
 	rateLimitPerMinute: z.int().nullish(),
 });
 
+function mutation<
+	I extends z.ZodType<Record<string, unknown>>,
+	O extends z.ZodType,
+>(
+	id: string,
+	method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+	path: string,
+	input: I,
+	output: O,
+	riskLevel: 'write' | 'destructive',
+	description: string,
+) {
+	const endpoint: CorsairEndpoint<
+		IterableContext,
+		z.input<I>,
+		z.output<O>
+	> = async (ctx, raw) => {
+		const result = input.safeParse(raw);
+		if (!result.success) throw new Error('Invalid Iterable ' + id + ' input');
+		const params: Record<string, string> = {};
+		const fields: Record<string, unknown> = {};
+		for (const [field, value] of Object.entries(result.data)) {
+			if (path.includes('{' + field + '}')) {
+				const part = String(value);
+				if (!part || part === '.' || part === '..')
+					throw new Error('Invalid Iterable ' + id + ' path');
+				params[field] = part;
+			} else if (value !== undefined) fields[field] = value;
+		}
+		const payload = Object.keys(fields).length ? fields : undefined;
+		const response = await send(ctx.key, method, path, params, payload);
+		const parsed = output.safeParse(response);
+		if (!parsed.success)
+			throw new Error('Invalid Iterable ' + id + ' response');
+		return parsed.data;
+	};
+	return { endpoint, input, output, riskLevel, description };
+}
+
+const listMembers = z
+	.array(
+		z.union([
+			z.strictObject({ email: z.email() }),
+			z.strictObject({
+				userId: z
+					.string()
+					.min(1)
+					.refine(
+						(value) => value.trim().length > 0,
+						'A user ID cannot be blank.',
+					),
+			}),
+		]),
+	)
+	.nonempty();
+// Report partial failures without exposing the rejected subscriber identifiers.
+const listChanges = z.object({
+	successCount: z.int().nonnegative(),
+	failCount: z.int().nonnegative(),
+});
+
 const operations = {
+	'lists.create': mutation(
+		'lists.create',
+		'POST',
+		'/api/lists',
+		z.strictObject({
+			name: z.string().trim().min(1),
+			description: z.string().optional(),
+		}),
+		z.object({ listId: id }),
+		'write',
+		'Create a static audience list.',
+	),
+	'lists.subscribe': mutation(
+		'lists.subscribe',
+		'POST',
+		'/api/lists/subscribe',
+		z.strictObject({
+			listId: id,
+			subscribers: listMembers,
+			updateExistingUsersOnly: z.boolean().optional(),
+		}),
+		listChanges,
+		'destructive',
+		'Subscribe users to a list. This may create profiles and trigger journeys.',
+	),
+	'lists.unsubscribe': mutation(
+		'lists.unsubscribe',
+		'POST',
+		'/api/lists/unsubscribe',
+		z.strictObject({
+			listId: id,
+			subscribers: listMembers,
+			campaignId: id.optional(),
+		}),
+		listChanges,
+		'destructive',
+		'Remove subscribers from a list without a channel-wide unsubscribe.',
+	),
+	'lists.delete': mutation(
+		'lists.delete',
+		'DELETE',
+		'/api/lists/{listId}',
+		z.strictObject({ listId: id }),
+		z.object({ code: z.literal('Success'), msg: z.string() }),
+		'destructive',
+		'Delete a list by ID. Iterable rejects lists that are still in use.',
+	),
+
 	'campaigns.list': operation(
 		'campaigns.list',
 		'GET',
@@ -250,7 +359,13 @@ export const iterableEndpoints = {
 		list: operations['templates.list'].endpoint,
 		byClientId: operations['templates.byClientId'].endpoint,
 	},
-	lists: { list: operations['lists.list'].endpoint },
+	lists: {
+		create: operations['lists.create'].endpoint,
+		subscribe: operations['lists.subscribe'].endpoint,
+		unsubscribe: operations['lists.unsubscribe'].endpoint,
+		delete: operations['lists.delete'].endpoint,
+		list: operations['lists.list'].endpoint,
+	},
 	channels: { list: operations['channels.list'].endpoint },
 	messageTypes: { list: operations['messageTypes.list'].endpoint },
 };

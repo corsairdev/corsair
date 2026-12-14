@@ -1,9 +1,12 @@
 displayName: Iterable
-description: "Inspect Iterable campaigns, recurring sends, journeys, audience lists and message configuration."
+description: "Manage Iterable audience lists and inspect campaign and journey metadata."
 category: marketing
 domain: iterable.com
 recommendedAuth: api_key
 overviewNote: |
+  Use a server-side key for the US project with access to the [Lists API](https://api.iterable.com/api/docs#lists). Provide either email or userId per subscriber according to [the project's identity model](https://support.iterable.com/hc/en-us/articles/29156459027348). Subscription can create profiles and trigger journeys. Use updateExistingUsersOnly for userID-based and hybrid projects to skip unknown users. Unsubscribe affects only the specified list. Check failCount as a batch can partially succeed.
+  In [Iterable System Webhooks](https://support.iterable.com/hc/en-us/articles/208013936-System-Webhooks), set the HTTPS endpoint and select OAuth 2.0 authentication. Enter a dedicated random static token without the Bearer prefix and store the same token as webhook_signature. Iterable authenticates these requests with a bearer token, not a signed payload. Keep the Authorization header private. Enable email send, send skip, open, click, bounce, complaint, subscribe and unsubscribe events. Leave Exclude list update events disabled for list changes. Only event time, event name and selected campaign, template, journey and list IDs are returned.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
   Use a [server-side API key](https://support.iterable.com/hc/en-us/articles/360043464871-API-Keys) for a US data center project only. Do not use an EU key. Campaign, journey and template pages start at 1. Pass several campaignState values to match any listed state. The plugin retrieves metadata and excludes subscriber details, message bodies and creator email addresses.
   Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 examples:
@@ -12,6 +15,14 @@ examples:
     title: List one page of campaign metadata, optionally filtered by state
     args: {"page": 1, "pageSize": 5}
 apiExamples:
+  lists.create:
+    args: {"name": "Trial updates", "description": "Trial reminders"}
+  lists.subscribe:
+    args: {"listId": 414, "subscribers": [{"userId": "trial-1"}, {"userId": "trial-2"}], "updateExistingUsersOnly": true}
+  lists.unsubscribe:
+    args: {"listId": 414, "subscribers": [{"email": "member@example.test"}], "campaignId": 92}
+  lists.delete:
+    args: {"listId": 414}
   campaigns.list:
     args: {"page": 1, "pageSize": 5}
   campaigns.get:

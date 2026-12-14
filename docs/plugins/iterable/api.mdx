@@ -282,6 +282,68 @@ await corsair.iterable.api.journeys.list({ page: 1, pageSize: 10 });
 
 ## Lists
 
+### create
+
+`lists.create`
+
+Create a static audience list.
+
+**Risk:** `write`
+
+```ts
+await corsair.iterable.api.lists.create({ name: 'Trial updates', description: 'Trial reminders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete a list by ID. Iterable rejects lists that are still in use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.iterable.api.lists.delete({ listId: 414 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `Success` | Yes | — |
+| `msg` | `string` | Yes | — |
+
+
+
+---
+
 ### list
 
 `lists.list`
@@ -317,6 +379,110 @@ await corsair.iterable.api.lists.list({});
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### subscribe
+
+`lists.subscribe`
+
+Subscribe users to a list. This may create profiles and trigger journeys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.iterable.api.lists.subscribe({
+	listId: 414,
+	subscribers: [{ userId: 'trial-1' }, { userId: 'trial-2' }],
+	updateExistingUsersOnly: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `subscribers` | `object[]` | Yes | — |
+| `updateExistingUsersOnly` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+(
+  {
+    email: string
+  } | {
+    userId: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successCount` | `number` | Yes | — |
+| `failCount` | `number` | Yes | — |
+
+
+
+---
+
+### unsubscribe
+
+`lists.unsubscribe`
+
+Remove subscribers from a list without a channel-wide unsubscribe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.iterable.api.lists.unsubscribe({
+	listId: 414,
+	subscribers: [{ email: 'member@example.test' }],
+	campaignId: 92,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `subscribers` | `object[]` | Yes | — |
+| `campaignId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+(
+  {
+    email: string
+  } | {
+    userId: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successCount` | `number` | Yes | — |
+| `failCount` | `number` | Yes | — |
 
 
 
