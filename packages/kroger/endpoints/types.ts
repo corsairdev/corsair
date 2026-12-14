@@ -15,7 +15,7 @@ const smallList = z.array(nonempty).min(1);
 const limit = z.number().int().min(1);
 const locationId = z
 	.string()
-	.regex(/^\d{8}$/, 'Expected an eight-digit location ID');
+	.regex(/^[A-Za-z0-9]{8}$/, 'Expected an eight-character location ID');
 const latitude = z.number().min(-90).max(90);
 const longitude = z.number().min(-180).max(180);
 const exists = z.object({ exists: z.boolean() });
