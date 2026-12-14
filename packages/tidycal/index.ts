@@ -1,17 +1,13 @@
 import type {
-	BeforeHookResult,
 	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
-	WebhookRequest,
-	WebhookResponse,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveApiKey } from './client';
@@ -25,6 +21,7 @@ import { errorHandlers } from './error-handlers';
 import { TidyCalSchema } from './schema';
 
 import {
+	authenticatedHooks,
 	bookingEventName,
 	matchTidyCalWebhook,
 	tidycalWebhookSchemas,
@@ -140,56 +137,3 @@ export {
 	tidycalEndpointInputSchemas,
 	tidycalEndpointOutputSchemas,
 } from './endpoints/types';
-
-type DeliveryResult<T> = BeforeHookResult<TidyCalContext, WebhookRequest<T>>;
-
-function guard<T>(
-	receiver: CorsairWebhook<TidyCalContext, T, T>,
-	hooks?: {
-		before?: (
-			ctx: TidyCalContext,
-			request: WebhookRequest<T>,
-		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
-		after?: (
-			ctx: TidyCalContext,
-			response: WebhookResponse<T>,
-			marker?: string,
-		) => void | Promise<void>;
-	},
-) {
-	const before = hooks?.before;
-	if (!before) return hooks;
-	return {
-		...hooks,
-		async before(ctx: TidyCalContext, args: WebhookRequest<T>) {
-			// Core invokes before first. These receivers only authenticate and parse.
-			// On failure, let the normal handler return its original 401 or 400.
-			const result = await receiver.handler(ctx, args);
-			if (!result.success || result.data === undefined) return { ctx, args };
-			return before(ctx, { ...args, payload: result.data });
-		},
-	};
-}
-
-function authenticatedHooks(
-	hooks: TidyCalPluginOptions['webhookHooks'],
-): TidyCalPluginOptions['webhookHooks'] {
-	if (!hooks) return;
-	return {
-		booking: {
-			created: guard(tidycalWebhooks.booking.created, hooks.booking?.created),
-			cancelled: guard(
-				tidycalWebhooks.booking.cancelled,
-				hooks.booking?.cancelled,
-			),
-			rescheduled: guard(
-				tidycalWebhooks.booking.rescheduled,
-				hooks.booking?.rescheduled,
-			),
-			approved: guard(
-				tidycalWebhooks.booking.approved,
-				hooks.booking?.approved,
-			),
-		},
-	};
-}

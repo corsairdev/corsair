@@ -1,12 +1,13 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
 	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { TidyCalContext } from '../index';
+import type { TidyCalContext, TidyCalPluginOptions } from '../index';
 
 const date = z.iso.datetime({ offset: true });
 const envelope = { id: z.string().min(1), created_at: date };
@@ -110,6 +111,10 @@ export function verifyTidyCalSignature(
 	return timingSafeEqual(expected, Buffer.from(digest, 'hex'));
 }
 
+// A one-use handoff between the guard and this receiver. Only a fresh,
+// internal request can carry verification across an asynchronous caller hook.
+const verified = new WeakSet<WebhookRequest>();
+
 function receiver<T extends { type: EventName }>(
 	schema: z.ZodType<T>,
 	type: T['type'],
@@ -123,7 +128,9 @@ function receiver<T extends { type: EventName }>(
 			ctx: Pick<TidyCalContext, 'key'>,
 			request: WebhookRequest,
 		): Promise<WebhookResponse<T>> => {
+			const fromHook = verified.delete(request);
 			if (
+				!fromHook &&
 				request.hubVerified !== true &&
 				!verifyTidyCalSignature(request, ctx.key)
 			) {
@@ -135,7 +142,7 @@ function receiver<T extends { type: EventName }>(
 			}
 			// Only Hub-authenticated deliveries may omit the signed bytes.
 			const payload =
-				request.rawBody === undefined
+				fromHook || request.rawBody === undefined
 					? request.payload
 					: parseBody(request.rawBody);
 			const result = schema.safeParse(payload);
@@ -192,3 +199,69 @@ export const tidycalWebhookSchemas = {
 		'A pending booking was approved.',
 	),
 };
+
+type DeliveryResult<T> = BeforeHookResult<TidyCalContext, WebhookRequest<T>>;
+
+function guard<T>(
+	receiver: CorsairWebhook<TidyCalContext, T, T>,
+	hooks?: {
+		before?: (
+			ctx: TidyCalContext,
+			request: WebhookRequest<T>,
+		) => DeliveryResult<T> | Promise<DeliveryResult<T>>;
+		after?: (
+			ctx: TidyCalContext,
+			response: WebhookResponse<T>,
+			marker?: string,
+		) => void | Promise<void>;
+	},
+) {
+	const before = hooks?.before;
+	if (!before) return hooks;
+	return {
+		...hooks,
+		async before(ctx: TidyCalContext, args: WebhookRequest<T>) {
+			// Core invokes before first. These receivers only authenticate and parse.
+			// On failure, let the normal handler return its original 401 or 400.
+			const result = await receiver.handler(ctx, args);
+			if (!result.success || result.data === undefined) return { ctx, args };
+			const signingKey = ctx.key;
+			const next = await before(
+				{ ...ctx },
+				{
+					...args,
+					headers: structuredClone(args.headers),
+					payload: result.data,
+				},
+			);
+			if (next.continue === false) return next;
+			// Hooks can change the payload. Keep the original signed bytes, headers and Hub provenance.
+			const request = { ...args, payload: next.args.payload };
+			if (next.ctx.key === signingKey) verified.add(request);
+			return { ...next, args: request };
+		},
+	};
+}
+
+export function authenticatedHooks(
+	hooks: TidyCalPluginOptions['webhookHooks'],
+): TidyCalPluginOptions['webhookHooks'] {
+	if (!hooks) return;
+	return {
+		booking: {
+			created: guard(tidycalWebhooks.booking.created, hooks.booking?.created),
+			cancelled: guard(
+				tidycalWebhooks.booking.cancelled,
+				hooks.booking?.cancelled,
+			),
+			rescheduled: guard(
+				tidycalWebhooks.booking.rescheduled,
+				hooks.booking?.rescheduled,
+			),
+			approved: guard(
+				tidycalWebhooks.booking.approved,
+				hooks.booking?.approved,
+			),
+		},
+	};
+}
