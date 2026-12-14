@@ -143,6 +143,7 @@ export type WebhookUnsubscribeTunnelPayload = {
 async function subscriptionClientFor(
 	corsair: unknown,
 	payload: { plugin: string; tenantId: string; account?: { id: string } },
+	operation: 'subscribe' | 'unsubscribe',
 ): Promise<{ client: WebhookSubscriptionHandle } | { ack: TunnelAck }> {
 	const ref = payload.account?.id;
 	if (!payload.plugin || !payload.tenantId || !ref) {
@@ -153,7 +154,7 @@ async function subscriptionClientFor(
 	const contract = internal.plugins.find(
 		(p) => p.id === payload.plugin,
 	)?.webhookContract;
-	if (!contract?.subscribe && !contract?.unsubscribe) {
+	if (!contract?.[operation]) {
 		return { ack: notSupported(payload.plugin) };
 	}
 	const multiTenant =
@@ -228,7 +229,7 @@ async function handleWebhookSubscribeTunnel(
 	payload: WebhookSubscribeTunnelPayload,
 	signingSecret: string,
 ): Promise<TunnelAck> {
-	const bound = await subscriptionClientFor(corsair, payload);
+	const bound = await subscriptionClientFor(corsair, payload, 'subscribe');
 	if ('ack' in bound) return bound.ack;
 	if (!bound.client.subscribe) return notSupported(payload.plugin);
 	try {
@@ -252,7 +253,7 @@ async function handleWebhookUnsubscribeTunnel(
 	corsair: unknown,
 	payload: WebhookUnsubscribeTunnelPayload,
 ): Promise<TunnelAck> {
-	const bound = await subscriptionClientFor(corsair, payload);
+	const bound = await subscriptionClientFor(corsair, payload, 'unsubscribe');
 	if ('ack' in bound) return bound.ack;
 	if (!bound.client.unsubscribe) return notSupported(payload.plugin);
 	try {

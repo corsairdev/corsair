@@ -11,6 +11,7 @@ import { WebhookSubscribeError } from '../core/webhooks';
 import { openJson } from '../hub/sync-payload';
 import { setupCorsair } from '../setup';
 import { processCorsair } from '../tunnel/index';
+import { harden } from '../workflows/execute';
 import { createTestDatabase } from './setup-db';
 
 const KEK = 'test-kek-with-at-least-32-characters!!';
@@ -60,13 +61,35 @@ const bare = {
 	authConfig: { api_key: { account: [] as const } },
 } as unknown as CorsairPlugin;
 
+const subscribeOnly = {
+	id: 'subonly',
+	options: { authType: 'api_key' as const },
+	authConfig: { api_key: { account: [] as const } },
+	webhookContract: {
+		verify: () => true,
+		eventName: () => null,
+		subscribe: async () => ({ vendorId: 'v1' }),
+	},
+} as unknown as CorsairPlugin;
+
+const unsubscribeOnly = {
+	id: 'unsubonly',
+	options: { authType: 'api_key' as const },
+	authConfig: { api_key: { account: [] as const } },
+	webhookContract: {
+		verify: () => true,
+		eventName: () => null,
+		unsubscribe: async () => {},
+	},
+} as unknown as CorsairPlugin;
+
 const request = { target: 'https://h/wh/1', secret: 's', resource: '' };
 
 describe('webhook.subscribe tunnel', () => {
 	let env: ReturnType<typeof createTestDatabase>;
 	let corsair: ReturnType<typeof makeMulti>;
 	const base = () => ({
-		plugins: [vendor, bare],
+		plugins: [vendor, bare, subscribeOnly, unsubscribeOnly],
 		database: env.db,
 		kek: KEK,
 	});
@@ -132,6 +155,26 @@ describe('webhook.subscribe tunnel', () => {
 			.vendor!;
 		expect(Object.keys(api)).not.toContain('webhookSubscription');
 		expect(Object.getOwnPropertySymbols(api)).toEqual([]);
+	});
+
+	it('exposes no subscribe path through the script membrane', () => {
+		const api = harden(corsair.withTenant('t1'), null) as Record<
+			string | symbol,
+			unknown
+		>;
+		const vendorApi = api.vendor as Record<string | symbol, unknown>;
+		for (const key of Reflect.ownKeys(vendorApi)) {
+			expect(String(key)).not.toMatch(/subscri/i);
+			const value = vendorApi[key];
+			if (value && typeof value === 'object') {
+				expect(Reflect.ownKeys(value)).toEqual(
+					expect.not.arrayContaining(['subscribe', 'unsubscribe']),
+				);
+			}
+		}
+		expect(vendorApi.subscribe).toBeUndefined();
+		expect(vendorApi.unsubscribe).toBeUndefined();
+		expect(Object.getOwnPropertySymbols(vendorApi)).toEqual([]);
 	});
 
 	it('refuses an unsigned envelope', async () => {
@@ -226,6 +269,35 @@ describe('webhook.subscribe tunnel', () => {
 			retryable: false,
 			code: 'not_supported',
 		});
+	});
+
+	it('reports the missing half as not_supported before the account lookup', async () => {
+		const unsub = {
+			plugin: 'subonly',
+			tenantId: 't1',
+			account: { id: 'no-such-account' },
+			subscription: { vendorId: 'v1', resource: '' },
+		};
+		expect(await run(corsair, 'webhook.unsubscribe', unsub)).toMatchObject({
+			status: 'failed',
+			retryable: false,
+			code: 'not_supported',
+		});
+		const sub2 = {
+			...sub('no-such-account'),
+			plugin: 'unsubonly',
+		};
+		expect(await run(corsair, 'webhook.subscribe', sub2)).toMatchObject({
+			status: 'failed',
+			retryable: false,
+			code: 'not_supported',
+		});
+		expect(
+			await run(corsair, 'webhook.subscribe', {
+				...sub2,
+				plugin: 'subonly',
+			}),
+		).toMatchObject({ status: 'failed', retryable: true });
 	});
 
 	it('a single-tenant client refuses another account', async () => {
