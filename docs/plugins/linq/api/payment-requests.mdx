@@ -1,0 +1,373 @@
+---
+title: "Linq API: Payment Requests"
+sidebarTitle: "Payment Requests"
+description: "Linq API reference for Payment Requests: 4 `linq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linq API reference](/plugins/linq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`paymentRequests.cancel`
+
+Cancel a payment request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.paymentRequests.cancel({ paymentRequestId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentRequestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `status` | `requested \| succeeded \| canceled \| expired` | Yes | — |
+| `mode` | `payment \| subscription` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `discount` | `object \| null` | No | — |
+| `price_id` | `string \| null` | No | — |
+| `interval` | `day \| week \| month \| year \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `trial_end` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `rail` | `stripe \| natural \| null` | No | — |
+| `natural` | `object \| null` | No | — |
+| `stripe` | `object \| null` | No | — |
+| `checkout_url` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  coupon?: string | null,
+  promotion_code?: string | null,
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="natural full type">
+
+```text
+{
+  payment_request_id?: string | null,
+  transaction_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stripe full type">
+
+```text
+{
+  payment_intent_id?: string | null,
+  customer_id?: string | null,
+  subscription_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`paymentRequests.create`
+
+Create a payment request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.paymentRequests.create({
+	'Idempotency-Key': 'request-1234',
+	body: { mode: 'payment', amount: 1500, currency: 'usd' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode?: payment | subscription,
+  amount?: number,
+  currency?: string,
+  price_id?: string,
+  quantity?: number,
+  customer_id?: string,
+  trial_period_days?: number,
+  trial_end?: string,
+  discount?: {
+    coupon?: string,
+    promotion_code?: string,
+    label?: string
+  },
+  description?: string,
+  metadata?: Record<string, string>,
+  rail?: stripe | natural,
+  from?: string,
+  payer_handle?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `status` | `requested \| succeeded \| canceled \| expired` | Yes | — |
+| `mode` | `payment \| subscription` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `discount` | `object \| null` | No | — |
+| `price_id` | `string \| null` | No | — |
+| `interval` | `day \| week \| month \| year \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `trial_end` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `rail` | `stripe \| natural \| null` | No | — |
+| `natural` | `object \| null` | No | — |
+| `stripe` | `object \| null` | No | — |
+| `checkout_url` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  coupon?: string | null,
+  promotion_code?: string | null,
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="natural full type">
+
+```text
+{
+  payment_request_id?: string | null,
+  transaction_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stripe full type">
+
+```text
+{
+  payment_intent_id?: string | null,
+  customer_id?: string | null,
+  subscription_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentRequests.get`
+
+Get a payment request.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.paymentRequests.get({ paymentRequestId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentRequestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `status` | `requested \| succeeded \| canceled \| expired` | Yes | — |
+| `mode` | `payment \| subscription` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `discount` | `object \| null` | No | — |
+| `price_id` | `string \| null` | No | — |
+| `interval` | `day \| week \| month \| year \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `trial_end` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `rail` | `stripe \| natural \| null` | No | — |
+| `natural` | `object \| null` | No | — |
+| `stripe` | `object \| null` | No | — |
+| `checkout_url` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  coupon?: string | null,
+  promotion_code?: string | null,
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="natural full type">
+
+```text
+{
+  payment_request_id?: string | null,
+  transaction_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stripe full type">
+
+```text
+{
+  payment_intent_id?: string | null,
+  customer_id?: string | null,
+  subscription_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentRequests.list`
+
+List payment requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.paymentRequests.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `status` | `requested \| authorized \| succeeded \| canceled \| expired \| declined` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: string,
+  status: requested | succeeded | canceled | expired,
+  mode: payment | subscription,
+  amount: number,
+  currency: string,
+  discount?: {
+    coupon?: string | null,
+    promotion_code?: string | null,
+    label?: string | null
+  } | null,
+  price_id?: string | null,
+  interval?: day | week | month | year | null,
+  interval_count?: number | null,
+  quantity?: number | null,
+  trial_end?: string | null,
+  description?: string | null,
+  metadata?: Record<string, string> | null,
+  rail?: stripe | natural | null,
+  natural?: {
+    payment_request_id?: string | null,
+    transaction_id?: string | null
+  } | null,
+  stripe?: {
+    payment_intent_id?: string | null,
+    customer_id?: string | null,
+    subscription_id?: string | null
+  } | null,
+  checkout_url: string,
+  created_at: string,
+  updated_at?: string | null,
+  expires_at?: string | null,
+  paid_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

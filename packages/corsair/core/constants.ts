@@ -808,6 +808,7 @@ export const BaseProviders = [
 	'linkly',
 	'linkup',
 	'linode',
+	'linq',
 	'listclean',
 	'listennotes',
 	'litescrape',
@@ -2333,6 +2334,7 @@ export const ProviderDisplayNames = {
 	linkly: 'Linkly',
 	linkup: 'Linkup',
 	linode: 'Akamai Cloud Computing (Linode)',
+	linq: 'Linq',
 	listclean: 'Listclean',
 	listennotes: 'Listen Notes',
 	litescrape: 'LiteScrape',
@@ -3865,6 +3867,7 @@ export type AllProviders =
 	| 'linkly'
 	| 'linkup'
 	| 'linode'
+	| 'linq'
 	| 'listclean'
 	| 'listennotes'
 	| 'litescrape'
