@@ -13,9 +13,9 @@ pnpm add @corsair-dev/garmin
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `activities.download` | `garmin.api.activities.download` | `read` | Download an activity file in its original format. Returns the activity's original file (a zip holding the FIT file) as `contentBase64` with its `contentType`. A file too large to return inline comes back with `fileId` when the host stored it, or with `contentOmitted` when it could not; an answer that isn't a zip (an error page) is refused. |
-| `activities.get` | `garmin.api.activities.get` | `read` | Retrieves the activity summary, metadata, measurements, and split summary information for the specified activity. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out. |
+| `activities.get` | `garmin.api.activities.get` | `read` | Retrieves one recorded activity in full (an `activityId` from activities.search): summary metrics, metadata, measurements and split summaries. Activity images with an expiring link (`expirationTimestamp` set) come back without their URLs; the timestamp stays. Sensor serial numbers are left out. |
 | `activities.listWorkouts` | `garmin.api.activities.listWorkouts` | `read` | Retrieves workouts performed during an activity. |
-| `activities.search` | `garmin.api.activities.search` | `read` | Searches activities using the supplied filters and returns matching paginated activity summaries. Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity. |
+| `activities.search` | `garmin.api.activities.search` | `read` | Lists the user's recorded activities and workouts (runs, trail runs, rides, hikes, swims, strength sessions), newest first. Filter by `startDate`/`endDate`, `activityType` (a parent type such as `running`), `activitySubType` (such as `trail_running`) or `search` text. Each summary carries distance, duration, pace, heart rate with time in each heart-rate zone (`hrTimeInZone_1` to `hrTimeInZone_5`), cadence, aerobic and anaerobic training effect, training load, VO2 max and `splitSummaries` (including run/walk detection splits `RWD_RUN`, `RWD_WALK`, `RWD_STAND`). Pages with `start` (offset) and `limit` (99 by default). Other people's names and photos (likes, comments) are left out of each activity. |
 | `activityTypes.list` | `garmin.api.activityTypes.list` | `read` | Returns every activity type Garmin Connect supports, in a simplified form, sorted alphabetically by parent key, then by activity type key. |
 | `bodyBattery.listDaily` | `garmin.api.bodyBattery.listDaily` | `read` | Returns daily Body Battery reports for a date range, up to a maximum of 31 days. |
 | `dailySummaries.get` | `garmin.api.dailySummaries.get` | `read` | Get user summary data for a specific date. User summary data includes steps, calories, stress, Body Battery, and other wellness metrics for the given date. |
@@ -39,7 +39,7 @@ pnpm add @corsair-dev/garmin
 | `weight.listEntries` | `garmin.api.weight.listEntries` | `read` | Retrieve all weight entries for a specified date range up to a maximum of 364 days. |
 | `weight.listSummaries` | `garmin.api.weight.listSummaries` | `read` | Retrieve weight summaries for a date range, including daily latest weights, the range average, and adjacent weights. |
 | `weightGoals.list` | `garmin.api.weightGoals.list` | `read` | Returns the authenticated user's effective weight goals and weight goal ranges for the requested date interval. |
-| `wellnessActivities.list` | `garmin.api.wellnessActivities.list` | `read` | Returns a list of wellness activity summaries for the given date range. The fromDate and untilDate are inclusive. |
+| `wellnessActivities.list` | `garmin.api.wellnessActivities.list` | `read` | Returns wellness activity summaries (all-day wellness tracking) for the given date range. The fromDate and untilDate are inclusive. Recorded runs, rides, hikes and other workouts are not here; use activities.search for those. |
 
 ## Auth
 
